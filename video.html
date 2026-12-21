@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D1117" />
+  <title>Video — Nightpeak Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css" />
+</head>
+<body data-page="video">
+  <div id="np-bg-mount"></div>
+  <div id="np-header-mount"></div>
+  <main>
+    <section class="np-page-head">
+      <div class="np-wrap">
+        <span class="np-pill-mint">VIDEO SHOWCASE</span>
+        <h1>Landscape Cuts &amp; Vertical Reels</h1>
+        <p>Widescreen stories and scroll-stopping 9:16 shorts—streamed fast from Cloudflare with zero bandwidth fees.</p>
+      </div>
+    </section>
+
+    <section class="np-section" style="padding-top:1rem;">
+      <div class="np-wrap">
+        <div class="np-filter-row" id="np-video-filters" role="group" aria-label="Filter videos by format">
+          <button type="button" class="np-filter-btn is-active" data-filter="all" aria-pressed="true">All Formats</button>
+          <button type="button" class="np-filter-btn" data-filter="landscape" aria-pressed="false">Landscape (16:9)</button>
+          <button type="button" class="np-filter-btn" data-filter="vertical" aria-pressed="false">Vertical (9:16 Reels)</button>
+        </div>
+        <div id="np-video-bento-mount"></div>
+        <div id="np-video-grid-mount" class="np-grid-2"></div>
+      </div>
+    </section>
+  </main>
+  <div id="np-footer-mount"></div>
+  <div id="np-designer-mount"></div>
+  <script src="config.js"></script>
+  <script src="assets/js/aurora-arcade.js" defer></script>
+</body>
+</html>
