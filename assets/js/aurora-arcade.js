@@ -104,6 +104,29 @@
     }
   }
 
+  function renderHomeReel() {
+    var section = document.getElementById('np-home-reel');
+    if (!section) return;
+
+    var reel = (cfg.videos || []).find(function (v) {
+      return v.type === 'vertical' && v.homepageTitle && v.src;
+    });
+    if (!reel) return;
+
+    var player = document.getElementById('np-home-reel-player');
+    var status = document.getElementById('np-home-reel-error');
+    var link = document.getElementById('np-home-video-link');
+    document.getElementById('np-home-reel-title').textContent = reel.homepageTitle;
+    document.getElementById('np-home-reel-source').href = reel.src;
+    link.href = '#np-home-reel';
+    link.textContent = 'Watch ' + reel.homepageTitle + ' →';
+    link.addEventListener('click', function () { player.play().catch(function () {}); });
+    player.addEventListener('error', function () { status.hidden = false; });
+    if (reel.poster) player.poster = reel.poster;
+    player.src = reel.src;
+    section.hidden = false;
+  }
+
   function renderLandscapeCard(v) {
     var yt = youtubeEmbed(v.src);
     var media = yt
@@ -351,6 +374,7 @@
 
   renderHeaderFooter();
   renderBgVideo();
+  renderHomeReel();
   renderVideosPage();
   renderWebsitesPage();
   renderBlogPage();

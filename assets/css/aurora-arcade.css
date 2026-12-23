@@ -81,6 +81,10 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-gateway-tile p { margin: 0; color: var(--np-muted); font-size: .9rem; }
 .np-tile-arrow { width: 38px; height: 38px; border-radius: 50%; background: rgba(15,118,110,.25); border: 1px solid rgba(94,234,212,.35); color: var(--np-accent); display: grid; place-items: center; flex-shrink: 0; }
 
+.np-home-reel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); align-items: center; gap: clamp(1rem, 5vw, 3rem); max-width: 42rem; margin-inline: auto; }
+.np-home-reel h2 { margin: 0 0 1rem; font: 700 clamp(1.6rem, 4vw, 2.6rem)/1.12 var(--np-font-head); }
+.np-home-reel video { display: block; width: 100%; max-width: 17rem; aspect-ratio: 9/16; object-fit: contain; justify-self: center; border-radius: var(--np-radius-sm); background: var(--np-bg); }
+
 /* Page Head */
 .np-page-head { padding-block: clamp(2.5rem,4.5vw,3.5rem) 1.5rem; }
 .np-page-head h1 { font-family: var(--np-font-head); font-size: clamp(2rem,3.8vw,2.85rem); margin: .55rem 0 .65rem; }
@@ -150,6 +154,7 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 
 @media (max-width: 960px) { .np-hero-bento, .np-video-bento, .np-grid-2, .np-grid-3, .np-site-card { grid-template-columns: 1fr; } }
 @media (max-width: 768px) {
+  .np-home-reel { grid-template-columns: 1fr; }
   .np-burger { display: flex; }
   .np-nav-list { display: none; position: absolute; top: 74px; left: 0; right: 0; flex-direction: column; background: var(--np-bg); border-bottom: 1px solid var(--np-border); padding: 1.25rem; gap: 1rem; }
   .np-nav-list.is-open { display: flex; }

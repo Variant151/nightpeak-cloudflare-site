@@ -25,6 +25,7 @@ window.NIGHTPEAK_CONFIG = {
 
   // Video page. Paste a direct MP4 URL into src, or leave it empty for a placeholder.
   // Landscape cards also accept YouTube links. The first featured landscape and first two vertical cards appear at the top.
+  // Add homepageTitle to one vertical reel to give it a player on the home page.
   videos: [
     {
       title: "Featured Landscape Showreel",
@@ -36,6 +37,7 @@ window.NIGHTPEAK_CONFIG = {
     },
     {
       title: "Behind the Lens",
+      homepageTitle: "McCoy 9:16 Edit",
       src: "https://media.nightpeakstudio.com/MCCOY%20CONVERTED%209x16%20rev2.mp4",
       type: "vertical",
       duration: "0:42",
