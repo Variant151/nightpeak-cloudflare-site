@@ -3,7 +3,7 @@ window.NIGHTPEAK_CONFIG = {
     name: "NIGHTPEAK STUDIO",
     tagline: "Stories after dark. Ideas beyond the horizon.",
     logoUrl: "assets/images/logo-nightpeak-studio.png",
-    contactUrl: "mailto:hello@nightpeakstudio.com"
+    contactUrl: "mailto:admin@nightpeakstudio.com"
   },
 
   banner: {
@@ -15,7 +15,7 @@ window.NIGHTPEAK_CONFIG = {
 
   // Upload Web BG.mp4 to Cloudflare R2 or Pages (e.g. https://media.nightpeakstudio.com/web-bg.mp4)
   bgVideo: {
-    url: "",
+    url: "https://media.nightpeakstudio.com/web_bg_v1%20(2160p).mp4",
     poster: "",
     scope: "site", // "site" (full page) or "hero" (Home hero card only)
     overlayOpacity: 0.72
