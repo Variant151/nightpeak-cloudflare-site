@@ -42,10 +42,10 @@ window.NIGHTPEAK_CONFIG = {
     {
       type: "vertical",
       featured: true,
-      title: "Behind the Lens",
-      tag: "9:16 REEL",
-      duration: "0:42",
-      src: "",
+      title: "LeSean McCoy's Blizzard Flashback",
+      tag: "9:16 EDIT",
+      duration: "0:33",
+      src: "https://media.nightpeakstudio.com/MCCOY%20CONVERTED%209x16%20rev2.mp4",
       poster: ""
     },
     {
