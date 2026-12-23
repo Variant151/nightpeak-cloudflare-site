@@ -2,7 +2,7 @@ window.NIGHTPEAK_CONFIG = {
   brand: {
     name: "NIGHTPEAK STUDIO",
     tagline: "Stories after dark. Ideas beyond the horizon.",
-    logoUrl: "assets/images/logo-nightpeak-studio.png",
+    logoUrl: "/Users/varianthome/Documents/Personal/nightpeak-cloudflare-site/assets/images/logo-nightpeak-studio.png",
     contactUrl: "mailto:admin@nightpeakstudio.com"
   },
 
