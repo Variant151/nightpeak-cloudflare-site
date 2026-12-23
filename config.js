@@ -2,7 +2,7 @@ window.NIGHTPEAK_CONFIG = {
   brand: {
     name: "NIGHTPEAK STUDIO",
     tagline: "Stories after dark. Ideas beyond the horizon.",
-    logoUrl: "/Users/varianthome/Documents/Personal/nightpeak-cloudflare-site/assets/images/logo-nightpeak-studio.png",
+    logoUrl: "assets/images/logo-nightpeak-studio.png",
     contactUrl: "mailto:admin@nightpeakstudio.com"
   },
 
@@ -84,7 +84,7 @@ window.NIGHTPEAK_CONFIG = {
     {
       title: "Nightpeak Studio",
       tag: "CLOUDFLARE + WP",
-      description: "My personal portfolio and showcase, displaying landscape and vertical video, web projects and my own experiences in a blog." 
+      description: "My personal portfolio and showcase, displaying landscape and vertical video, web projects and my own experiences in a blog.",
       image: "",
       liveUrl: "https://nightpeakstudio.com",
       repoUrl: "https://github.com/variant151/nightpeak-cloudflare-site"
@@ -92,7 +92,7 @@ window.NIGHTPEAK_CONFIG = {
     {
       title: "Liberty Ascent",
       tag: "Website and Platform",
-      description: "Liberty Ascent is a platform and resource hub for those questioning just how eligible they may be for public assistance programs. It is a project I built myself, and is in constant development."
+      description: "Liberty Ascent is a platform and resource hub for those questioning just how eligible they may be for public assistance programs. It is a project I built myself, and is in constant development.",
       image: "",
       liveUrl: "https://example.com",
       repoUrl: "https://github.com/"
