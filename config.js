@@ -84,15 +84,15 @@ window.NIGHTPEAK_CONFIG = {
     {
       title: "Nightpeak Studio",
       tag: "CLOUDFLARE + WP",
-      description: "My personal studio hub for landscape and vertical video, web projects, and modern blog stories.",
+      description: "My personal portfolio and showcase, displaying landscape and vertical video, web projects and my own experiences in a blog." 
       image: "",
       liveUrl: "https://nightpeakstudio.com",
-      repoUrl: "https://github.com/"
+      repoUrl: "https://github.com/variant151/nightpeak-cloudflare-site"
     },
     {
-      title: "Website Project #2",
-      tag: "WEB APP",
-      description: "Swap in your project title, screenshot URL, Live Site link, and GitHub Repo URL in config.js.",
+      title: "Liberty Ascent",
+      tag: "Website and Platform",
+      description: "Liberty Ascent is a platform and resource hub for those questioning just how eligible they may be for public assistance programs. It is a project I built myself, and is in constant development."
       image: "",
       liveUrl: "https://example.com",
       repoUrl: "https://github.com/"
@@ -105,13 +105,5 @@ window.NIGHTPEAK_CONFIG = {
       liveUrl: "https://example.com",
       repoUrl: "https://github.com/"
     },
-    {
-      title: "Website Project #4",
-      tag: "IN PROGRESS",
-      description: "Add or reorder website cards anytime by editing this simple list in config.js.",
-      image: "",
-      liveUrl: "https://example.com",
-      repoUrl: ""
-    }
   ]
 };
