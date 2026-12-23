@@ -162,15 +162,35 @@
     document.querySelectorAll('.np-reel-phone video').forEach(function (vid) {
       var card = vid.closest('.np-reel-phone');
       var btn = card ? card.querySelector('.np-reel-play') : null;
-      if (!card) return;
-      card.addEventListener('mouseenter', function () { vid.play().catch(function () {}); });
-      card.addEventListener('mouseleave', function () { vid.pause(); });
-      if (btn) {
-        btn.addEventListener('click', function () {
-          if (vid.paused) { vid.muted = false; vid.play().catch(function () {}); btn.textContent = '❚❚'; }
-          else { vid.pause(); btn.textContent = '▶'; }
-        });
+      if (!btn) return;
+
+      var playLabel = btn.getAttribute('aria-label');
+      var pauseLabel = playLabel.replace(/^Play /, 'Pause ');
+
+      function updateButton() {
+        var playing = !vid.paused && !vid.muted;
+        btn.textContent = playing ? '❚❚' : '▶';
+        btn.setAttribute('aria-label', playing ? pauseLabel : playLabel);
       }
+
+      // Hover previews stay muted. A click or tap starts playback with sound.
+      card.addEventListener('pointerenter', function (event) {
+        if (event.pointerType !== 'mouse' || !vid.paused) return;
+        vid.muted = true;
+        vid.play().catch(function () {});
+      });
+      card.addEventListener('pointerleave', function () {
+        if (vid.muted) vid.pause();
+      });
+      vid.addEventListener('pause', updateButton);
+      btn.addEventListener('click', function () {
+        if (!vid.paused && !vid.muted) {
+          vid.pause();
+          return;
+        }
+        vid.muted = false;
+        vid.play().then(updateButton, updateButton);
+      });
     });
   }
 
