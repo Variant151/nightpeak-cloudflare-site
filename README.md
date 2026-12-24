@@ -15,5 +15,8 @@ Edit `config.js` to update the site. Put a direct MP4 URL in a video card’s `s
 
 Run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder, then open `/index.html?design=1` on port 3000. If you use the Live Designer, copy your changed values back into `config.js` to keep its editing notes.
 
+## Resume
+Edit the `resume` section of `config.js` to update `resume.html`. The page is public, so keep phone numbers, home addresses and references out of it. The page's **Print or Save as PDF** button makes a clean copy from the same text.
+
 ## Free Blog Sync via WordPress.com
 Keep `very-deer-lady.wpcomstaging.com` set to **Public** under WordPress.com **Settings → General → Privacy**. Every post you publish in WordPress.com automatically appears on `nightpeakstudio.com/blog.html` in the Aurora Arcade Bento layout.

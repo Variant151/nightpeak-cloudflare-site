@@ -94,6 +94,59 @@ window.NIGHTPEAK_CONFIG = {
     },
   ],
 
+  // Resume page. This page is public, so leave out phone numbers, home addresses and references.
+  resume: {
+    name: "Chandler MacKenzie",
+    headline: "Emmy-Nominated Digital Producer",
+    summary: "Emmy-nominated Digital Video Producer with over 8 years of experience delivering high-impact sports and broadcast content for industry leaders like ESPN. Expert in end-to-end digital production, live control room environments, and advanced graphics systems, including the Ross Video family, TriCaster, and 3Play. A proven collaborator and creative strategist skilled at driving multi-platform audience engagement, managing cross-functional production crews, and elevating brand storytelling from live game-day broadcasts to flagship digital features.",
+    email: "admin@nightpeakstudio.com",
+    experience: [
+      {
+        role: "Digital Video Assoc. Producer",
+        company: "ESPN",
+        dates: "2018 – Present",
+        text: "I am responsible for creating, editing, and producing digital video content for ESPN’s various platforms, including the website, app, and social media channels. Helped to launch featured in-app project - SC4U, nominated for Sports Emmy in 2026.",
+      },
+      {
+        role: "Production Assistant",
+        company: "Lax Sports Network",
+        dates: "2018",
+        text: "I helped run graphics on Ross XPression for LSN’s daily studio shows, along with formed a graphics package that is used every weekend for their game day broadcasts. I also helped form short-form videos (called snackables) that appear as in-house advertising and commercials.",
+      },
+      {
+        role: "Student Production Assistant",
+        company: "Univ. of NH",
+        dates: "2015 – 2018",
+        text: "Served as the lead graphics producer utilizing the Ross Video family of products, TriCaster, and 3Play to direct high-end visual elements for live collegiate broadcasts. In this role, managed the creation of daily and weekly digital video content for UNH’s official social media platforms and YouTube channels to drive brand engagement. Additionally, directed in-house videoboard productions for hockey and football games, collaborating closely with a cross-functional team of 10–15 crew members to deliver a seamless, high-energy fan experience.",
+      },
+      {
+        role: "Production Assistant",
+        company: "NHPBS",
+        dates: "Jan 2018 – May 2018",
+        text: "Semester-long internship editing segments for NHPBS’ flagship show, Our Hometown. Graphics operator/camera operator/director for NHPBS’ Spring Auction lasting three days. Traveled to sites to help set up filming locations for various TV programs. Professionally credited on two shows as both a segment editor and a production assistant.",
+      },
+    ],
+    awards: [
+      { title: "SC4U (AI Driven Highlights)", detail: "Nominated for Sports Emmy in 2026" },
+    ],
+    skills: [
+      "Adobe Premiere Pro, After Effects, Photoshop",
+      "Ross Video Systems (XPression)",
+      "TriCaster & 3Play Platforms",
+      "Live Broadcast Switching",
+      "Graphics Playout & Design",
+      "Camera & Control Room Operations",
+      "Digital Video Editing",
+      "Multi-Platform Content Creation",
+      "Motion Graphics & Branding",
+      "Production Crew Collaboration",
+    ],
+    education: [
+      { title: "Bachelor of Arts, Communication", detail: "University of New Hampshire", dates: "2015 – 2018" },
+      { title: "Electronic Journalism Arts", detail: "Lyndon State College", dates: "2014" },
+    ],
+  },
+
   // Blog. Use the domain of a public WordPress.com site.
   wordpress: {
     siteDomain: "very-deer-lady.wpcomstaging.com",

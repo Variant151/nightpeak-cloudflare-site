@@ -27,7 +27,8 @@
       { id: 'home', label: 'Home', href: 'index.html' },
       { id: 'video', label: 'Video', href: 'video.html' },
       { id: 'websites', label: 'Websites', href: 'websites.html' },
-      { id: 'blog', label: 'Blog', href: 'blog.html' }
+      { id: 'blog', label: 'Blog', href: 'blog.html' },
+      { id: 'resume', label: 'Resume', href: 'resume.html' }
     ];
 
     var bannerHtml = '';
@@ -58,7 +59,7 @@
       footerMount.innerHTML = '<footer class="np-footer" id="connect"><div class="np-wrap np-footer-inner">'
         + '<div><a class="np-brand" href="index.html"><img class="np-logo-img" src="' + esc(brand.logoUrl) + '" alt="' + esc(brand.name) + ' logo" width="32" height="32" /><span class="np-wordmark">' + esc(brand.name) + '</span></a>'
         + '<p class="np-meta" style="margin:.5rem 0 0;">' + esc(brand.tagline) + '</p></div>'
-        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="blog.html">Blog</a>' + (isLocalPreview ? '<a href="?design=1" style="color:var(--np-accent);">Live Designer</a>' : '') + '</div>'
+        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="blog.html">Blog</a><a href="resume.html">Resume</a>' + (isLocalPreview ? '<a href="?design=1" style="color:var(--np-accent);">Live Designer</a>' : '') + '</div>'
         + '</div></footer>';
     }
 
@@ -427,6 +428,47 @@
     });
   }
 
+  function renderResumePage() {
+    var mount = document.getElementById('np-resume-mount');
+    if (!mount) return;
+    var resume = cfg.resume;
+    if (!resume) {
+      mount.innerHTML = '<div class="np-wrap np-section"><h1>Resume</h1><p class="np-meta">The resume is being updated. Please check back soon.</p></div>';
+      return;
+    }
+
+    function section(title, items, renderItem) {
+      if (!items || !items.length) return '';
+      return '<section class="np-resume-panel"><h2>' + title + '</h2>' + items.map(renderItem).join('') + '</section>';
+    }
+
+    var experience = section('Experience', resume.experience, function (job) {
+      return '<article class="np-resume-job"><div class="np-resume-job-head"><h3>' + esc(job.role) + '</h3><span class="np-meta">' + esc(job.dates) + '</span></div>'
+        + '<p class="np-resume-company">' + esc(job.company) + '</p>'
+        + (job.text ? '<p>' + esc(job.text) + '</p>' : '') + '</article>';
+    });
+    function detail(item) {
+      return '<div class="np-resume-item"><h3>' + esc(item.title) + '</h3><p>' + esc(item.detail) + '</p>'
+        + (item.dates ? '<span class="np-meta">' + esc(item.dates) + '</span>' : '') + '</div>';
+    }
+    var skills = resume.skills && resume.skills.length
+      ? '<section class="np-resume-panel"><h2>Skills &amp; Additional Experience</h2><ul class="np-resume-tags">' + resume.skills.map(function (s) {
+        return '<li>' + esc(s) + '</li>';
+      }).join('') + '</ul></section>' : '';
+
+    mount.innerHTML = '<section class="np-page-head"><div class="np-wrap"><span class="np-pill-mint">RESUME</span>'
+      + '<h1>' + esc(resume.name) + '</h1><p class="np-resume-headline">' + esc(resume.headline) + '</p><p>' + esc(resume.summary) + '</p>'
+      + '<div class="np-hero-btns np-resume-actions">'
+      + (resume.email ? '<a class="np-btn np-btn-primary" href="mailto:' + esc(resume.email) + '">Email Me</a>' : '')
+      + '<button type="button" class="np-btn np-btn-ghost" id="np-resume-print">Print or Save as PDF</button></div>'
+      + (resume.email ? '<p class="np-resume-print-contact">' + esc(resume.email) + ' | nightpeakstudio.com</p>' : '')
+      + '</div></section>'
+      + '<div class="np-wrap np-resume-grid"><div>' + experience + '</div><div class="np-resume-side">'
+      + section('Awards (Nominated)', resume.awards, detail) + section('Education', resume.education, detail) + skills
+      + '</div></div>';
+    document.getElementById('np-resume-print').addEventListener('click', function () { window.print(); });
+  }
+
   // Uses the videos uploaded to the video host. If it is empty or unreachable, config.js is used as is.
   function loadVideoLibrary() {
     if (!cfg.videoLibraryUrl || !window.fetch) return Promise.resolve();
@@ -465,4 +507,5 @@
   renderWebsitesPage();
   renderBlogPage();
   renderSinglePost();
+  renderResumePage();
 })();
