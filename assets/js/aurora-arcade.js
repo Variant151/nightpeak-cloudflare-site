@@ -27,7 +27,7 @@
       { id: 'home', label: 'Home', href: 'index.html' },
       { id: 'video', label: 'Video', href: 'video.html' },
       { id: 'websites', label: 'Websites', href: 'websites.html' },
-      { id: 'blog', label: 'Blog', href: 'blog.html' },
+      { id: 'blog', label: 'Blog', href: '/blog' },
       { id: 'resume', label: 'Resume', href: 'resume.html' }
     ];
 
@@ -59,7 +59,7 @@
       footerMount.innerHTML = '<footer class="np-footer" id="connect"><div class="np-wrap np-footer-inner">'
         + '<div><a class="np-brand" href="index.html"><img class="np-logo-img" src="' + esc(brand.logoUrl) + '" alt="' + esc(brand.name) + ' logo" width="32" height="32" /><span class="np-wordmark">' + esc(brand.name) + '</span></a>'
         + '<p class="np-meta" style="margin:.5rem 0 0;">' + esc(brand.tagline) + '</p></div>'
-        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="blog.html">Blog</a><a href="resume.html">Resume</a>' + (isLocalPreview ? '<a href="?design=1" style="color:var(--np-accent);">Live Designer</a>' : '') + '</div>'
+        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="/blog">Blog</a><a href="resume.html">Resume</a>' + (isLocalPreview ? '<a href="?design=1" style="color:var(--np-accent);">Live Designer</a>' : '') + '</div>'
         + '</div></footer>';
     }
 
@@ -278,100 +278,6 @@
     }).join('');
   }
 
-  function stripHtml(html) {
-    var div = document.createElement('div');
-    div.innerHTML = html || '';
-    return (div.textContent || div.innerText || '').trim();
-  }
-
-  function readingTime(html) {
-    var words = stripHtml(html).split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.ceil(words / 220)) + ' min read';
-  }
-
-  function blogMessage(title, text) {
-    return '<div class="np-bento" style="grid-column:1/-1;"><h3 style="font-family:var(--np-font-head);margin:0 0 .45rem;">' + title + '</h3>'
-      + '<p style="color:var(--np-muted);margin:0;">' + text + '</p></div>';
-  }
-
-  function renderBlogPage() {
-    var mount = document.getElementById('np-blog-mount');
-    if (!mount) return;
-    var wp = cfg.wordpress || {};
-    var api = 'https://public-api.wordpress.com/wp/v2/sites/' + encodeURIComponent(wp.siteDomain || '') + '/posts?per_page=' + (wp.perPage || 9) + '&_embed';
-
-    fetch(api)
-      .then(function (r) { if (!r.ok) throw new Error('WP API ' + r.status); return r.json(); })
-      .then(function (posts) {
-        if (!Array.isArray(posts)) throw new Error('Unexpected response');
-        if (!posts.length) {
-          mount.innerHTML = blogMessage('New stories are on the way', 'There are no posts here yet. Check back soon.');
-          return;
-        }
-        mount.innerHTML = posts.map(function (p) {
-          var media = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0];
-          var img = media && media.source_url ? '<img src="' + esc(media.source_url) + '" alt="" loading="lazy" />' : '';
-          var terms = p._embedded && p._embedded['wp:term'] && p._embedded['wp:term'][0];
-          var cat = terms && terms[0] ? terms[0].name : 'Story';
-          var date = new Date(p.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-          return '<a class="np-bento np-blog-card" href="post.html?id=' + encodeURIComponent(p.id) + '">'
-            + '<div class="np-blog-cover">' + img + '</div>'
-            + '<span class="np-pill-mint" style="align-self:flex-start;">' + esc(cat) + '</span>'
-            + '<h3>' + (p.title && p.title.rendered ? p.title.rendered : 'Untitled') + '</h3>'
-            + '<p>' + esc(stripHtml(p.excerpt && p.excerpt.rendered).slice(0, 140)) + '</p>'
-            + '<div class="np-blog-foot"><span class="np-meta">' + esc(date) + '</span><span class="np-meta">' + esc(readingTime(p.content && p.content.rendered)) + '</span></div></a>';
-        }).join('');
-      })
-      .catch(function () {
-        mount.innerHTML = blogMessage('The blog is taking a short break', 'Posts are not available right now. Please check back later.');
-      });
-  }
-
-  function renderSinglePost() {
-    var mount = document.getElementById('np-post-mount');
-    if (!mount) return;
-    var params = new URLSearchParams(window.location.search);
-    var id = params.get('id');
-    var wp = cfg.wordpress || {};
-    if (!id) { mount.innerHTML = '<p class="np-meta">No article selected. <a href="blog.html">Back to Blog</a></p>'; return; }
-
-    fetch('https://public-api.wordpress.com/wp/v2/sites/' + encodeURIComponent(wp.siteDomain || '') + '/posts/' + encodeURIComponent(id) + '?_embed')
-      .then(function (r) { if (!r.ok) throw new Error('404'); return r.json(); })
-      .then(function (p) {
-        var date = new Date(p.date).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-        mount.innerHTML = '<a href="blog.html" class="np-meta" style="text-decoration:none;color:var(--np-accent);">← Back to Blog</a>'
-          + '<h1>' + (p.title && p.title.rendered ? p.title.rendered : 'Article') + '</h1>'
-          + '<p class="np-meta" style="margin-bottom:2rem;">' + esc(date) + ' · ' + esc(readingTime(p.content && p.content.rendered)) + '</p>'
-          + '<div class="np-article-body">' + (p.content && p.content.rendered ? p.content.rendered : '') + '</div>';
-
-        mount.querySelectorAll('pre').forEach(function (pre) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'np-copy-btn';
-          btn.textContent = 'Copy';
-          btn.addEventListener('click', function () {
-            if (!navigator.clipboard) return;
-            navigator.clipboard.writeText(pre.textContent.replace(/^Copy$/, '').trim()).then(function () {
-              btn.textContent = 'Copied!';
-              setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
-            });
-          });
-          pre.appendChild(btn);
-        });
-      })
-      .catch(function () {
-        mount.innerHTML = '<p class="np-meta">Could not load this post. <a href="blog.html">Return to Blog</a></p>';
-      });
-
-    var bar = document.querySelector('.np-reading-bar');
-    if (bar) {
-      window.addEventListener('scroll', function () {
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0) + '%';
-      }, { passive: true });
-    }
-  }
-
   // Built-in Live Visual Designer (?design=1 or Shift+D), local preview only
   function initLiveDesigner() {
     if (!isLocalPreview) return;
@@ -387,7 +293,6 @@
         + '<label>Background Video URL (MP4)</label><input id="d-bg" type="url" placeholder="https://media.nightpeakstudio.com/web-bg.mp4" value="' + esc(cfg.bgVideo.url) + '" />'
         + '<label>Background Video Scope</label><select id="d-scope"><option value="site"' + (cfg.bgVideo.scope === 'site' ? ' selected' : '') + '>Full Site</option><option value="hero"' + (cfg.bgVideo.scope === 'hero' ? ' selected' : '') + '>Home Hero Card Only</option></select>'
         + '<label>Overlay Darkness (' + cfg.bgVideo.overlayOpacity + ')</label><input id="d-op" type="range" min="0.4" max="0.9" step="0.05" value="' + esc(cfg.bgVideo.overlayOpacity) + '" style="width:100%;" />'
-        + '<label>WordPress.com Free Site Domain</label><input id="d-wp" type="text" value="' + esc(cfg.wordpress.siteDomain) + '" />'
         + '<div class="np-designer-actions"><button type="button" class="np-btn np-btn-primary np-btn-sm" id="d-copy">Copy config.js</button><button type="button" class="np-btn np-btn-ghost np-btn-sm" id="d-close">Close</button></div>'
         + '</aside>';
 
@@ -399,11 +304,10 @@
         cfg.bgVideo.poster = cfg.bgVideo.url === savedBg.url ? savedBg.poster : '';
         cfg.bgVideo.scope = document.getElementById('d-scope').value;
         cfg.bgVideo.overlayOpacity = parseFloat(document.getElementById('d-op').value);
-        cfg.wordpress.siteDomain = document.getElementById('d-wp').value;
         renderHeaderFooter();
         renderBgVideo();
       }
-      ['d-banner', 'd-logo', 'd-bg', 'd-scope', 'd-op', 'd-wp'].forEach(function (id) {
+      ['d-banner', 'd-logo', 'd-bg', 'd-scope', 'd-op'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', apply);
       });
       document.getElementById('d-copy').addEventListener('click', function () {
@@ -505,7 +409,5 @@
     initLiveDesigner();
   });
   renderWebsitesPage();
-  renderBlogPage();
-  renderSinglePost();
   renderResumePage();
 })();

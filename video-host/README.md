@@ -16,6 +16,14 @@ Run these in this folder. You need Node.js, and R2 turned on in the Cloudflare d
    connected to the older `nightpeak-media` bucket. The route takes priority, so leave the connection in place.
 6. Push the site to GitHub `main`. Cloudflare publishes it automatically. This folder is not published with it.
 
+## Blog
+
+The same Worker runs the blog: `/write` is the private writing page and `/blog` is the public side.
+
+- Stories, photos and versions are in the private `nightpeak-blog` bucket. View counts are in the `nightpeak-blog-stats` database (`stats.sql`).
+- `/blog` on media.nightpeakstudio.com redirects to nightpeakstudio.com/blog, which has to be sent to this Worker.
+- Drafts save by themselves. A version is kept on every publish and every ten minutes while writing (the latest 60).
+
 ## Good to know
 
 - Export videos as MP4 (H.264). Aim for a background video under 15 MB.

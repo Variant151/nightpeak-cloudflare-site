@@ -73,7 +73,7 @@ window.NIGHTPEAK_CONFIG = {
   websites: [
     {
       title: "Nightpeak Studio",
-      tag: "CLOUDFLARE + WP",
+      tag: "CLOUDFLARE",
       description: "My personal portfolio and showcase, displaying landscape and vertical video, web projects and my own experiences in a blog.",
       liveUrl: "https://nightpeakstudio.com",
       repoUrl: "https://github.com/variant151/nightpeak-cloudflare-site",
@@ -147,9 +147,4 @@ window.NIGHTPEAK_CONFIG = {
     ],
   },
 
-  // Blog. Use the domain of a public WordPress.com site.
-  wordpress: {
-    siteDomain: "very-deer-lady.wpcomstaging.com",
-    perPage: 9,
-  },
 };

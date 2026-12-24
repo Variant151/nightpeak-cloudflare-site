@@ -1,10 +1,10 @@
-# Nightpeak Studio — Aurora Arcade (Cloudflare Pages + WordPress.com Free)
+# Nightpeak Studio — Aurora Arcade
 
 Ready-to-deploy $0/month multi-page site for **nightpeakstudio.com**.
 
 ## 3-Step Launch
 1. **Unzip** `nightpeak-cloudflare-site.zip`.
-2. **Design & Configure**: Open `index.html?design=1` in your browser (or press `Shift + D`) on your own computer to preview your company banner, logo, background video, and WordPress.com domain. Click **Copy config.js** to copy the updated settings. Add your Cloudflare video URLs and website links in `config.js`.
+2. **Design & Configure**: Open `index.html?design=1` in your browser (or press `Shift + D`) on your own computer to preview your company banner, logo, and background video. Click **Copy config.js** to copy the updated settings. Add your Cloudflare video URLs and website links in `config.js`.
 3. **Deploy Free on Cloudflare Pages**: Go to Cloudflare Dashboard → **Workers & Pages → Create → Pages → Direct Upload** (or connect a GitHub repo), upload this folder, and attach `nightpeakstudio.com`.
 
 ## Edit and preview locally
@@ -18,5 +18,5 @@ Run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder, then open `
 ## Resume
 Edit the `resume` section of `config.js` to update `resume.html`. The page is public, so keep phone numbers, home addresses and references out of it. The page's **Print or Save as PDF** button makes a clean copy from the same text.
 
-## Free Blog Sync via WordPress.com
-Keep `very-deer-lady.wpcomstaging.com` set to **Public** under WordPress.com **Settings → General → Privacy**. Every post you publish in WordPress.com automatically appears on `nightpeakstudio.com/blog.html` in the Aurora Arcade Bento layout.
+## Blog
+Write at `https://media.nightpeakstudio.com/write` with the upload page password. Stories appear at `/blog` as soon as they are published. The code is in `video-host/`.

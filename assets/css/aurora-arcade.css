@@ -1,4 +1,4 @@
-/* Nightpeak Studio — Aurora Arcade (Cloudflare Pages + WordPress.com Free Hybrid) */
+/* Nightpeak Studio — Aurora Arcade */
 :root {
   --np-bg: #0D1117;
   --np-surface: #1E293B;
@@ -127,18 +127,6 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-site-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 
 /* Blog & Article Reader */
-.np-blog-card { display: flex; flex-direction: column; gap: .75rem; text-decoration: none; color: inherit; }
-.np-blog-cover { width: 100%; aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; background: linear-gradient(145deg,#162B38,#0D1117); border: 1px solid var(--np-border); }
-.np-blog-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.np-blog-card h3 { font-family: var(--np-font-head); margin: .25rem 0; font-size: 1.2rem; }
-.np-blog-card p { margin: 0; color: var(--np-muted); font-size: .92rem; }
-.np-blog-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: .5rem; }
-.np-article-shell { max-width: 740px; margin-inline: auto; padding-block: 3rem 5rem; }
-.np-article-shell h1 { font-family: var(--np-font-head); font-size: clamp(2rem,4vw,2.9rem); line-height: 1.15; margin: .75rem 0 1rem; }
-.np-article-body img { max-width: 100%; height: auto; border-radius: 14px; }
-.np-article-body pre { position: relative; background: #0A0E14; border: 1px solid var(--np-border); border-radius: 12px; padding: 1.1rem 1.25rem; font-family: var(--np-font-mono); font-size: .875rem; overflow-x: auto; }
-.np-copy-btn { position: absolute; top: .6rem; right: .6rem; background: var(--np-surface); color: var(--np-accent); border: 1px solid var(--np-border); border-radius: 8px; padding: .24rem .6rem; font-family: var(--np-font-mono); font-size: .72rem; cursor: pointer; }
-.np-reading-bar { position: fixed; top: 74px; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--np-primary), var(--np-accent)); z-index: 70; }
 
 /* Resume */
 .np-page-head .np-resume-headline { color: var(--np-accent); font-family: var(--np-font-head); font-weight: 600; font-size: 1.15rem; margin-bottom: .85rem; }
