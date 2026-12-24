@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Write">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/write/app.webmanifest">
+<title>Write | Nightpeak Studio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@400;500&display=swap">
+<style>
+:root{--bg:#07090D;--up:#10151D;--ink:#EEF3F6;--dim:#8D9AA8;--line:#1F2732;--mint:#5EEAD4;--bad:#FCA5A5;--head:"Space Grotesk",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:.6rem;border-radius:10px;touch-action:manipulation}
+button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.pill{background:var(--mint);color:#04211C;font-weight:600;border-radius:99px;padding:.6rem 1.25rem}
+.line{border:1px solid #2C3643;border-radius:99px;padding:.6rem 1.25rem}
+.dim{color:var(--dim)}.bad{color:var(--bad)}
+input,textarea.box{width:100%;background:var(--bg);border:1px solid #2C3643;border-radius:12px;padding:.75rem .9rem;font-size:1rem}
+label{display:block;color:var(--dim);font-size:.9rem;margin:1rem 0 .35rem}
+.wrap{max-width:46rem;margin:0 auto;padding:calc(1rem + env(safe-area-inset-top)) 1.25rem 6rem}
+.bar{display:flex;align-items:center;gap:.4rem;justify-content:space-between;min-height:3rem}
+h1{font:400 clamp(2.8rem,11vw,5rem)/.95 var(--head);letter-spacing:-.055em;margin:3.5rem 0 1.6rem}
+#login{max-width:23rem;margin:0 auto;padding:24vh 1.25rem 0}
+#login .pill{width:100%;margin-top:1rem;padding:.85rem}
+.story{display:block;width:100%;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:1.15rem 0}
+.story b{display:block;font:400 1.35rem/1.2 var(--head);letter-spacing:-.025em;overflow-wrap:anywhere}
+.story span{color:var(--dim);font-size:.9rem}.story i{font-style:normal;color:var(--mint)}
+.edit-bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(.5rem + env(safe-area-inset-top)) .75rem .5rem;display:flex;align-items:center;gap:.5rem}
+.edit-bar #status{flex:1;font-size:.88rem;color:var(--dim);line-height:1.3}
+.page{max-width:42rem;margin:0 auto;padding:1rem 1.25rem 45vh}
+#cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
+#cover button{color:var(--dim);padding-left:0}
+#title{display:block;width:100%;background:none;border:0;outline:0;resize:none;overflow:hidden;padding:0;margin:1rem 0 1.5rem;font:400 clamp(2.3rem,9vw,3.8rem)/1.02 var(--head);letter-spacing:-.05em}
+#title::placeholder{color:#465160;opacity:1}
+#body{outline:0;min-height:40vh;font-size:1.15rem;line-height:1.7;overflow-wrap:break-word;position:relative}
+#body.blank:before{content:"Start writing";color:#465160;position:absolute;pointer-events:none}
+#body p,#body ul,#body ol{margin:0 0 1.2em}
+#body h2{font:500 1.65em/1.15 var(--head);letter-spacing:-.03em;margin:1.5em 0 .6em}
+#body blockquote{font:400 1.5em/1.28 var(--head);letter-spacing:-.025em;margin:1.2em 0;color:var(--mint)}
+#body a{color:var(--mint);text-underline-offset:.2em}#body li::marker{color:var(--mint)}
+#body hr{border:0;height:1px;background:var(--mint);opacity:.5;margin:2.5em 0}
+#body figure{margin:1.8em 0;position:relative;user-select:none;-webkit-user-select:none}
+#body figure img{display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:14px;background:var(--up)}
+#body figure .film{aspect-ratio:16/9;display:grid;place-items:center;background:var(--up);border-radius:14px;color:var(--dim)}
+#body figure input{border:0;text-align:center;color:var(--dim);background:none}
+#body figure button{position:absolute;right:.6rem;top:.6rem;background:rgb(7 9 13/.8);font-size:.88rem;padding:.4rem .8rem;border-radius:99px}
+#tools{position:fixed;z-index:6;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--up);border-top:1px solid var(--line);padding:.25rem .25rem calc(.25rem + env(safe-area-inset-bottom));will-change:transform}
+#tools.typing{padding-bottom:.25rem}
+#tools button{flex:1;max-width:4.2rem;min-height:2.75rem;padding:.3rem 0;font-weight:600;line-height:1}
+#tools button[aria-pressed=true]{color:var(--mint)}
+#tools svg,.edit-bar svg{display:block;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+dialog{border:1px solid var(--line);background:var(--up);color:var(--ink);border-radius:22px;padding:1.5rem;width:min(30rem,calc(100vw - 1.5rem));max-height:86dvh;overflow:auto}
+dialog::backdrop{background:rgb(3 5 8/.72)}
+dialog h2{font:400 1.7rem/1.1 var(--head);letter-spacing:-.035em;margin:0 0 .5rem}
+dialog .go{display:flex;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap}
+@media(max-width:40rem){dialog{margin:auto auto .75rem}}
+.vid{display:flex;gap:.9rem;align-items:center;width:100%;text-align:left;padding:.6rem 0}.vid img,.vid i{width:84px;height:52px;object-fit:cover;border-radius:8px;background:#000;flex:none}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1 style="margin-top:0">Write</h1>
+  <label for="password">Your upload page password</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button class="pill">Sign in</button>
+  <p class="bad" id="login-error" role="alert"></p>
+</form>
+
+<main id="home" class="wrap" hidden>
+  <div class="bar"><a href="/blog" class="dim" style="text-decoration:none">View blog</a><button id="signout" class="dim">Sign out</button></div>
+  <h1>Your stories</h1>
+  <button class="pill" id="new" style="margin-bottom:2rem">New story</button>
+  <p class="bad" id="home-error" role="alert"></p>
+  <div id="stories"></div>
+</main>
+
+<main id="editor" hidden>
+  <div class="edit-bar">
+    <button id="back" aria-label="Back to your stories"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="status" role="status"></span>
+    <button class="pill" id="publish">Publish</button>
+  </div>
+  <div class="page">
+    <div id="recover" hidden><p>This device has unsaved text for this story.</p><button class="line" id="use">Use it</button> <button id="discard" class="dim">Discard it</button></div>
+    <div id="cover"></div>
+    <textarea id="title" rows="1" maxlength="200" placeholder="Title" aria-label="Title"></textarea>
+    <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Story"></div>
+  </div>
+  <div id="tools" role="toolbar" aria-label="Formatting">
+    <button data-do="bold" aria-label="Bold">B</button>
+    <button data-do="italic" aria-label="Italic"><em>I</em></button>
+    <button data-do="h2" aria-label="Heading">H</button>
+    <button data-do="blockquote" aria-label="Quote"><svg viewBox="0 0 24 24"><path d="M5 5v14M10 8h9M10 12h9M10 16h5"/></svg></button>
+    <button data-do="ul" aria-label="List"><svg viewBox="0 0 24 24"><path d="M5 7h.01M5 12h.01M5 17h.01M10 7h9M10 12h9M10 17h9"/></svg></button>
+    <button data-do="link" aria-label="Link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button>
+    <button data-do="photo" aria-label="Photo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-4 3 2 4-4 5 5"/></svg></button>
+    <button data-do="video" aria-label="Video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></button>
+  </div>
+  <input id="file" type="file" accept="image/*" hidden>
+</main>
+
+<dialog id="publish-box" aria-labelledby="pb-title"><form method="dialog">
+  <h2 id="pb-title">Publish</h2>
+  <label for="tag">Topic (optional)</label><input id="tag" maxlength="40" list="topics" autocomplete="off"><datalist id="topics"></datalist>
+  <label for="summary">Short summary (optional)</label><textarea class="box" id="summary" rows="3" maxlength="300" placeholder="Left empty, the opening lines are used"></textarea>
+  <label for="when">Publish date (optional, pick a future time to schedule)</label><input id="when" type="datetime-local">
+  <p class="bad" id="pb-error" role="alert"></p>
+  <div class="go"><button type="button" class="pill" id="go">Publish now</button><button class="line">Close</button></div>
+  <div class="go"><button type="button" id="unpublish" class="dim">Take off the blog</button><button type="button" id="delete" class="bad">Delete story</button></div>
+</form></dialog>
+
+<dialog id="link-box" aria-labelledby="lb-title"><form>
+  <h2 id="lb-title">Link</h2><label for="href">Web address</label><input id="href" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="example.com">
+  <div class="go"><button class="pill">Add link</button><button type="button" class="line" id="unlink">Remove link</button></div>
+</form></dialog>
+
+<dialog id="video-box" aria-labelledby="vb-title"><form>
+  <h2 id="vb-title">Add a video</h2><div id="vids"></div>
+  <label for="yt">Or paste a YouTube link</label><input id="yt" inputmode="url" autocapitalize="off" autocomplete="off">
+  <p class="bad" id="vb-error" role="alert"></p>
+  <div class="go"><button class="pill">Add YouTube video</button><button type="button" class="line" id="vb-close">Close</button></div>
+</form></dialog>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var body = $('body'), title = $('title');
+  var posts = [];
+  var cur = null;     // the open story: { id, version, entry, cover, tag, summary }
+  var range = null;   // last place the cursor was in the story
+  var timer = 0, saving = Promise.resolve(), dirty = false, photoFor = 'body';
+
+  async function call(method, path, data, headers) {
+    var isFile = data instanceof Blob, res;
+    try {
+      res = await fetch('/write/api/' + path, { method: method, headers: Object.assign(data && !isFile ? { 'Content-Type': 'application/json' } : {}, headers), body: data ? (isFile ? data : JSON.stringify(data)) : undefined });
+    } catch (e) { throw Object.assign(new Error('No connection.'), { offline: true }); }
+    var out = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw Object.assign(new Error(out.error || 'Something went wrong. Please try again.'), { status: res.status });
+    return out;
+  }
+  function el(tag, props, kids) {
+    var n = Object.assign(document.createElement(tag), props || {});
+    (kids || []).forEach(function (k) { n.append(k); });
+    return n;
+  }
+  function show(id) { ['login', 'home', 'editor'].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+
+  // ---------- Your stories ----------
+  function state(p) {
+    if (!p.live) return 'Draft';
+    var soon = new Date(p.publishedAt) > new Date();
+    return (soon ? 'Scheduled for ' + new Date(p.publishedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'On the blog') + (p.edited ? ', with unpublished edits' : '');
+  }
+  async function home() {
+    try {
+      posts = (await call('GET', 'posts')).posts;
+    } catch (e) {
+      if (e.status === 401) { show('login'); return; }
+      $('home-error').textContent = e.message; show('home'); return;
+    }
+    $('home-error').textContent = '';
+    $('stories').replaceChildren.apply($('stories'), posts.length ? posts.map(function (p) {
+      return el('button', { className: 'story', onclick: function () { location.hash = p.id; } }, [
+        el('b', { textContent: p.title || 'Untitled' }),
+        p.live ? el('i', { textContent: state(p) }) : el('span', { textContent: 'Draft' }),
+        el('span', { textContent: ' · ' + new Date(p.updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) })
+      ]);
+    }) : [el('p', { className: 'dim', textContent: 'Nothing here yet. Drafts save by themselves as you type.' })]);
+    show('home');
+  }
+  $('new').onclick = function () { location.hash = Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); };
+  $('signout').onclick = function () { call('POST', 'signout').then(function () { show('login'); }, function (e) { $('home-error').textContent = e.message; }); };
+  $('login').onsubmit = function (e) {
+    e.preventDefault();
+    $('login-error').textContent = '';
+    call('POST', 'signin', null, { Authorization: 'Bearer ' + encodeURIComponent($('password').value) }).then(function () { $('password').value = ''; route(); }, function (err) { $('login-error').textContent = err.message; });
+  };
+  async function route() {
+    if (cur) { await flush(); cur = null; }
+    var id = location.hash.slice(1);
+    if (/^[a-z0-9]{8}$/.test(id)) open(id); else home();
+  }
+  window.addEventListener('hashchange', route);
+  $('back').onclick = function () { location.hash = ''; };
+
+  // ---------- Opening and drawing a story ----------
+  async function open(id) {
+    var got = { post: { draft: { title: '', tag: '', summary: '', cover: '', blocks: [] } }, version: null };
+    try {
+      if (!posts.length) posts = (await call('GET', 'posts')).posts;
+      got = await call('GET', 'post?id=' + id);
+    } catch (e) {
+      if (e.status === 401) { show('login'); return; }
+      if (e.status !== 404) { $('home-error').textContent = e.message; show('home'); return; }
+    }
+    cur = { id: id, version: got.version, entry: posts.find(function (p) { return p.id === id; }) || null };
+    draw(got.post.draft);
+    dirty = false;
+    var kept = backup();
+    $('recover').hidden = true;
+    if (kept && kept.version === got.version) { draw(kept.draft); change(); }
+    else if (kept) $('recover').hidden = false;
+    status(got.version ? 'Saved' : 'New story');
+    label();
+    show('editor');
+    grow();
+    if (!got.version && !kept) title.focus();
+  }
+  function backup() { try { return JSON.parse(localStorage.getItem('np-draft-' + cur.id)); } catch (e) { return null; } }
+  $('use').onclick = function () { draw(backup().draft); $('recover').hidden = true; change(); grow(); };
+  $('discard').onclick = function () { localStorage.removeItem('np-draft-' + cur.id); $('recover').hidden = true; };
+
+  function draw(d) {
+    title.value = d.title; cur.cover = d.cover; cur.tag = d.tag; cur.summary = d.summary;
+    body.replaceChildren.apply(body, d.blocks.map(toDom));
+    tidy(); drawCover();
+  }
+  function drawCover() {
+    $('cover').replaceChildren.apply($('cover'), cur.cover
+      ? [el('img', { src: '/blog/' + cur.cover, alt: 'Cover photo' }), el('button', { type: 'button', textContent: 'Remove cover', onclick: function () { cur.cover = ''; drawCover(); change(); } })]
+      : [el('button', { type: 'button', textContent: 'Add a cover photo', onclick: function () { photoFor = 'cover'; $('file').click(); } })]);
+  }
+  function inline(runs) {
+    return runs.map(function (r) {
+      var parts = [];
+      r.s.split('\n').forEach(function (t, i) { if (i) parts.push(el('br')); if (t) parts.push(document.createTextNode(t)); });
+      var n = el('span', {}, parts);
+      if (r.b) n = el('b', {}, [n]);
+      if (r.i) n = el('i', {}, [n]);
+      if (r.a) n = el('a', { href: r.a }, [n]);
+      return n;
+    });
+  }
+  function toDom(b) {
+    if (b.type === 'ul' || b.type === 'ol') return el(b.type, {}, b.items.map(function (i) { return el('li', {}, inline(i)); }));
+    if (b.type === 'hr') return el('hr');
+    if (b.runs) return el(b.type === 'quote' ? 'blockquote' : b.type, {}, b.runs.length ? inline(b.runs) : [el('br')]);
+    var src = b.type === 'image' ? '/blog/' + b.key : b.type === 'youtube' ? '' : b.still && 'https://media.nightpeakstudio.com/' + b.still;
+    var f = el('figure', { contentEditable: 'false' }, [
+      src ? el('img', { src: src, alt: '' }) : el('div', { className: 'film', textContent: b.type === 'youtube' ? 'YouTube video' : 'Video' }),
+      el('input', { value: b.caption || '', maxLength: 300, placeholder: 'Caption' }),
+      el('button', { type: 'button', textContent: 'Remove', onclick: function () { f.remove(); tidy(); change(); } })
+    ]);
+    f.querySelector('input').setAttribute('aria-label', 'Caption');
+    f.block = b;
+    return f;
+  }
+
+  // ---------- Reading the story back ----------
+  function runs(node) {
+    var out = [];
+    (function walk(n, f) {
+      if (n.nodeType === 3) {
+        var s = n.data.replace(/\u00a0/g, ' ').replace(/\u200b/g, ''), last = out[out.length - 1];
+        if (last && last.b === f.b && last.i === f.i && last.a === f.a) last.s += s; else if (s) out.push({ s: s, b: f.b, i: f.i, a: f.a });
+        return;
+      }
+      if (n.nodeName === 'BR') { out.push({ s: '\n', b: f.b, i: f.i, a: f.a }); return; }
+      var st = n.style || {}, next = {
+        b: f.b || (/^(B|STRONG)$/.test(n.nodeName) || Number(st.fontWeight) >= 600 || st.fontWeight === 'bold' ? 1 : undefined),
+        i: f.i || (/^(I|EM)$/.test(n.nodeName) || st.fontStyle === 'italic' ? 1 : undefined),
+        a: n.nodeName === 'A' ? n.getAttribute('href') : f.a
+      };
+      if (/^(P|DIV)$/.test(n.nodeName) && n !== node && out.length) out.push({ s: '\n' });
+      n.childNodes.forEach(function (c) { walk(c, next); });
+    })(node, {});
+    while (out.length && !out[out.length - 1].s.replace(/\n+$/, '')) out.pop();
+    if (out.length) out[out.length - 1].s = out[out.length - 1].s.replace(/\n+$/, '');
+    return out;
+  }
+  function read() {
+    var blocks = [];
+    body.childNodes.forEach(function (n) {
+      var t = n.nodeName;
+      if (t === 'FIGURE') { blocks.push(Object.assign({}, n.block, { caption: n.querySelector('input').value })); return; }
+      if (t === 'HR') { blocks.push({ type: 'hr' }); return; }
+      if (t === 'UL' || t === 'OL') { blocks.push({ type: t.toLowerCase(), items: Array.from(n.children, runs) }); return; }
+      var r = runs(n);
+      if (r.length) blocks.push({ type: t === 'H2' ? 'h2' : t === 'BLOCKQUOTE' ? 'quote' : 'p', runs: r });
+    });
+    return { title: title.value.replace(/\s+/g, ' ').trim(), tag: cur.tag, summary: cur.summary, cover: cur.cover, blocks: blocks };
+  }
+
+  // ---------- Saving ----------
+  function status(t, bad) { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; }
+  function label() { $('publish').textContent = cur.entry && cur.entry.live ? 'Update' : 'Publish'; }
+  function change() {
+    dirty = true;
+    localStorage.setItem('np-draft-' + cur.id, JSON.stringify({ version: cur.version, draft: read() }));
+    status('Saving…');
+    clearTimeout(timer);
+    timer = setTimeout(flush, 1500);
+  }
+  function flush() {
+    clearTimeout(timer);
+    return dirty ? save('save').catch(function (e) {
+      if (e.status === 401) { status('Signed out. Your text is kept on this device.', true); return; }
+      status(e.offline ? 'No connection. Your text is kept on this device.' : e.message, true);
+      if (e.offline) { clearTimeout(timer); timer = setTimeout(flush, 8000); }
+    }) : saving.catch(function () {});
+  }
+  // One save at a time, each building on the version the last one returned.
+  function save(action, publishAt) {
+    var story = cur, draft = read();
+    clearTimeout(timer);
+    dirty = false;
+    saving = saving.catch(function () {}).then(function () {
+      return call('PUT', 'post?id=' + story.id, { draft: draft, version: story.version, action: action, publishAt: publishAt });
+    }).then(function (r) {
+      story.version = r.version; story.entry = r.entry;
+      posts = [r.entry].concat(posts.filter(function (p) { return p.id !== story.id; }));
+      if (cur === story && dirty) localStorage.setItem('np-draft-' + story.id, JSON.stringify({ version: r.version, draft: read() }));
+      else { localStorage.removeItem('np-draft-' + story.id); if (cur === story) status('Saved'); }
+      if (cur === story) label();
+      return r;
+    }, function (e) { dirty = true; throw e; });
+    return saving;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && cur) flush(); });
+  window.addEventListener('online', function () { if (cur) flush(); });
+
+  // ---------- Typing ----------
+  function grow() { title.style.height = 'auto'; title.style.height = title.scrollHeight + 'px'; }
+  title.addEventListener('input', function () { grow(); change(); });
+  title.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); caret(body.firstChild); } });
+  window.addEventListener('resize', grow);
+  if (document.fonts) document.fonts.ready.then(grow);
+
+  function tidy() {
+    Array.from(body.childNodes).forEach(function (n) {
+      if (n.nodeType === 3 && !n.data.trim()) n.remove();
+      else if (n.nodeType === 3 || /^(BR|SPAN|B|I|A|STRONG|EM)$/.test(n.nodeName)) { var p = el('p'); n.replaceWith(p); p.append(n); }
+    });
+    var last = body.lastElementChild;
+    if (!last || /^(FIGURE|HR)$/.test(last.nodeName)) body.append(el('p', {}, [el('br')]));
+    body.classList.toggle('blank', body.children.length === 1 && body.firstChild.nodeName === 'P' && !body.textContent);
+  }
+  function caret(node, atEnd) {
+    body.focus();
+    var r = document.createRange();
+    r.selectNodeContents(node); r.collapse(!atEnd);
+    var s = getSelection(); s.removeAllRanges(); s.addRange(r); range = r.cloneRange();
+  }
+  function restore() { if (!range || !body.contains(range.startContainer)) { caret(body.lastElementChild, true); return; } body.focus(); var s = getSelection(); s.removeAllRanges(); s.addRange(range); }
+  function top(n) { while (n && n.parentNode !== body) n = n.parentNode; return n; }
+
+  document.addEventListener('selectionchange', function () {
+    var s = getSelection();
+    if (!s.rangeCount || !body.contains(s.anchorNode) || (s.anchorNode.closest && s.anchorNode.closest('figure'))) return;
+    range = s.getRangeAt(0).cloneRange();
+    var block = top(s.anchorNode), name = block ? block.nodeName.toLowerCase() : '';
+    document.querySelectorAll('#tools button').forEach(function (b) {
+      var d = b.dataset.do;
+      b.setAttribute('aria-pressed', d === 'bold' || d === 'italic' ? String(document.queryCommandState(d)) : String(d === name));
+    });
+  });
+  body.addEventListener('input', function (e) {
+    if (e.target !== body) { change(); return; }
+    var s = getSelection(), had = s.rangeCount && s.getRangeAt(0).cloneRange();
+    var bare = Array.from(body.childNodes).some(function (n) { return n.nodeType === 3 || n.nodeName === 'BR'; });
+    tidy();
+    if (bare && had && body.contains(had.startContainer)) { s.removeAllRanges(); s.addRange(had); }
+    change();
+  });
+  // Return after a heading or quote starts a normal paragraph.
+  body.addEventListener('beforeinput', function (e) {
+    if (e.target !== body || e.inputType !== 'insertParagraph' || !range) return;
+    var r = getSelection().getRangeAt(0), b = top(r.startContainer);
+    if (!b || !/^(H2|BLOCKQUOTE)$/.test(b.nodeName)) return;
+    e.preventDefault();
+    r.deleteContents();
+    r.setEndAfter(b.lastChild || b);
+    var p = el('p', {}, [r.extractContents()]);
+    if (!p.textContent) p.replaceChildren(el('br'));
+    if (!b.textContent) b.replaceChildren(el('br'));
+    b.after(p); caret(p); change();
+  });
+  body.addEventListener('paste', function (e) {
+    if (e.target.nodeName === 'INPUT') return;
+    e.preventDefault();
+    var photo = Array.from(e.clipboardData.files).find(function (f) { return /^image\//.test(f.type); });
+    if (photo) { photoFor = 'body'; addPhoto(photo); return; }
+    var paras = e.clipboardData.getData('text/plain').replace(/\r/g, '').split(/\n\s*\n|\n/).filter(function (t) { return t.trim(); });
+    paras.forEach(function (t, i) { if (i) document.execCommand('insertParagraph'); document.execCommand('insertText', false, t); });
+  });
+
+  // ---------- Formatting ----------
+  function setBlock(tag) {
+    var b = top(getSelection().anchorNode);
+    if (!b || b.nodeName === 'FIGURE') return;
+    var was = b.nodeName.toLowerCase(), to = was === tag ? 'p' : tag, made;
+    if (was === 'ul' || was === 'ol') made = to === 'ul' ? [b] : Array.from(b.children, function (li) { return el(to, {}, Array.from(li.childNodes)); });
+    else if (to === 'ul') made = [el('ul', {}, [el('li', {}, Array.from(b.childNodes))])];
+    else made = [el(to, {}, Array.from(b.childNodes))];
+    made.forEach(function (m) { if (!m.textContent && !m.querySelector('br')) (m.firstElementChild || m).append(el('br')); });
+    b.replaceWith.apply(b, made);
+    var end = made[made.length - 1];
+    caret(end.nodeName === 'UL' ? end.lastElementChild : end, true);
+    tidy(); change();
+  }
+  function insert(node) {
+    var b = range && top(range.startContainer);
+    if (b && b.nodeName === 'P' && !b.textContent) b.replaceWith(node); else if (b) b.after(node); else body.append(node);
+    if (!node.nextElementSibling) node.after(el('p', {}, [el('br')]));
+    tidy(); change();
+    range = document.createRange(); range.setStart(node.nextElementSibling, 0);
+    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  $('tools').addEventListener('mousedown', function (e) { e.preventDefault(); });
+  $('tools').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var d = b.dataset.do;
+    if (d === 'photo') { photoFor = 'body'; $('file').click(); return; }
+    if (d === 'video') { videos(); return; }
+    if (d === 'link') {
+      var a = range && (range.startContainer.nodeType === 3 ? range.startContainer.parentNode : range.startContainer).closest('a');
+      $('href').value = a && body.contains(a) ? a.getAttribute('href') : '';
+      $('unlink').hidden = !$('href').value;
+      $('link-box').showModal(); return;
+    }
+    restore();
+    if (d === 'bold' || d === 'italic') { document.execCommand(d); change(); } else setBlock(d);
+  });
+  function wholeLink() {
+    var a = (range.startContainer.nodeType === 3 ? range.startContainer.parentNode : range.startContainer).closest('a');
+    if (a && body.contains(a)) { range.selectNodeContents(a); restore(); }
+  }
+  $('link-box').querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    var v = $('href').value.trim();
+    $('link-box').close();
+    if (!v) return;
+    if (!/^(https?:\/\/|mailto:)/i.test(v)) v = /^[^\s/@]+@[^\s/@]+$/.test(v) ? 'mailto:' + v : 'https://' + v;
+    restore(); wholeLink();
+    if (getSelection().isCollapsed) { var a = el('a', { href: v, textContent: v.replace(/^(https?:\/\/|mailto:)/, '') }); range.insertNode(a); a.after(' '); caret(top(a), true); }
+    else document.execCommand('createLink', false, v);
+    change();
+  };
+  $('unlink').onclick = function () { $('link-box').close(); restore(); wholeLink(); document.execCommand('unlink'); change(); };
+
+  // ---------- Photos and videos ----------
+  // Redrawing the photo makes it web-sized and drops hidden data such as where it was taken.
+  async function addPhoto(file) {
+    var place = photoFor, story = cur;
+    status('Adding photo…');
+    try {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.src = url;
+      await img.decode().catch(function () { throw new Error('That photo could not be opened.'); });
+      var s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = el('canvas', { width: Math.round(img.naturalWidth * s), height: Math.round(img.naturalHeight * s) });
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      var blob = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', 0.82); });
+      var key = (await call('PUT', 'image?id=' + story.id, blob)).key;
+      if (cur !== story) return;
+      if (place === 'cover') { cur.cover = key; drawCover(); change(); }
+      else insert(toDom({ type: 'image', key: key, w: c.width, h: c.height, caption: '' }));
+    } catch (e) { if (cur === story) status(e.message, true); }
+  }
+  $('file').onchange = function () { var f = $('file').files[0]; $('file').value = ''; if (f) addPhoto(f); };
+
+  async function videos() {
+    $('vb-error').textContent = ''; $('yt').value = '';
+    $('vids').replaceChildren(el('p', { className: 'dim', textContent: 'Loading your videos…' }));
+    $('video-box').showModal();
+    try {
+      var list = (await (await fetch('/library.json')).json()).videos;
+      $('vids').replaceChildren.apply($('vids'), list.length ? list.map(function (v) {
+        var key = function (u) { return u ? new URL(u).pathname.slice(1) : ''; };
+        return el('button', { type: 'button', className: 'vid', onclick: function () { $('video-box').close(); insert(toDom({ type: 'video', key: key(v.src), still: key(v.poster), caption: '' })); } },
+          [v.poster ? el('img', { src: v.poster, alt: '' }) : el('i'), v.title]);
+      }) : [el('p', { className: 'dim', textContent: 'Videos from your upload page show up here.' })]);
+    } catch (e) { $('vids').replaceChildren(el('p', { className: 'bad', textContent: 'Your videos could not be loaded.' })); }
+  }
+  $('video-box').querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    var m = $('yt').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+    if (!m) { $('vb-error').textContent = 'That does not look like a YouTube link.'; return; }
+    $('video-box').close(); insert(toDom({ type: 'youtube', id: m[1], caption: '' }));
+  };
+  $('vb-close').onclick = function () { $('video-box').close(); };
+
+  // ---------- Publishing ----------
+  $('publish').onclick = function () {
+    var live = cur.entry && cur.entry.live;
+    $('pb-title').textContent = live ? 'Update story' : 'Publish';
+    $('tag').value = cur.tag || ''; $('summary').value = cur.summary || ''; $('pb-error').textContent = '';
+    var at = live ? new Date(cur.entry.publishedAt) : null;
+    $('when').value = at ? new Date(at - at.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+    $('when').dataset.was = $('when').value;
+    $('topics').replaceChildren.apply($('topics'), Array.from(new Set(posts.map(function (p) { return p.live && p.live.tag; }).filter(Boolean)), function (t) { return el('option', { value: t }); }));
+    $('unpublish').hidden = !live; $('delete').hidden = !cur.version; $('delete').textContent = 'Delete story'; delete $('delete').dataset.sure;
+    goLabel();
+    $('publish-box').showModal();
+  };
+  function goLabel() { $('go').textContent = $('when').value && new Date($('when').value) > new Date() ? 'Schedule' : cur.entry && cur.entry.live ? 'Update now' : 'Publish now'; }
+  $('when').oninput = goLabel;
+  $('tag').oninput = function () { cur.tag = $('tag').value; change(); };
+  $('summary').oninput = function () { cur.summary = $('summary').value; change(); };
+  function act(button, work) {
+    button.disabled = true; $('pb-error').textContent = '';
+    work().catch(function (e) { $('pb-error').textContent = e.message; }).then(function () { button.disabled = false; });
+  }
+  $('go').onclick = function () {
+    act(this, async function () {
+      // An untouched date keeps its exact time.
+      var w = $('when').value, r = await save('publish', w && w !== $('when').dataset.was ? new Date(w).toISOString() : undefined);
+      $('publish-box').close();
+      if (new Date(r.entry.publishedAt) > new Date()) status(state(r.entry));
+      else $('status').replaceChildren('Published. ', el('a', { href: '/blog/' + r.entry.slug, target: '_blank', textContent: 'View story', style: 'color:var(--mint)' }));
+    });
+  };
+  $('unpublish').onclick = function () { act(this, async function () { await save('unpublish'); $('publish-box').close(); status('Off the blog. Kept as a draft.'); }); };
+  $('delete').onclick = function () {
+    if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = 'Tap again to delete for good'; return; }
+    act(this, async function () {
+      clearTimeout(timer); dirty = false;
+      await saving.catch(function () {});
+      await call('DELETE', 'post?id=' + cur.id);
+      localStorage.removeItem('np-draft-' + cur.id);
+      cur = null; $('publish-box').close(); location.hash = '';
+    });
+  };
+
+  // Keeps the toolbar on top of the phone keyboard.
+  var vv = window.visualViewport;
+  function dock() {
+    var gap = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    $('tools').style.transform = gap ? 'translateY(' + -gap + 'px)' : '';
+    $('tools').classList.toggle('typing', gap > 80);
+  }
+  if (vv) { vv.addEventListener('resize', dock); vv.addEventListener('scroll', dock); }
+  document.execCommand('defaultParagraphSeparator', false, 'p');
+  route();
+})();
+</script>
+</body>
+</html>

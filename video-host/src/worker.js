@@ -147,7 +147,7 @@ function notFound() {
 
 // ---------- Private side, used by the studio page ----------
 
-async function requirePassword(request, env) {
+export async function requirePassword(request, env) {
   if ((env.ADMIN_PASSWORD || '').length < MIN_PASSWORD_LENGTH) {
     throw new HttpError(503, `Set an ADMIN_PASSWORD of at least ${MIN_PASSWORD_LENGTH} characters before using this page.`);
   }
