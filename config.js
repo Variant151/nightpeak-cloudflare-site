@@ -4,7 +4,7 @@ window.NIGHTPEAK_CONFIG = {
   brand: {
     name: "NIGHTPEAK STUDIO",
     tagline: "Stories after dark. Ideas beyond the horizon.",
-    logoUrl: "assets/images/logo-nightpeak-studio.png",
+    logoUrl: "assets/images/logo-nightpeak-studio-108.webp",
     contactUrl: "mailto:admin@nightpeakstudio.com",
   },
 
@@ -15,12 +15,16 @@ window.NIGHTPEAK_CONFIG = {
     ctaUrl: "video.html",
   },
 
+  // Videos uploaded on the video host's /studio page appear on the site by themselves and
+  // take priority over the background and matching titles below. Leave empty to turn this off.
+  videoLibraryUrl: "https://media.nightpeakstudio.com/library.json",
+
   // Use a direct MP4 URL. Leave url empty to turn the background video off.
   bgVideo: {
-    url: "https://media.nightpeakstudio.com/web_bg_v1%20(2160p).mp4",
-    poster: "",
+    url: "https://media.nightpeakstudio.com/videos/background-20261224.mp4",
+    poster: "https://media.nightpeakstudio.com/stills/background-20261224.jpg",
     scope: "site", // "site" for the full page, or "hero" for the home hero card
-    overlayOpacity: 0.72, // Higher values darken the video.
+    overlayOpacity: 0.46, // Higher values darken the video.
   },
 
   // Video page. Paste a direct MP4 URL into src, or leave it empty for a placeholder.
@@ -36,11 +40,12 @@ window.NIGHTPEAK_CONFIG = {
       duration: "2:45",
     },
     {
-      title: "Behind the Lens",
+      title: "LeSean McCoy Flashback",
       homepageTitle: "McCoy 9:16 Edit",
-      src: "https://media.nightpeakstudio.com/MCCOY%20CONVERTED%209x16%20rev2.mp4",
+      src: "https://media.nightpeakstudio.com/videos/lesean-mccoy-flashback-20261224.mp4",
+      poster: "https://media.nightpeakstudio.com/stills/lesean-mccoy-flashback-20261224.jpg",
       type: "vertical",
-      duration: "0:42",
+      duration: "0:33",
     },
     {
       title: "Studio Short",

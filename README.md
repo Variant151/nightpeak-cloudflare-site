@@ -4,10 +4,12 @@ Ready-to-deploy $0/month multi-page site for **nightpeakstudio.com**.
 
 ## 3-Step Launch
 1. **Unzip** `nightpeak-cloudflare-site.zip`.
-2. **Design & Configure**: Open `index.html?design=1` in your browser (or press `Shift + D`) to preview your company banner, logo, background video, and WordPress.com domain. Click **Copy config.js** to copy the updated settings. Add your Cloudflare video URLs and website links in `config.js`.
+2. **Design & Configure**: Open `index.html?design=1` in your browser (or press `Shift + D`) on your own computer to preview your company banner, logo, background video, and WordPress.com domain. Click **Copy config.js** to copy the updated settings. Add your Cloudflare video URLs and website links in `config.js`.
 3. **Deploy Free on Cloudflare Pages**: Go to Cloudflare Dashboard → **Workers & Pages → Create → Pages → Direct Upload** (or connect a GitHub repo), upload this folder, and attach `nightpeakstudio.com`.
 
 ## Edit and preview locally
+
+Upload videos at `https://media.nightpeakstudio.com/studio`. They appear on the site by themselves (setup is in `video-host/README.md`).
 
 Edit `config.js` to update the site. Put a direct MP4 URL in a video card’s `src`. Landscape cards also accept YouTube links. Leave `src` empty for a placeholder. The `tag` and `poster` fields are optional.
 

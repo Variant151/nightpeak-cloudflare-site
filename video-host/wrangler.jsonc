@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nightpeak-video-host",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+
+  // A route, not a custom domain: media.nightpeakstudio.com is also connected to the older
+  // nightpeak-media bucket, and a route sends visitors here without disconnecting it.
+  "routes": [{ "pattern": "media.nightpeakstudio.com/*", "zone_name": "nightpeakstudio.com" }],
+
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "nightpeak-videos" }],
+
+  // Uploads stop at this many GB. Cloudflare's free storage allowance is 10 GB.
+  "vars": { "MAX_TOTAL_GB": "9.5" }
+
+  // The upload page password is a secret named ADMIN_PASSWORD. Never write it in this file.
+}

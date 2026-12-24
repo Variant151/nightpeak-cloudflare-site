@@ -4,6 +4,10 @@
   var cfg = window.NIGHTPEAK_CONFIG || {};
   var page = document.body.getAttribute('data-page') || 'home';
 
+  // The Live Designer only exists when the site is opened on the owner's own computer.
+  var isLocalPreview = window.location.protocol === 'file:'
+    || ['localhost', '127.0.0.1', '[::1]'].indexOf(window.location.hostname) !== -1;
+
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, function (m) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
@@ -54,7 +58,7 @@
       footerMount.innerHTML = '<footer class="np-footer" id="connect"><div class="np-wrap np-footer-inner">'
         + '<div><a class="np-brand" href="index.html"><img class="np-logo-img" src="' + esc(brand.logoUrl) + '" alt="' + esc(brand.name) + ' logo" width="32" height="32" /><span class="np-wordmark">' + esc(brand.name) + '</span></a>'
         + '<p class="np-meta" style="margin:.5rem 0 0;">' + esc(brand.tagline) + '</p></div>'
-        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="blog.html">Blog</a><a href="?design=1" style="color:var(--np-accent);">Live Designer</a></div>'
+        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="blog.html">Blog</a>' + (isLocalPreview ? '<a href="?design=1" style="color:var(--np-accent);">Live Designer</a>' : '') + '</div>'
         + '</div></footer>';
     }
 
@@ -69,6 +73,13 @@
     }
   }
 
+  // Visitors who ask for less motion or less data can still start the video with the BG button.
+  function prefersStill() {
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var saveData = navigator.connection && navigator.connection.saveData;
+    return !!(reduced || saveData);
+  }
+
   function renderBgVideo() {
     var bg = cfg.bgVideo || {};
     var siteMount = document.getElementById('np-bg-mount');
@@ -78,30 +89,63 @@
     if (!bg.url) return;
 
     var op = Math.max(0.35, Math.min(0.92, Number(bg.overlayOpacity || 0.72)));
-    var vidHtml = '<video class="np-bg-video" autoplay muted loop playsinline preload="metadata"' + (bg.poster ? ' poster="' + esc(bg.poster) + '"' : '') + '><source src="' + esc(bg.url) + '" type="video/mp4" /></video>'
+    var layers = (bg.poster ? '<img class="np-bg-still" src="' + esc(bg.poster) + '" alt="" />' : '')
       + '<div class="np-bg-video-scrim" style="background:rgba(13,17,23,' + op + ');"></div>';
+    var wrap;
+    var toggle = null;
 
     if (bg.scope === 'hero' && heroMount) {
-      heroMount.innerHTML = '<div class="np-hero-bg-video-wrap" aria-hidden="true">' + vidHtml + '</div>';
+      heroMount.innerHTML = '<div class="np-hero-bg-video-wrap" aria-hidden="true">' + layers + '</div>';
+      wrap = heroMount.firstChild;
     } else if (siteMount) {
-      siteMount.innerHTML = '<div class="np-site-bg-video-wrap" aria-hidden="true">' + vidHtml + '</div>'
-        + '<button type="button" class="np-bg-toggle" id="np-bg-toggle" aria-pressed="false">❚❚ BG</button>';
+      siteMount.innerHTML = '<div class="np-site-bg-video-wrap" aria-hidden="true">' + layers + '</div>'
+        + '<button type="button" class="np-bg-toggle" id="np-bg-toggle" aria-pressed="true">▶ BG</button>';
+      wrap = siteMount.firstChild;
+      toggle = document.getElementById('np-bg-toggle');
+    }
+    if (!wrap) return;
+
+    var video = null;
+
+    function setToggle(playing) {
+      if (!toggle) return;
+      toggle.textContent = playing ? '❚❚ BG' : '▶ BG';
+      toggle.setAttribute('aria-pressed', playing ? 'false' : 'true');
     }
 
-    var bgVideos = document.querySelectorAll('.np-bg-video');
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      bgVideos.forEach(function (v) { v.pause(); });
+    // The video is only requested here. It fades in over the still once it is playing.
+    function startVideo() {
+      if (!wrap.isConnected) return;
+      if (!video) {
+        video = document.createElement('video');
+        video.className = 'np-bg-video';
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', '');
+        video.addEventListener('playing', function () { video.classList.add('is-playing'); });
+        video.src = bg.url;
+        wrap.insertBefore(video, wrap.querySelector('.np-bg-video-scrim'));
+      }
+      setToggle(true);
+      video.play().catch(function () { if (video.paused) setToggle(false); });
     }
-    var toggle = document.getElementById('np-bg-toggle');
+
     if (toggle) {
       toggle.addEventListener('click', function () {
-        var playing = false;
-        bgVideos.forEach(function (v) { if (!v.paused) playing = true; });
-        bgVideos.forEach(function (v) { if (playing) v.pause(); else v.play().catch(function () {}); });
-        toggle.textContent = playing ? '▶ BG' : '❚❚ BG';
-        toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        if (video && !video.paused) {
+          video.pause();
+          setToggle(false);
+        } else {
+          startVideo();
+        }
       });
     }
+
+    if (prefersStill()) return;
+    if (document.readyState === 'complete') startVideo();
+    else window.addEventListener('load', function () { if (!video) startVideo(); }, { once: true });
   }
 
   function renderHomeReel() {
@@ -244,6 +288,11 @@
     return Math.max(1, Math.ceil(words / 220)) + ' min read';
   }
 
+  function blogMessage(title, text) {
+    return '<div class="np-bento" style="grid-column:1/-1;"><h3 style="font-family:var(--np-font-head);margin:0 0 .45rem;">' + title + '</h3>'
+      + '<p style="color:var(--np-muted);margin:0;">' + text + '</p></div>';
+  }
+
   function renderBlogPage() {
     var mount = document.getElementById('np-blog-mount');
     if (!mount) return;
@@ -253,7 +302,11 @@
     fetch(api)
       .then(function (r) { if (!r.ok) throw new Error('WP API ' + r.status); return r.json(); })
       .then(function (posts) {
-        if (!Array.isArray(posts) || !posts.length) throw new Error('empty');
+        if (!Array.isArray(posts)) throw new Error('Unexpected response');
+        if (!posts.length) {
+          mount.innerHTML = blogMessage('New stories are on the way', 'There are no posts here yet. Check back soon.');
+          return;
+        }
         mount.innerHTML = posts.map(function (p) {
           var media = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0];
           var img = media && media.source_url ? '<img src="' + esc(media.source_url) + '" alt="" loading="lazy" />' : '';
@@ -269,9 +322,7 @@
         }).join('');
       })
       .catch(function () {
-        mount.innerHTML = '<div class="np-bento" style="grid-column:1/-1;"><span class="np-pill-mint">WORDPRESS.COM FREE READY</span>'
-          + '<h3 style="font-family:var(--np-font-head);margin:.75rem 0 .45rem;">Publish your first post in WordPress.com</h3>'
-          + '<p style="color:var(--np-muted);margin:0;">Make sure <strong>' + esc(wp.siteDomain) + '</strong> is set to <strong>Public</strong> under WordPress.com <strong>Settings → General → Privacy</strong>, then hit Publish on any post—it will appear here automatically.</p></div>';
+        mount.innerHTML = blogMessage('The blog is taking a short break', 'Posts are not available right now. Please check back later.');
       });
   }
 
@@ -320,10 +371,12 @@
     }
   }
 
-  // Built-in Live Visual Designer (?design=1 or Shift+D)
+  // Built-in Live Visual Designer (?design=1 or Shift+D), local preview only
   function initLiveDesigner() {
+    if (!isLocalPreview) return;
     var mount = document.getElementById('np-designer-mount');
     if (!mount) return;
+    var savedBg = { url: cfg.bgVideo.url, poster: cfg.bgVideo.poster };
     function openDrawer() {
       mount.innerHTML = '<aside class="np-designer" aria-label="Live Site Designer">'
         + '<h3>Aurora Arcade Live Designer</h3>'
@@ -339,8 +392,10 @@
 
       function apply() {
         cfg.banner.text = document.getElementById('d-banner').value;
-        cfg.brand.logoUrl = document.getElementById('d-logo').value || 'assets/images/logo-nightpeak-studio.png';
+        cfg.brand.logoUrl = document.getElementById('d-logo').value || 'assets/images/logo-nightpeak-studio-108.webp';
         cfg.bgVideo.url = document.getElementById('d-bg').value;
+        // The still belongs to the saved video, so drop it when the video changes.
+        cfg.bgVideo.poster = cfg.bgVideo.url === savedBg.url ? savedBg.poster : '';
         cfg.bgVideo.scope = document.getElementById('d-scope').value;
         cfg.bgVideo.overlayOpacity = parseFloat(document.getElementById('d-op').value);
         cfg.wordpress.siteDomain = document.getElementById('d-wp').value;
@@ -372,12 +427,42 @@
     });
   }
 
+  // Uses the videos uploaded to the video host. If it is empty or unreachable, config.js is used as is.
+  function loadVideoLibrary() {
+    if (!cfg.videoLibraryUrl || !window.fetch) return Promise.resolve();
+    var abort = new AbortController();
+    var timer = setTimeout(function () { abort.abort(); }, 4000);
+    return fetch(cfg.videoLibraryUrl, { signal: abort.signal })
+      .then(function (r) { if (!r.ok) throw new Error('Video library ' + r.status); return r.json(); })
+      .then(function (library) {
+        if (library.background && library.background.url) {
+          cfg.bgVideo = Object.assign({}, cfg.bgVideo, library.background);
+        }
+        if (library.videos && library.videos.length) {
+          var titles = library.videos.map(function (v) { return v.title.toLowerCase(); });
+          // An upload that replaces the home page reel keeps its place there.
+          (cfg.videos || []).forEach(function (v) {
+            var i = titles.indexOf(v.title.toLowerCase());
+            if (v.homepageTitle && i !== -1) library.videos[i].homepageTitle = v.homepageTitle;
+          });
+          // Once there are uploads, empty placeholder cards are no longer needed.
+          cfg.videos = library.videos.concat((cfg.videos || []).filter(function (v) {
+            return v.src && titles.indexOf(v.title.toLowerCase()) === -1;
+          }));
+        }
+      })
+      .catch(function () {})
+      .then(function () { clearTimeout(timer); });
+  }
+
   renderHeaderFooter();
-  renderBgVideo();
-  renderHomeReel();
-  renderVideosPage();
+  loadVideoLibrary().then(function () {
+    renderBgVideo();
+    renderHomeReel();
+    renderVideosPage();
+    initLiveDesigner();
+  });
   renderWebsitesPage();
   renderBlogPage();
   renderSinglePost();
-  initLiveDesigner();
 })();

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Video uploads — Nightpeak Studio</title>
+<style>
+  :root { --bg:#0D1117; --surface:#161e2b; --primary:#0F766E; --accent:#5EEAD4; --text:#F8FAFC; --muted:#94A3B8; --border:#334155; --bad:#FCA5A5; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:2rem 1.1rem 4rem; }
+  h1 { font-size:1.6rem; margin:0; } h2 { font-size:1.1rem; margin:2.25rem 0 .75rem; }
+  p { margin:.35rem 0; } .muted { color:var(--muted); font-size:.9rem; } .bad { color:var(--bad); }
+  label { display:block; font-size:.88rem; color:var(--muted); margin:.9rem 0 .3rem; }
+  input[type=text],input[type=password],select { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.6rem .75rem; }
+  button { font:inherit; font-weight:600; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:10px; padding:.5rem .9rem; cursor:pointer; }
+  button.main { background:var(--primary); border-color:var(--primary); } button:hover:not(:disabled) { border-color:var(--accent); } button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem; }
+  .drop { display:block; text-align:center; border:2px dashed var(--border); border-radius:14px; padding:2.4rem 1rem; margin:0; cursor:pointer; color:var(--text); font-size:1rem; }
+  .drop.over,.drop:hover,.drop:focus-within { border-color:var(--accent); }
+  .drop input { position:absolute; opacity:0; width:1px; height:1px; }
+  .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+  .edit { display:grid; grid-template-columns:220px 1fr; gap:1.2rem; } .edit video { width:100%; max-height:300px; background:#000; border-radius:10px; }
+  .bar { height:8px; border-radius:9px; background:var(--border); overflow:hidden; margin:.5rem 0; } .bar i { display:block; height:100%; width:0; background:var(--accent); }
+  .item { display:flex; gap:1rem; align-items:center; border-top:1px solid var(--border); padding:.9rem 0; } .item:first-child { border-top:0; }
+  .item img,.item .noimg { width:104px; height:64px; object-fit:contain; background:#000; border-radius:8px; flex:none; }
+  .item .info { flex:1; min-width:0; overflow-wrap:anywhere; } .item button { padding:.35rem .65rem; font-size:.88rem; }
+  .check { display:flex; gap:.5rem; align-items:center; color:var(--text); }
+  @media (max-width:640px) { .edit { grid-template-columns:1fr; } .item { flex-wrap:wrap; } .item .row { width:100%; } }
+</style>
+</head>
+<body>
+<main>
+  <form id="login" class="panel" hidden style="max-width:400px;margin:12vh auto 0;">
+    <h1>Video uploads</h1>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required />
+    <p class="bad" id="login-error" role="alert"></p>
+    <button class="main">Open</button>
+  </form>
+
+  <div id="app" hidden>
+    <div class="row" style="justify-content:space-between;"><h1>Video uploads</h1><button id="lock" type="button">Lock</button></div>
+    <p class="muted" id="usage"></p>
+    <p class="bad" id="error" role="alert"></p>
+
+    <label class="drop" id="drop"><input id="file" type="file" accept="video/mp4,video/webm,.mp4,.webm,.mov" /><b>Drop a video here, or click to choose one</b><br /><span class="muted">MP4 works everywhere</span></label>
+
+    <form id="form" class="panel" hidden>
+      <div class="edit">
+        <div><video id="preview" muted playsinline controls></video><p class="muted">Pause on the frame you want as the still image.</p></div>
+        <div>
+          <label for="place" style="margin-top:0;">Where it goes</label>
+          <select id="place"><option value="landscape">Video page, landscape</option><option value="vertical">Video page, vertical reel</option><option value="background">Background video, every page</option></select>
+          <div id="details">
+            <label for="title">Title</label><input id="title" type="text" maxlength="120" />
+            <label for="subtitle">Caption (landscape only)</label><input id="subtitle" type="text" maxlength="300" />
+            <label class="check"><input id="featured" type="checkbox" /> Make this the main video at the top</label>
+          </div>
+          <p class="bad" id="warning"></p>
+        </div>
+      </div>
+      <div id="progress" hidden><div class="bar"><i id="fill"></i></div><p class="muted" id="progress-text" role="status"></p></div>
+      <div class="row" style="margin-top:1rem;"><button class="main" id="upload">Upload</button><button type="button" id="cancel">Cancel</button></div>
+    </form>
+
+    <h2>Background video</h2><div class="panel" id="background"></div>
+    <h2>Video page</h2><div class="panel" id="videos"></div>
+    <p class="muted">Changes reach the site within about a minute.</p>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var password = sessionStorage.getItem('np-video-password') || '';
+  var state = null;   // { library, version, usedBytes, maxBytes }
+  var picked = null;  // { file, type, url }
+  var uploading = null; // { aborted, requests }
+
+  // ---------- Talking to the video host ----------
+  function auth() { return 'Bearer ' + encodeURIComponent(password); }
+
+  async function call(method, path, body) {
+    var isFile = body instanceof Blob;
+    var res = await fetch('/api/' + path, {
+      method: method,
+      headers: Object.assign({ Authorization: auth() }, body && !isFile ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? (isFile ? body : JSON.stringify(body)) : undefined
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw Object.assign(new Error(data.error || 'The video host did not answer. Please try again.'), { status: res.status });
+    return data;
+  }
+
+  async function save(change) {
+    var next = JSON.parse(JSON.stringify(state.library));
+    change(next);
+    state = await call('PUT', 'library', { library: next, version: state.version });
+    render();
+  }
+
+  async function attempt(work) {
+    $('error').textContent = '';
+    try { await work(); } catch (err) { $('error').textContent = err.message; }
+  }
+
+  // ---------- Lists ----------
+  function size(bytes) { return bytes >= 1e9 ? (bytes / 1e9).toFixed(2) + ' GB' : (bytes / 1e6).toFixed(1) + ' MB'; }
+  function el(tag, props, children) {
+    var node = Object.assign(document.createElement(tag), props || {});
+    (children || []).forEach(function (c) { node.append(c); });
+    return node;
+  }
+  function button(label, name, onclick, disabled) {
+    var b = el('button', { type: 'button', textContent: label, onclick: onclick, disabled: !!disabled });
+    b.setAttribute('aria-label', name);
+    return b;
+  }
+
+  // Deleting takes two clicks because the file cannot be brought back.
+  function deleteButton(name, change) {
+    var b = button('Delete', 'Delete ' + name, function () {
+      if (b.dataset.sure) { b.disabled = true; attempt(function () { return save(change); }).then(function () { b.disabled = false; }); return; }
+      b.dataset.sure = '1';
+      b.textContent = 'Delete for good?';
+      b.setAttribute('aria-label', 'Confirm deleting ' + name + ' for good');
+      setTimeout(function () { delete b.dataset.sure; b.textContent = 'Delete'; b.setAttribute('aria-label', 'Delete ' + name); }, 5000);
+    });
+    return b;
+  }
+
+  function item(v, title, note, buttons) {
+    return el('div', { className: 'item' }, [
+      v.still ? el('img', { src: '/' + v.still, alt: '' }) : el('div', { className: 'noimg' }),
+      el('div', { className: 'info' }, [el('b', { textContent: title }), el('p', { className: 'muted', textContent: note })]),
+      el('div', { className: 'row' }, buttons)
+    ]);
+  }
+
+  function render() {
+    var lib = state.library;
+    $('usage').textContent = size(state.usedBytes) + ' of ' + size(state.maxBytes) + ' used. Uploads stop at the limit, before Cloudflare storage charges start.';
+
+    $('background').replaceChildren(lib.background
+      ? item(lib.background, 'Background video', size(lib.background.bytes), [deleteButton('the background video', function (l) { l.background = null; })])
+      : el('p', { className: 'muted', textContent: 'None yet. Upload one and choose “Background video”.' }));
+
+    $('videos').replaceChildren.apply($('videos'), lib.videos.length ? lib.videos.map(function (v, i) {
+      function move(by) {
+        return function () { attempt(function () { return save(function (l) { l.videos.splice(i + by, 0, l.videos.splice(i, 1)[0]); }); }); };
+      }
+      var note = [v.type === 'vertical' ? 'Vertical reel' : 'Landscape', v.featured ? 'Main video' : '', v.duration, size(v.bytes)].filter(Boolean).join(' · ');
+      return item(v, v.title, note, [
+        button('↑', 'Move ' + v.title + ' up', move(-1), i === 0),
+        button('↓', 'Move ' + v.title + ' down', move(1), i === lib.videos.length - 1),
+        deleteButton(v.title, function (l) { l.videos.splice(i, 1); })
+      ]);
+    }) : [el('p', { className: 'muted', textContent: 'No videos yet.' })]);
+  }
+
+  // ---------- Choosing a file ----------
+  function pick(file) {
+    if (!file || uploading) return;
+    $('error').textContent = '';
+    var type = /\.mp4$/i.test(file.name) ? 'video/mp4' : /\.webm$/i.test(file.name) ? 'video/webm' : '';
+    if (!type) { $('error').textContent = 'Please export the video as an MP4 (H.264) first. This file type does not play in every browser.'; return; }
+    clear();
+    picked = { file: file, type: type, url: URL.createObjectURL(file), playable: false };
+    $('title').value = file.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ').trim();
+    $('upload').disabled = true;
+    $('preview').src = picked.url;
+    $('drop').hidden = true;
+    $('form').hidden = false;
+    warn();
+  }
+
+  function clear() {
+    if (picked) URL.revokeObjectURL(picked.url);
+    picked = null;
+    $('preview').removeAttribute('src');
+    $('preview').load();
+    $('form').reset();
+    $('file').value = '';
+    $('form').hidden = $('progress').hidden = true;
+    $('drop').hidden = false;
+  }
+
+  // HEVC plays on Apple devices but not in many other browsers. Its marker sits near the start or end of the file.
+  async function isHevc(file) {
+    var chunk = 4 * 1024 * 1024;
+    var pieces = [file.slice(0, chunk), file.slice(Math.max(0, file.size - chunk))];
+    for (var piece of pieces) {
+      var text = new TextDecoder('latin1').decode(await piece.arrayBuffer());
+      if (/stsd[\s\S]{12}(hvc1|hev1|dvh1|dvhe)/.test(text)) return true;
+    }
+    return false;
+  }
+
+  async function warn() {
+    var current = picked;
+    var background = $('place').value === 'background';
+    $('details').hidden = background;
+    var notes = [];
+    if (background && current.file.size > 15e6) notes.push('This is ' + size(current.file.size) + ', and every visitor downloads it. A 1080p version under 15 MB will load much faster.');
+    if (current.type === 'video/mp4' && await isHevc(current.file)) notes.push('This video uses HEVC, which does not play in every browser. Export it as H.264 instead.');
+    if (picked === current) $('warning').textContent = notes.join(' ');
+  }
+
+  $('preview').addEventListener('loadeddata', function () {
+    if (!picked) return;
+    var v = $('preview');
+    if (!v.videoWidth) { unreadable(); return; }
+    if (!picked.playable) {
+      $('place').value = v.videoHeight > v.videoWidth ? 'vertical' : 'landscape';
+      if (v.duration > 1) v.currentTime = Math.min(1, v.duration / 4);
+      warn();
+    }
+    picked.playable = true;
+    $('upload').disabled = false;
+  });
+  $('preview').addEventListener('error', function () {
+    if (picked && $('preview').getAttribute('src')) unreadable();
+  });
+  function unreadable() {
+    clear();
+    $('error').textContent = 'This browser cannot play that file, so visitors may not be able to either. Export it as an MP4 (H.264) and try again.';
+  }
+
+  function still() {
+    var v = $('preview');
+    var scale = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+    var canvas = el('canvas', { width: Math.round(v.videoWidth * scale), height: Math.round(v.videoHeight * scale) });
+    canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
+    return new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.8); });
+  }
+
+  // ---------- Uploading in pieces ----------
+  function sendPart(path, blob, job, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      job.requests.add(xhr);
+      xhr.open('PUT', '/api/' + path);
+      xhr.setRequestHeader('Authorization', auth());
+      xhr.upload.onprogress = function (e) { onProgress(e.loaded); };
+      xhr.onload = function () { if (xhr.status === 200) { onProgress(blob.size); resolve(JSON.parse(xhr.responseText)); } else reject(new Error('Upload interrupted.')); };
+      xhr.onerror = xhr.onabort = function () { reject(new Error('Upload interrupted.')); };
+      xhr.onloadend = function () { job.requests.delete(xhr); };
+      xhr.send(blob);
+    });
+  }
+
+  async function uploadFile(file, start, job) {
+    var count = Math.ceil(file.size / start.partSize);
+    var sent = new Array(count).fill(0);
+    var parts = new Array(count);
+    var next = 0;
+
+    async function worker() {
+      while (next < count && !job.aborted) {
+        var i = next++;
+        var blob = file.slice(i * start.partSize, (i + 1) * start.partSize);
+        var path = 'uploads/part?' + new URLSearchParams({ key: start.key, uploadId: start.uploadId, part: i + 1 });
+        for (var tries = 1; ; tries++) {
+          try {
+            parts[i] = await sendPart(path, blob, job, function (n) { sent[i] = n; progress(sent.reduce(function (a, b) { return a + b; }, 0), file.size); });
+            break;
+          } catch (err) {
+            sent[i] = 0;
+            if (job.aborted || tries === 4) { job.aborted = true; throw err; }
+            await new Promise(function (r) { setTimeout(r, 1000 * tries); });
+          }
+        }
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    if (job.aborted) throw new Error('Upload cancelled.');
+    return call('POST', 'uploads/finish', { key: start.key, uploadId: start.uploadId, parts: parts });
+  }
+
+  function progress(done, total) {
+    var percent = Math.min(100, Math.round(done / total * 100));
+    $('fill').style.width = percent + '%';
+    $('progress-text').textContent = percent + '% of ' + size(total);
+  }
+
+  function clock(seconds) {
+    if (!isFinite(seconds)) return '';
+    var s = Math.round(seconds);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  $('form').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (!picked || uploading) return;
+    var job = uploading = { aborted: false, requests: new Set() };
+    var start = null;
+    $('error').textContent = '';
+    $('upload').disabled = $('place').disabled = true;
+    $('progress').hidden = false;
+    progress(0, picked.file.size);
+    try {
+      $('preview').pause();
+      var place = $('place').value;
+      var details = { title: $('title').value, subtitle: $('subtitle').value, type: place, featured: place === 'landscape' && $('featured').checked, duration: clock($('preview').duration) };
+
+      // A finished upload is kept on the pick, so pressing Upload again after a failed save does not resend it.
+      if (!picked.stored) {
+        var image = await still();
+        start = await call('POST', 'uploads', { title: place === 'background' ? 'background' : details.title, size: picked.file.size, type: picked.type });
+        var done = await uploadFile(picked.file, start, job);
+        start = null;
+        picked.stored = { key: done.key, bytes: done.bytes, still: '' };
+        if (image) picked.stored.still = (await call('PUT', 'stills?' + new URLSearchParams({ video: done.key }), image)).key;
+      }
+      var stored = picked.stored;
+      await save(function (l) {
+        if (place === 'background') { l.background = stored; return; }
+        if (details.featured) l.videos.forEach(function (v) { v.featured = false; });
+        l.videos.push(Object.assign({}, details, stored));
+      });
+      clear();
+    } catch (err) {
+      if (start) call('POST', 'uploads/cancel', { key: start.key, uploadId: start.uploadId }).catch(function () {});
+      $('error').textContent = job.cancelled ? 'Upload cancelled.' : err.message;
+      $('progress').hidden = true;
+      // Pick up changes made in another tab, so the next try can save.
+      if (err.status === 409) call('GET', 'library').then(function (s) { state = s; render(); }).catch(function () {});
+    } finally {
+      uploading = null;
+      $('upload').disabled = $('place').disabled = false;
+    }
+  });
+
+  $('cancel').addEventListener('click', function () {
+    if (!uploading) { clear(); return; }
+    uploading.aborted = uploading.cancelled = true;
+    uploading.requests.forEach(function (x) { x.abort(); });
+  });
+  $('place').addEventListener('change', warn);
+  $('file').addEventListener('change', function () { pick($('file').files[0]); });
+  ['dragover', 'dragleave', 'drop'].forEach(function (name) {
+    document.addEventListener(name, function (e) {
+      e.preventDefault();
+      $('drop').classList.toggle('over', name === 'dragover');
+      if (name === 'drop' && !$('app').hidden) pick(e.dataTransfer.files[0]);
+    });
+  });
+  window.addEventListener('beforeunload', function (e) { if (uploading) e.preventDefault(); });
+
+  // ---------- Password ----------
+  async function open() {
+    try {
+      state = await call('GET', 'library');
+      sessionStorage.setItem('np-video-password', password);
+      $('login').hidden = true;
+      $('app').hidden = false;
+      render();
+    } catch (err) {
+      sessionStorage.removeItem('np-video-password');
+      $('login').hidden = false;
+      $('login-error').textContent = password ? err.message : '';
+    }
+  }
+  $('login').addEventListener('submit', function (e) { e.preventDefault(); password = $('password').value; $('password').value = ''; open(); });
+  $('lock').addEventListener('click', function () { sessionStorage.removeItem('np-video-password'); location.reload(); });
+  if (password) open(); else $('login').hidden = false;
+})();
+</script>
+</body>
+</html>
