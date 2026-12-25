@@ -153,22 +153,24 @@
     var section = document.getElementById('np-home-reel');
     if (!section) return;
 
-    var reel = (cfg.videos || []).find(function (v) {
+    var reel = cfg.homeVideo !== undefined ? cfg.homeVideo : (cfg.videos || []).find(function (v) {
       return v.type === 'vertical' && v.homepageTitle && v.src;
     });
     if (!reel) return;
+    var reelTitle = reel.homepageTitle || reel.title;
 
     var player = document.getElementById('np-home-reel-player');
     var status = document.getElementById('np-home-reel-error');
     var link = document.getElementById('np-home-video-link');
-    document.getElementById('np-home-reel-title').textContent = reel.homepageTitle;
+    document.getElementById('np-home-reel-title').textContent = reelTitle;
     document.getElementById('np-home-reel-source').href = reel.src;
     link.href = '#np-home-reel';
-    link.textContent = 'Watch ' + reel.homepageTitle + ' →';
+    link.textContent = 'Watch ' + reelTitle + ' →';
     link.addEventListener('click', function () { player.play().catch(function () {}); });
     player.addEventListener('error', function () { status.hidden = false; });
     if (reel.poster) player.poster = reel.poster;
     player.src = reel.src;
+    section.classList.toggle('is-wide', reel.type !== 'vertical');
     section.hidden = false;
   }
 
@@ -177,7 +179,7 @@
     var media = yt
       ? '<iframe src="' + esc(yt) + '" title="' + esc(v.title) + '" allowfullscreen loading="lazy"></iframe>'
       : v.src
-        ? '<video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '><source src="' + esc(v.src) + '" type="video/mp4" /></video>'
+        ? '<video controls playsinline preload="' + (v.poster ? 'none' : 'metadata') + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '><source src="' + esc(v.src) + '" type="video/mp4" /></video>'
         : '<div class="np-video-placeholder"><span class="np-play-circle" aria-hidden="true">▶</span></div>';
 
     return '<article class="np-bento" data-video-cat="landscape">'
@@ -196,6 +198,14 @@
       + '<div class="np-reel-overlay-bottom"><h4>' + esc(v.title) + '</h4></div></article>';
   }
 
+  // Vertical and landscape videos sit in rows of their own, so neither is stretched.
+  function renderCards(list) {
+    var tall = list.filter(function (v) { return v.type === 'vertical'; });
+    var wide = list.filter(function (v) { return v.type !== 'vertical'; });
+    return (tall.length ? '<div class="np-reel-row">' + tall.map(renderVerticalCard).join('') + '</div>' : '')
+      + (wide.length ? '<div class="np-grid-2">' + wide.map(renderLandscapeCard).join('') + '</div>' : '');
+  }
+
   function renderVideosPage() {
     var bentoMount = document.getElementById('np-video-bento-mount');
     var gridMount = document.getElementById('np-video-grid-mount');
@@ -210,8 +220,8 @@
       + (featLand ? renderLandscapeCard(featLand) : '')
       + '<div class="np-reels-pair">' + featReels.map(renderVerticalCard).join('') + '</div></div>';
 
-    gridMount.innerHTML = rest.map(function (v) {
-      return v.type === 'vertical' ? renderVerticalCard(v) : renderLandscapeCard(v);
+    gridMount.innerHTML = renderCards(rest) + (cfg.videoSections || []).map(function (s) {
+      return '<section class="np-video-section"><h2>' + esc(s.name) + '</h2>' + renderCards(s.videos) + '</section>';
     }).join('');
 
     var filters = document.getElementById('np-video-filters');
@@ -223,6 +233,9 @@
           var val = btn.getAttribute('data-filter');
           btns.forEach(function (b) { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
           cards.forEach(function (c) { c.style.display = (val === 'all' || c.getAttribute('data-video-cat') === val) ? '' : 'none'; });
+          document.querySelectorAll('.np-video-section').forEach(function (s) {
+            s.hidden = !Array.from(s.querySelectorAll('[data-video-cat]')).some(function (c) { return c.style.display !== 'none'; });
+          });
         });
       });
     }
@@ -265,8 +278,18 @@
   function renderWebsitesPage() {
     var mount = document.getElementById('np-websites-mount');
     if (!mount) return;
-    mount.innerHTML = (cfg.websites || []).map(function (s) {
-      var thumb = s.image
+    // A video from the studio plays in the card of the project it is named after, or gets a card of its own.
+    var clips = (cfg.websiteVideos || []).slice();
+    var sites = (cfg.websites || []).map(function (s) {
+      var i = clips.findIndex(function (v) { return v.title.toLowerCase() === s.title.toLowerCase(); });
+      return i === -1 ? s : Object.assign({}, s, { video: clips.splice(i, 1)[0] });
+    }).concat(clips.map(function (v) {
+      return { title: v.title, tag: v.tag || 'PROJECT', description: v.subtitle, liveUrl: v.link, video: v };
+    }));
+    mount.innerHTML = sites.map(function (s) {
+      var thumb = s.video
+        ? '<video controls playsinline preload="' + (s.video.poster ? 'none' : 'metadata') + '"' + (s.video.poster ? ' poster="' + esc(s.video.poster) + '"' : '') + ' src="' + esc(s.video.src) + '" aria-label="' + esc(s.title) + ' video"></video>'
+        : s.image
         ? '<img src="' + esc(s.image) + '" alt="' + esc(s.title) + ' preview" loading="lazy" />'
         : '<div class="np-site-mock"><div class="np-mock-dots"><span></span><span></span><span></span></div><span class="np-mock-title">' + esc(s.title) + '</span></div>';
       return '<article class="np-bento np-site-card"><div class="np-site-thumb">' + thumb + '</div>'
@@ -367,6 +390,7 @@
       + '<button type="button" class="np-btn np-btn-ghost" id="np-resume-print">Print or Save as PDF</button></div>'
       + (resume.email ? '<p class="np-resume-print-contact">' + esc(resume.email) + ' | nightpeakstudio.com</p>' : '')
       + '</div></section>'
+      + (cfg.resumeVideo ? '<section class="np-wrap np-resume-reel" aria-label="Demo reel">' + renderLandscapeCard(Object.assign({ tag: 'DEMO REEL' }, cfg.resumeVideo)) + '</section>' : '')
       + '<div class="np-wrap np-resume-grid"><div>' + experience + '</div><div class="np-resume-side">'
       + section('Awards (Nominated)', resume.awards, detail) + section('Education', resume.education, detail) + skills
       + '</div></div>';
@@ -384,16 +408,21 @@
         if (library.background && library.background.url) {
           cfg.bgVideo = Object.assign({}, cfg.bgVideo, library.background);
         }
-        if (library.videos && library.videos.length) {
-          var titles = library.videos.map(function (v) { return v.title.toLowerCase(); });
-          // An upload that replaces the home page reel keeps its place there.
-          (cfg.videos || []).forEach(function (v) {
-            var i = titles.indexOf(v.title.toLowerCase());
-            if (v.homepageTitle && i !== -1) library.videos[i].homepageTitle = v.homepageTitle;
-          });
-          // Once there are uploads, empty placeholder cards are no longer needed.
-          cfg.videos = library.videos.concat((cfg.videos || []).filter(function (v) {
-            return v.src && titles.indexOf(v.title.toLowerCase()) === -1;
+        var origin = new URL(cfg.videoLibraryUrl).origin;
+        var titles = {};
+        (cfg.videos || []).forEach(function (v) { if (v.homepageTitle) titles[v.title.toLowerCase()] = v.homepageTitle; });
+        if (library.home !== undefined) {
+          cfg.homeVideo = library.home;
+          if (library.home) library.home.homepageTitle = titles[library.home.title.toLowerCase()];
+        }
+        cfg.websiteVideos = library.websites || [];
+        cfg.resumeVideo = library.resume;
+        cfg.videoSections = library.sections || [];
+        if ((library.videos && library.videos.length) || cfg.videoSections.length) {
+          // Once there are uploads, placeholders are no longer needed. The studio decides which uploads show,
+          // so config.js only adds videos hosted somewhere else.
+          cfg.videos = (library.videos || []).concat((cfg.videos || []).filter(function (v) {
+            return v.src && v.src.indexOf(origin + '/') !== 0;
           }));
         }
       })
@@ -401,11 +430,31 @@
       .then(function () { clearTimeout(timer); });
   }
 
+  // Tells the video studio that a visitor played a video with sound. Only a count is kept, nothing about the visitor.
+  function countPlays() {
+    if (!cfg.videoLibraryUrl || !navigator.sendBeacon) return;
+    var origin = new URL(cfg.videoLibraryUrl).origin;
+    var counted = {};
+    function check(event) {
+      var video = event.target;
+      if (video.nodeName !== 'VIDEO' || video.muted || video.paused) return;
+      var src = video.currentSrc || video.src;
+      if (src.indexOf(origin + '/') !== 0 || counted[src]) return;
+      counted[src] = true;
+      navigator.sendBeacon(origin + '/play', new URL(src).pathname.slice(1));
+    }
+    document.addEventListener('playing', check, true);
+    document.addEventListener('volumechange', check, true);
+  }
+
   renderHeaderFooter();
+  countPlays();
   loadVideoLibrary().then(function () {
     renderBgVideo();
     renderHomeReel();
     renderVideosPage();
+    if ((cfg.websiteVideos || []).length) renderWebsitesPage();
+    if (cfg.resumeVideo) renderResumePage();
     initLiveDesigner();
   });
   renderWebsitesPage();

@@ -1,7 +1,7 @@
 # Nightpeak video host
 
 Stores the site's videos in Cloudflare R2 and serves them from `media.nightpeakstudio.com`.
-Upload at `/studio`. The site reads `/library.json`, so new videos appear without editing `config.js`.
+Upload at `/studio`, section by section. The site reads `/library.json`, so videos appear without editing `config.js`.
 
 ## Setup (once)
 
@@ -16,6 +16,13 @@ Run these in this folder. You need Node.js, and R2 turned on in the Cloudflare d
    connected to the older `nightpeak-media` bucket. The route takes priority, so leave the connection in place.
 6. Push the site to GitHub `main`. Cloudflare publishes it automatically. This folder is not published with it.
 
+## Video studio
+
+- `src/studio.html` is the page, `src/upload.client.js` checks and sends files (shared with `/write`), `src/library.js` keeps the list, `src/auth.js` is the one sign-in for both pages.
+- The list is `_library.json` in the `nightpeak-videos` bucket: every video, plus which section shows it and in what order. A video can be in several sections or none.
+- To add a section to the site, add it to `PAGES` in `studio.html`, to `SINGLE` or `MANY` and `publicView` in `library.js`, and draw it in `assets/js/aurora-arcade.js`. Extra sections on the Video page can be made in the studio itself.
+- Play counts are daily totals in the `plays` table (`stats.sql`).
+
 ## Blog
 
 The same Worker runs the blog: `/write` is the private writing page and `/blog` is the public side.
@@ -27,7 +34,7 @@ The same Worker runs the blog: `/write` is the private writing page and `/blog` 
 ## Good to know
 
 - Export videos as MP4 (H.264). Aim for a background video under 15 MB.
-- Deleting a video on the upload page removes the file for good.
+- Deleted videos wait under Deleted, still using storage, until they are deleted for good.
 - Uploads stop at 9.5 GB (`MAX_TOTAL_GB` in `wrangler.jsonc`), below R2's 10 GB free storage allowance.
 - Files added straight to the bucket are served by their own name, for example
   `https://media.nightpeakstudio.com/my%20video.mp4`, but do not appear on the site by themselves.

@@ -1,15 +1,12 @@
 import studioHtml from './studio.html';
+import uploadScript from './upload.client.js';
+import { requireSignIn } from './auth.js';
+import { LIBRARY_KEY, VIDEO_KEY, STILL_KEY, readLibrary, saveLibrary, addVideo, deleteVideo, publicView } from './library.js';
 
-// Private record of what the site shows. Visitors get the /library.json version of it.
-const LIBRARY_KEY = '_library.json';
 const PART_SIZE = 10 * 1024 * 1024; // Under Cloudflare's 100 MB request limit on free domains.
 const MAX_STILL_BYTES = 3 * 1024 * 1024;
-const MIN_PASSWORD_LENGTH = 16;
 const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm' };
 const TYPE_BY_EXT = { mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
-const VIDEO_KEY = /^videos\/[a-z0-9-]+\.(mp4|webm)$/;
-const STILL_KEY = /^stills\/[a-z0-9-]+\.jpg$/;
-const EMPTY_LIBRARY = { background: null, videos: [] };
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -23,7 +20,7 @@ export default {
     try {
       return await route(request, env);
     } catch (err) {
-      if (err instanceof HttpError) return json({ error: err.message }, err.status);
+      if (err.status) return json({ error: err.message }, err.status);
       console.error(err);
       return json({ error: 'Something went wrong on the video host. Please try again.' }, 500);
     }
@@ -35,7 +32,7 @@ async function route(request, env) {
   const path = url.pathname;
 
   if (path.startsWith('/api/')) {
-    await requirePassword(request, env);
+    await requireSignIn(request, env);
     return api(request, env, url);
   }
   if (request.method === 'OPTIONS') {
@@ -44,9 +41,11 @@ async function route(request, env) {
       headers: { ...publicHeaders(), 'Access-Control-Allow-Methods': 'GET, HEAD', 'Access-Control-Allow-Headers': 'Range' },
     });
   }
+  if (path === '/play' && request.method === 'POST') return countPlay(request, env);
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
   if (path === '/') return Response.redirect(url.origin + '/studio', 302);
   if (path === '/studio') return studioPage();
+  if (path === '/upload.client.js') return new Response(uploadScript, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' } });
   if (path === '/library.json') return publicLibrary(env, url.origin);
   return serveFile(request, env, path);
 }
@@ -66,27 +65,31 @@ function studioPage() {
       'X-Frame-Options': 'DENY',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      'Content-Security-Policy': "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     },
   });
 }
 
 async function publicLibrary(env, origin) {
   const { library } = await readLibrary(env);
-  const link = (key) => (key ? origin + '/' + key : '');
-  const body = {
-    background: library.background && { url: link(library.background.key), poster: link(library.background.still) },
-    videos: library.videos.map((v) => ({
-      title: v.title,
-      subtitle: v.subtitle,
-      type: v.type,
-      featured: v.featured,
-      duration: v.duration,
-      src: link(v.key),
-      poster: link(v.still),
-    })),
-  };
-  return Response.json(body, { headers: { ...publicHeaders(), 'Cache-Control': 'public, max-age=60' } });
+  return Response.json(publicView(library, origin), { headers: { ...publicHeaders(), 'Cache-Control': 'public, max-age=60' } });
+}
+
+// The site reports a play when a visitor starts a video with sound. Only a daily total is kept.
+async function countPlay(request, env) {
+  const done = new Response(null, { status: 204, headers: publicHeaders() });
+  const origin = request.headers.get('Origin') || '';
+  if (!env.STATS || !(origin === new URL(request.url).origin || /^https:\/\/(www\.)?nightpeakstudio\.com$/.test(origin))) return done;
+  const key = (await request.text()).slice(0, 200);
+  const { library } = await readLibrary(env);
+  if (!library.videos.some((v) => v.key === key)) return done;
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  try {
+    await env.STATS.prepare('INSERT INTO plays (day, key) VALUES (?, ?) ON CONFLICT (day, key) DO UPDATE SET n = n + 1').bind(day, key).run();
+  } catch (err) {
+    console.error(err); // Counting must never get in the way, even before the plays table exists.
+  }
+  return done;
 }
 
 async function serveFile(request, env, path) {
@@ -147,27 +150,43 @@ function notFound() {
 
 // ---------- Private side, used by the studio page ----------
 
-export async function requirePassword(request, env) {
-  if ((env.ADMIN_PASSWORD || '').length < MIN_PASSWORD_LENGTH) {
-    throw new HttpError(503, `Set an ADMIN_PASSWORD of at least ${MIN_PASSWORD_LENGTH} characters before using this page.`);
-  }
-  const given = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
-  const digest = (text) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  const [a, b] = await Promise.all([digest(given), digest(encodeURIComponent(env.ADMIN_PASSWORD))]);
-  if (!crypto.subtle.timingSafeEqual(a, b)) throw new HttpError(401, 'That password is not right.');
-}
-
 async function api(request, env, url) {
   const action = request.method + ' ' + url.pathname.slice('/api/'.length);
   const q = url.searchParams;
 
   switch (action) {
-    case 'GET library':
-      return json({ ...(await readLibrary(env)), ...(await usage(env)) });
+    case 'GET library': {
+      const [saved, stored, plays] = await Promise.all([readLibrary(env), usage(env), playCounts(env)]);
+      // Finished uploads that never reached the list, for example because the page closed at the end.
+      const listed = new Set(saved.library.videos.map((v) => v.key));
+      const loose = stored.files.filter((f) => !listed.has(f.key) && Date.now() - f.at > 15 * 60 * 1000).map(({ key, bytes }) => ({ key, bytes }));
+      return json({ ...saved, usedBytes: stored.usedBytes, maxBytes: stored.maxBytes, plays, loose });
+    }
 
     case 'PUT library': {
       const { library, version } = await request.json();
-      return saveLibrary(env, library, version);
+      return json(await saveLibrary(env, library, version));
+    }
+
+    case 'POST videos': {
+      const { video, place, replaces } = await request.json();
+      return json({ ...(await addVideo(env, video, place, replaces)), ...(await space(env)) });
+    }
+
+    case 'DELETE videos': {
+      const key = q.get('key') || '';
+      const stories = q.get('sure') ? [] : await storiesUsing(env, key);
+      if (stories.length) return json({ stories }, 409);
+      return json({ ...(await deleteVideo(env, key)), ...(await space(env)) });
+    }
+
+    case 'GET youtube': {
+      const id = q.get('id') || '';
+      if (!/^[\w-]{11}$/.test(id)) throw new HttpError(400, 'That does not look like a YouTube link.');
+      const found = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id));
+      if (!found.ok) throw new HttpError(404, 'YouTube did not find that video, or it is private.');
+      const { title } = await found.json();
+      return json({ title });
     }
 
     case 'POST uploads': {
@@ -175,7 +194,7 @@ async function api(request, env, url) {
       const ext = VIDEO_TYPES[type];
       if (!ext) throw new HttpError(415, 'Please export the video as an MP4 first.');
       if (!Number.isSafeInteger(size) || size <= 0) throw new HttpError(400, 'That file looks empty.');
-      const { usedBytes, maxBytes } = await usage(env);
+      const { usedBytes, maxBytes } = await space(env);
       if (usedBytes + size > maxBytes) {
         throw new HttpError(413, 'This video would go past your free storage limit. Delete a video or upload a smaller file.');
       }
@@ -213,7 +232,8 @@ async function api(request, env, url) {
       const start = new Uint8Array(image.slice(0, 3));
       const isJpeg = start[0] === 0xff && start[1] === 0xd8 && start[2] === 0xff;
       if (!isJpeg || image.byteLength > MAX_STILL_BYTES) throw new HttpError(400, 'Bad still image.');
-      const key = video.replace(/^videos\//, 'stills/').replace(/\.\w+$/, '.jpg');
+      // A new name each time, because browsers keep still images for good.
+      const key = video.replace(/^videos\//, 'stills/').replace(/\.\w+$/, `-t${crypto.randomUUID().slice(0, 6)}.jpg`);
       await env.BUCKET.put(key, image, { httpMetadata: { contentType: 'image/jpeg' } });
       return json({ key });
     }
@@ -226,66 +246,42 @@ function resume(env, key, uploadId) {
   return env.BUCKET.resumeMultipartUpload(key, uploadId);
 }
 
-async function readLibrary(env) {
-  const object = await env.BUCKET.get(LIBRARY_KEY);
-  if (!object) return { library: EMPTY_LIBRARY, version: null };
-  return { library: await object.json(), version: object.etag };
+async function storiesUsing(env, key) {
+  if (!env.BLOG) return [];
+  const { objects } = await env.BLOG.list({ prefix: 'posts/' });
+  const stories = await Promise.all(objects.map(async (o) => (await env.BLOG.get(o.key))?.json()));
+  return stories.filter((s) => s && JSON.stringify([s.draft, s.live]).includes(JSON.stringify(key))).map((s) => s.draft.title || 'Untitled');
 }
 
-async function saveLibrary(env, input, version) {
-  const library = cleanLibrary(input);
-  const wanted = libraryKeys(library);
-  const missing = await Promise.all([...wanted].map(async (key) => ((await env.BUCKET.head(key)) ? null : key)));
-  if (missing.some(Boolean)) throw new HttpError(409, 'One of these videos is no longer stored. Reload the page.');
-
-  const before = await readLibrary(env);
-  const stale = new HttpError(409, 'The list changed in another tab. Reload the page and try again.');
-  if (before.version !== (version || null)) throw stale;
-  const saved = await env.BUCKET.put(LIBRARY_KEY, JSON.stringify(library, null, 2), {
-    httpMetadata: { contentType: 'application/json' },
-    onlyIf: version ? { etagMatches: version } : { etagDoesNotMatch: '*' },
-  });
-  if (!saved) throw stale;
-
-  // Files leave storage only after the list that no longer uses them is saved.
-  const removed = [...libraryKeys(before.library)].filter((key) => !wanted.has(key));
-  if (removed.length) await env.BUCKET.delete(removed);
-  return json({ library, version: saved.etag, ...(await usage(env)) });
-}
-
-function libraryKeys(library) {
-  return new Set([library.background, ...library.videos].filter(Boolean).flatMap((v) => [v.key, v.still]).filter(Boolean));
-}
-
-function cleanLibrary(input) {
-  if (!input || !Array.isArray(input.videos) || input.videos.length > 200) throw new HttpError(400, 'Bad video list.');
-  const files = (v) => {
-    if (!v || !VIDEO_KEY.test(v.key) || (v.still && !STILL_KEY.test(v.still))) throw new HttpError(400, 'Bad video list.');
-    return { key: v.key, still: v.still || '', bytes: Number(v.bytes) || 0 };
-  };
-  const text = (value, max) => String(value || '').trim().slice(0, max);
-  return {
-    background: input.background ? files(input.background) : null,
-    videos: input.videos.map((v) => ({
-      ...files(v),
-      title: text(v.title, 120) || 'Untitled',
-      subtitle: text(v.subtitle, 300),
-      type: v.type === 'vertical' ? 'vertical' : 'landscape',
-      featured: v.featured === true,
-      duration: text(v.duration, 10),
-    })),
-  };
+async function playCounts(env) {
+  if (!env.STATS) return {};
+  try {
+    const { results } = await env.STATS.prepare('SELECT key, SUM(n) n FROM plays GROUP BY key').all();
+    return Object.fromEntries(results.map((r) => [r.key, r.n]));
+  } catch (err) {
+    console.error(err);
+    return {};
+  }
 }
 
 async function usage(env) {
   let usedBytes = 0;
+  const files = [];
   let cursor;
   do {
     const page = await env.BUCKET.list({ cursor });
-    for (const object of page.objects) usedBytes += object.size;
+    for (const object of page.objects) {
+      usedBytes += object.size;
+      if (VIDEO_KEY.test(object.key)) files.push({ key: object.key, bytes: object.size, at: object.uploaded.getTime() });
+    }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
-  return { usedBytes, maxBytes: Number(env.MAX_TOTAL_GB || 9.5) * 1e9 };
+  return { files, usedBytes, maxBytes: Number(env.MAX_TOTAL_GB || 9.5) * 1e9 };
+}
+
+async function space(env) {
+  const { usedBytes, maxBytes } = await usage(env);
+  return { usedBytes, maxBytes };
 }
 
 function slug(title) {

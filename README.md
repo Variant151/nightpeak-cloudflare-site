@@ -9,7 +9,7 @@ Ready-to-deploy $0/month multi-page site for **nightpeakstudio.com**.
 
 ## Edit and preview locally
 
-Upload videos at `https://media.nightpeakstudio.com/studio`. They appear on the site by themselves (setup is in `video-host/README.md`).
+Upload videos at `https://media.nightpeakstudio.com/studio`. Add each one to the section where it should show, and it appears there by itself (setup is in `video-host/README.md`).
 
 Edit `config.js` to update the site. Put a direct MP4 URL in a video card’s `src`. Landscape cards also accept YouTube links. Leave `src` empty for a placeholder. The `tag` and `poster` fields are optional.
 

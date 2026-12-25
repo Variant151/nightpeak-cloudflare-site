@@ -5,6 +5,9 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
 
+  // *.client.js runs in the browser. It is sent to the page as it is.
+  "rules": [{ "type": "Text", "globs": ["**/*.client.js"], "fallthrough": true }],
+
   // A route, not a custom domain: media.nightpeakstudio.com is also connected to the older
   // nightpeak-media bucket, and a route sends visitors here without disconnecting it.
   "routes": [{ "pattern": "media.nightpeakstudio.com/*", "zone_name": "nightpeakstudio.com" }],
@@ -18,7 +21,7 @@
   // Story view counts. Create the table with: npx wrangler d1 execute nightpeak-blog-stats --remote --file stats.sql
   "d1_databases": [{ "binding": "STATS", "database_name": "nightpeak-blog-stats", "database_id": "5d0967e3-4538-4d7e-8c0d-18568d04b970" }],
 
-  // Slows down password guessing on /write.
+  // Slows down password guessing.
   "ratelimits": [{ "name": "SIGN_INS", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }],
 
   // Uploads stop at this many GB. Cloudflare's free storage allowance is 10 GB.

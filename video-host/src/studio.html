@@ -1,373 +1,829 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex" />
-<title>Video uploads — Nightpeak Studio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#061513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Videos | Nightpeak Studio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..800&family=Inter:wght@400;600&display=swap">
 <style>
-  :root { --bg:#0D1117; --surface:#161e2b; --primary:#0F766E; --accent:#5EEAD4; --text:#F8FAFC; --muted:#94A3B8; --border:#334155; --bad:#FCA5A5; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:2rem 1.1rem 4rem; }
-  h1 { font-size:1.6rem; margin:0; } h2 { font-size:1.1rem; margin:2.25rem 0 .75rem; }
-  p { margin:.35rem 0; } .muted { color:var(--muted); font-size:.9rem; } .bad { color:var(--bad); }
-  label { display:block; font-size:.88rem; color:var(--muted); margin:.9rem 0 .3rem; }
-  input[type=text],input[type=password],select { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.6rem .75rem; }
-  button { font:inherit; font-weight:600; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:10px; padding:.5rem .9rem; cursor:pointer; }
-  button.main { background:var(--primary); border-color:var(--primary); } button:hover:not(:disabled) { border-color:var(--accent); } button:disabled { opacity:.5; cursor:default; }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem; }
-  .drop { display:block; text-align:center; border:2px dashed var(--border); border-radius:14px; padding:2.4rem 1rem; margin:0; cursor:pointer; color:var(--text); font-size:1rem; }
-  .drop.over,.drop:hover,.drop:focus-within { border-color:var(--accent); }
-  .drop input { position:absolute; opacity:0; width:1px; height:1px; }
-  .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
-  .edit { display:grid; grid-template-columns:220px 1fr; gap:1.2rem; } .edit video { width:100%; max-height:300px; background:#000; border-radius:10px; }
-  .bar { height:8px; border-radius:9px; background:var(--border); overflow:hidden; margin:.5rem 0; } .bar i { display:block; height:100%; width:0; background:var(--accent); }
-  .item { display:flex; gap:1rem; align-items:center; border-top:1px solid var(--border); padding:.9rem 0; } .item:first-child { border-top:0; }
-  .item img,.item .noimg { width:104px; height:64px; object-fit:contain; background:#000; border-radius:8px; flex:none; }
-  .item .info { flex:1; min-width:0; overflow-wrap:anywhere; } .item button { padding:.35rem .65rem; font-size:.88rem; }
-  .check { display:flex; gap:.5rem; align-items:center; color:var(--text); }
-  @media (max-width:640px) { .edit { grid-template-columns:1fr; } .item { flex-wrap:wrap; } .item .row { width:100%; } }
+:root{--bg:#061513;--up:#0C231F;--ink:#F3FBF8;--dim:#A3C2BA;--line:#17332E;--edge:#37605A;--mint:#B8FFE9;--bad:#FFB4AB;--warn:#FFD9A0;--head:Anybody,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:6rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{background:none;border:0;cursor:pointer;padding:.55rem;border-radius:10px;touch-action:manipulation;text-decoration:none;color:inherit}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.pill{background:var(--mint);color:#06302A;font-weight:600;border-radius:99px;padding:.55rem 1.2rem}
+.pill:hover:not(:disabled){background:#fff}
+.line{border:1px solid var(--edge);border-radius:99px;padding:.5rem 1.1rem;display:inline-block}
+.line:hover:not(:disabled){border-color:var(--mint);color:var(--mint)}
+.dim{color:var(--dim)}.bad{color:var(--bad)}.warn{color:var(--warn)}p{margin:.4rem 0}
+input:not([type=checkbox],[type=range],[type=file]),textarea,select{width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:.65rem .85rem;font-size:1rem}
+input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--mint);flex:none}input[type=range]{accent-color:var(--mint);width:100%}
+label.f{display:block;color:var(--dim);font-size:.9rem;margin:1rem 0 .35rem}
+h1,h2,h3{font-family:var(--head);font-stretch:88%;font-weight:640;letter-spacing:-.035em;line-height:1;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+
+#login{max-width:23rem;margin:0 auto;padding:22vh 1.25rem 0}#login h1{font-size:3.6rem;margin-bottom:1.4rem}#login .pill{width:100%;margin-top:1rem;padding:.8rem}
+
+header{position:sticky;top:0;z-index:20;background:rgb(6 21 19/.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:calc(.65rem + env(safe-area-inset-top)) 1.5rem .65rem}
+.tabs{display:flex;gap:.2rem}.tabs a{font:640 1.25rem/1 var(--head);font-stretch:88%;letter-spacing:-.02em;padding:.6rem .7rem;color:var(--dim);text-decoration:none;border-radius:10px}
+.tabs a[aria-current]{color:var(--ink)}.tabs a:hover{color:var(--mint)}
+header .find{flex:0 1 20rem}header .find input{border-radius:99px;padding:.5rem 1rem}
+#saved{font-size:.88rem;color:var(--dim);margin-left:auto;text-align:right}#saved.bad{color:var(--bad)}
+
+.shell{display:grid;grid-template-columns:15rem minmax(0,1fr);max-width:100rem;margin:0 auto}
+#map{position:sticky;top:4.4rem;align-self:start;max-height:calc(100dvh - 4.4rem);overflow:auto;padding:1.6rem .5rem 2rem 1.5rem;font-size:.95rem}
+#map b{display:block;font-weight:600;padding:.9rem .7rem .2rem}
+#map a{display:flex;justify-content:space-between;gap:.5rem;padding:.42rem .7rem;border-radius:9px;color:var(--dim);text-decoration:none}
+#map a:hover,#map a.here{color:var(--ink);background:var(--up)}#map a span{font-variant-numeric:tabular-nums}
+#map a.over{background:var(--mint);color:#06302A}
+#space{margin:1.6rem .7rem 0;font-size:.88rem;color:var(--dim)}.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:.5rem}.meter i{display:block;height:100%;background:var(--mint)}
+#board{padding:1.2rem 1.5rem 9rem;min-width:0}
+.page{padding:1.4rem 0 2.4rem}.page+.page{border-top:1px solid var(--line)}
+.page>.top{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}.page h2{font-size:clamp(2rem,3.6vw,2.9rem)}
+.page>.top a,.page>.top button{text-decoration:none;color:var(--dim);font-size:.92rem;padding:.4rem 0}.page>.top a:hover,.page>.top button:hover{color:var(--mint)}
+.sec{margin-top:1.3rem;border-radius:18px;scroll-margin-top:6rem}
+.sec>.name{display:flex;align-items:center;gap:.6rem;min-height:2.4rem;flex-wrap:wrap}.sec h3{font:600 1.05rem/1.3 Inter,system-ui,sans-serif;letter-spacing:0;font-stretch:100%}
+.sec>.name p{color:var(--dim);font-size:.92rem;margin:0}.sec>.name button{color:var(--dim);font-size:.9rem;padding:.3rem .5rem}.sec>.name button:hover{color:var(--mint)}
+.sec.over{outline:2px dashed var(--mint);outline-offset:.6rem}
+.tiles{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.55rem;align-items:flex-start}
+.tile{position:relative;width:15.5rem;min-width:0}.tall .tile{width:9.4rem}.big .tile{width:22rem;max-width:100%}.tall.big .tile{width:11rem}
+.tile.before:before{content:"";position:absolute;left:-.6rem;top:0;bottom:2.8rem;width:3px;border-radius:3px;background:var(--mint)}
+.tile>.open{display:block;width:100%;padding:0;text-align:left;border-radius:14px}
+.thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--up)}.tall .thumb,.tall .slot{aspect-ratio:9/16}
+.thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mis .thumb img{object-fit:contain}
+.thumb .time,.thumb .flag{position:absolute;bottom:.5rem;right:.5rem;background:rgb(3 13 11/.82);border-radius:6px;padding:.05rem .4rem;font-size:.8rem;font-variant-numeric:tabular-nums}
+.thumb .flag{right:auto;left:.5rem;color:var(--warn)}
+.off .thumb img{opacity:.35}
+.tile .t{display:block;font-weight:600;font-size:.95rem;line-height:1.3;margin-top:.55rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .s{display:block;color:var(--dim);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick{position:absolute;top:.35rem;left:.35rem;width:2.5rem;height:2.5rem;display:grid;place-items:center;opacity:0;cursor:pointer}.pick input{box-shadow:0 0 0 3px rgb(3 13 11/.6);border-radius:4px}
+.tile:hover .pick,.tile:focus-within .pick,.picking .pick{opacity:1}
+.tile.on .thumb{outline:3px solid var(--mint);outline-offset:-3px}
+.tile.drag{opacity:.35}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;width:100%;aspect-ratio:16/9;border:1.5px dashed var(--edge);border-radius:14px;color:var(--dim);font-size:.92rem;padding:.5rem}
+.slot:hover{border-color:var(--mint);color:var(--mint)}
+.up .thumb{display:grid;place-items:center;align-content:center;gap:.6rem;padding:1rem;text-align:center}.up .thumb img{opacity:.35}.up .thumb>*:not(img){position:relative}
+.up strong{font:640 1.7rem/1 var(--head);font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;width:100%}.bar i{display:block;height:100%;width:0;background:var(--mint)}
+.none{color:var(--dim);padding:2.5rem 0}
+
+#details{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(27rem,100vw);background:var(--up);border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain;padding:0 1.25rem calc(2rem + env(safe-area-inset-bottom))}
+#details .shut{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--up);padding:calc(.7rem + env(safe-area-inset-top)) 0 .6rem}
+@media(min-width:75rem){.with header,.with .shell{margin-right:27rem}.with .shell{max-width:none}}
+#details h2{font-size:1.5rem}#details h3{font:600 1rem/1.3 Inter,system-ui,sans-serif;letter-spacing:0;font-stretch:100%;margin:1.8rem 0 .5rem}
+#details video,#details iframe{display:block;width:100%;max-height:46vh;background:#000;border-radius:12px;border:0}#details iframe{aspect-ratio:16/9}
+.frames{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.6rem 0}.frames button{padding:0;border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:16/10}.frames canvas{display:block;width:100%;height:100%;object-fit:cover}
+.frames button:hover{outline:2px solid var(--mint)}
+.places{list-style:none;margin:0;padding:0}.places li{display:flex;align-items:center;gap:.2rem;border-top:1px solid var(--line);min-height:2.9rem}.places label{flex:1;display:flex;gap:.7rem;align-items:center;padding:.5rem 0;cursor:pointer}
+.places small{color:var(--dim);font-size:.85rem}.places button{padding:.5rem;color:var(--dim)}
+.check{display:flex;gap:.7rem;align-items:center;margin:1rem 0 .3rem}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.two label{margin-top:.4rem!important}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:.5rem 0;font-size:.92rem}dt{color:var(--dim)}dd{margin:0;text-align:right}
+
+#tray{position:fixed;z-index:25;right:1.25rem;bottom:calc(1.25rem + env(safe-area-inset-bottom));width:min(23rem,calc(100vw - 2.5rem));background:var(--up);border:1px solid var(--edge);border-radius:18px;padding:.8rem 1rem;box-shadow:0 18px 50px rgb(0 0 0/.5)}
+#tray ul{list-style:none;margin:.3rem 0 0;padding:0;max-height:15rem;overflow:auto}#tray li{padding:.55rem 0;border-top:1px solid var(--line);font-size:.9rem}
+#tray .n{display:flex;justify-content:space-between;gap:.6rem;align-items:center}#tray .n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tray .n button{padding:.25rem .45rem;color:var(--dim);flex:none}#tray .n button:hover{color:var(--mint)}
+#toast{position:fixed;z-index:40;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;background:var(--ink);color:#06302A;border-radius:99px;padding:.45rem .6rem .45rem 1.2rem;max-width:calc(100vw - 2rem);box-shadow:0 12px 40px rgb(0 0 0/.5)}
+#toast button{font-weight:600;color:#06302A;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+#many{position:fixed;z-index:24;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--up);border:1px solid var(--edge);border-radius:99px;padding:.45rem .6rem .45rem 1.2rem;display:flex;align-items:center;gap:.4rem;white-space:nowrap;box-shadow:0 18px 50px rgb(0 0 0/.5)}
+dialog{border:1px solid var(--line);background:var(--up);color:var(--ink);border-radius:22px;padding:1.5rem;width:min(38rem,calc(100vw - 1.5rem));max-height:86dvh;overflow:auto}
+dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.8rem;margin-bottom:.4rem}
+.choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.7rem;margin-top:.6rem}.choose button{padding:0;text-align:left;font-size:.88rem}.choose .thumb{margin-bottom:.35rem}
+.big-up{display:block;width:100%;border:1.5px dashed var(--edge);border-radius:16px;padding:1.7rem 1rem;text-align:center;margin:1rem 0}.big-up:hover{border-color:var(--mint)}.big-up b{display:block;font-size:1.1rem}
+.to{display:grid;gap:.1rem;margin-top:.8rem}.to button{display:flex;justify-content:space-between;gap:1rem;text-align:left;padding:.7rem .6rem;border-top:1px solid var(--line);border-radius:0}.to button:hover{color:var(--mint)}.to small{color:var(--dim);font-size:.88rem}
+
+@media(max-width:60rem){
+  header{flex-wrap:wrap;gap:.4rem .6rem;padding-inline:1rem}.tabs{margin-left:-.7rem}header .find{order:5;max-width:none;flex:1 1 100%}
+  .shell{display:block}#map{position:static;display:flex;max-height:none;gap:.35rem;padding:.8rem 1rem 0;overflow-x:auto;scrollbar-width:none}#map b,#space.side{display:none}
+  #map a{flex:none;border:1px solid var(--line);border-radius:99px;padding:.4rem .85rem}
+  #board{padding:.4rem 1rem 9rem}.tile,.big .tile{width:min(17rem,74vw)}.tall .tile,.tall.big .tile{width:8.6rem}
+  .tiles{flex-wrap:nowrap;overflow-x:auto;margin-inline:-1rem;padding-inline:1rem;scroll-padding-inline:1rem;scroll-snap-type:x proximity;scrollbar-width:none}.tiles>*{flex:none;scroll-snap-align:start}
+  html{scroll-padding-top:9rem}.sec{scroll-margin-top:8rem}#many{font-size:.92rem;gap:0;padding-left:1rem;max-width:calc(100vw - 1rem);overflow-x:auto;scrollbar-width:none}
+}
+@media(hover:none){.pick{opacity:0;pointer-events:none}.picking .pick{opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
-  <form id="login" class="panel" hidden style="max-width:400px;margin:12vh auto 0;">
-    <h1>Video uploads</h1>
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" required />
-    <p class="bad" id="login-error" role="alert"></p>
-    <button class="main">Open</button>
-  </form>
+<form id="login" hidden>
+  <h1>Studio</h1>
+  <label class="f" for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button class="pill">Sign in</button>
+  <p class="bad" id="login-error" role="alert"></p>
+</form>
 
-  <div id="app" hidden>
-    <div class="row" style="justify-content:space-between;"><h1>Video uploads</h1><button id="lock" type="button">Lock</button></div>
-    <p class="muted" id="usage"></p>
-    <p class="bad" id="error" role="alert"></p>
-
-    <label class="drop" id="drop"><input id="file" type="file" accept="video/mp4,video/webm,.mp4,.webm,.mov" /><b>Drop a video here, or click to choose one</b><br /><span class="muted">MP4 works everywhere</span></label>
-
-    <form id="form" class="panel" hidden>
-      <div class="edit">
-        <div><video id="preview" muted playsinline controls></video><p class="muted">Pause on the frame you want as the still image.</p></div>
-        <div>
-          <label for="place" style="margin-top:0;">Where it goes</label>
-          <select id="place"><option value="landscape">Video page, landscape</option><option value="vertical">Video page, vertical reel</option><option value="background">Background video, every page</option></select>
-          <div id="details">
-            <label for="title">Title</label><input id="title" type="text" maxlength="120" />
-            <label for="subtitle">Caption (landscape only)</label><input id="subtitle" type="text" maxlength="300" />
-            <label class="check"><input id="featured" type="checkbox" /> Make this the main video at the top</label>
-          </div>
-          <p class="bad" id="warning"></p>
-        </div>
-      </div>
-      <div id="progress" hidden><div class="bar"><i id="fill"></i></div><p class="muted" id="progress-text" role="status"></p></div>
-      <div class="row" style="margin-top:1rem;"><button class="main" id="upload">Upload</button><button type="button" id="cancel">Cancel</button></div>
-    </form>
-
-    <h2>Background video</h2><div class="panel" id="background"></div>
-    <h2>Video page</h2><div class="panel" id="videos"></div>
-    <p class="muted">Changes reach the site within about a minute.</p>
+<div id="app" hidden>
+  <header>
+    <nav class="tabs" aria-label="Studio"><a href="/studio" aria-current="page">Videos</a><a href="/write">Blog</a></nav>
+    <span id="saved" role="status"></span>
+    <div class="find"><input id="find" type="search" placeholder="Search videos" aria-label="Search videos"></div>
+    <button class="pill" id="upload">Upload</button>
+    <button id="more" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+  </header>
+  <div class="shell">
+    <nav id="map" aria-label="Sections of your site"></nav>
+    <main id="board"></main>
   </div>
-</main>
+</div>
+
+<aside id="details" aria-label="Video details" hidden></aside>
+<section id="tray" aria-label="Uploads" hidden><div class="row" style="justify-content:space-between"><b id="tray-title"></b><button id="tray-clear" class="dim">Clear finished</button></div><ul></ul></section>
+<div id="many" role="toolbar" aria-label="Selected videos" hidden></div>
+<div id="toast" role="status" hidden><span></span><button type="button"></button></div>
+<input id="file" type="file" accept="video/*,.mp4,.m4v,.mov,.webm" multiple hidden>
+<input id="one-file" type="file" accept="video/*,.mp4,.m4v,.mov,.webm" hidden>
+<input id="image" type="file" accept="image/*" hidden>
+<dialog id="box" aria-labelledby="box-title"></dialog>
+<datalist id="projects"></datalist>
+
+<script src="/upload.client.js"></script>
 <script>
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var password = sessionStorage.getItem('np-video-password') || '';
-  var state = null;   // { library, version, usedBytes, maxBytes }
-  var picked = null;  // { file, type, url }
-  var uploading = null; // { aborted, requests }
+  const $ = (id) => document.getElementById(id);
+  const { call } = NPUpload;
+  const SITE = 'https://nightpeakstudio.com';
 
-  // ---------- Talking to the video host ----------
-  function auth() { return 'Bearer ' + encodeURIComponent(password); }
+  // The board follows the site page by page. `one` sections hold a single video. `tube` ones also take YouTube links.
+  const PAGES = [
+    { name: 'Every page', url: '/', sections: [{ id: 'background', name: 'Background video', shape: 'wide', one: true, hint: 'Loops silently behind the whole site. Aim for under 15 MB.' }] },
+    { name: 'Home', url: '/', sections: [{ id: 'home', name: 'Featured reel', shape: 'tall', one: true, hint: 'The player under the introduction.' }] },
+    { name: 'Video', url: '/video.html', custom: true, sections: [
+      { id: 'spotlight', name: 'Main video', shape: 'wide', one: true, tube: true, hint: 'The big player at the top. If this is empty, the first landscape video is used.' },
+      { id: 'reels', name: 'Vertical reels', shape: 'tall', hint: 'The first two sit beside the main video.' },
+      { id: 'landscape', name: 'Landscape videos', shape: 'wide', tube: true, hint: 'Shown in this order below the main video.' }] },
+    { name: 'Websites', url: '/websites.html', sections: [{ id: 'websites', name: 'Project videos', shape: 'wide', hint: 'A title that matches a project plays in that project’s card. Any other title gets its own card.' }] },
+    { name: 'Blog', url: '/blog', sections: [{ id: 'blog', name: 'Story videos', shape: 'wide', hint: 'First in line when you add a video to a story.' }] },
+    { name: 'Resume', url: '/resume.html', sections: [{ id: 'resume', name: 'Demo reel', shape: 'wide', one: true, tube: true, hint: 'Appears at the top of your resume.' }] },
+  ];
+  const STORE = { name: 'Not on the site', store: true, sections: [
+    { id: 'shelf', name: 'Unused videos', shape: 'wide', hint: 'Kept here until you put them somewhere.' },
+    { id: 'trash', name: 'Deleted', shape: 'wide', hint: 'Still using storage until you delete them for good.' }] };
 
-  async function call(method, path, body) {
-    var isFile = body instanceof Blob;
-    var res = await fetch('/api/' + path, {
-      method: method,
-      headers: Object.assign({ Authorization: auth() }, body && !isFile ? { 'Content-Type': 'application/json' } : {}),
-      body: body ? (isFile ? body : JSON.stringify(body)) : undefined
-    });
-    var data = await res.json().catch(function () { return {}; });
-    if (!res.ok) throw Object.assign(new Error(data.error || 'The video host did not answer. Please try again.'), { status: res.status });
-    return data;
+  let base = null;       // what the server has: { library, version, usedBytes, maxBytes, plays }
+  let ops = [];          // changes made here and not saved yet
+  let lib = null;        // base with those changes: what is on screen
+  let saving = false, saveTimer = 0;
+  const jobs = [];       // uploads
+  const picked = new Set();
+  let picking = false, openKey = null, askedFor = null, undoing = null;
+
+  const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.flat().filter((k) => k || k === 0)); return n; };
+  const icon = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
+  const copy = (x) => JSON.parse(JSON.stringify(x));
+  const size = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + ' MB' : Math.ceil(b / 1e3) + ' KB');
+  const tube = (v) => v.key.startsWith('youtube/');
+  const still = (v) => (v.still ? '/' + v.still : tube(v) ? `https://i.ytimg.com/vi/${v.key.slice(8)}/hqdefault.jpg` : '');
+  const get = (key) => lib.videos.find((v) => v.key === key);
+
+  function pages() {
+    return PAGES.map((p) => (p.custom ? { ...p, sections: [...p.sections, ...lib.sections.map((s) => ({ id: s.id, name: s.name, shape: 'wide', tube: true, custom: true, hint: 'Your own section, below the rest.' }))] } : p)).concat(STORE);
   }
+  const sections = () => pages().flatMap((p) => p.sections.map((s) => ({ ...s, page: p.name })));
+  const section = (id) => sections().find((s) => s.id === id);
+  const placesOf = (key) => Object.keys(lib.layout).filter((id) => lib.layout[id].includes(key));
+  function videosIn(id) {
+    if (id === 'trash') return lib.videos.filter((v) => v.trashed);
+    if (id === 'shelf') return lib.videos.filter((v) => !v.trashed && !placesOf(v.key).length);
+    return lib.layout[id].map(get).filter(Boolean);
+  }
+  const full = (s) => (s.page && s.page !== STORE.name ? s.page + ': ' : '') + s.name;
 
-  async function save(change) {
-    var next = JSON.parse(JSON.stringify(state.library));
-    change(next);
-    state = await call('PUT', 'library', { library: next, version: state.version });
+  // ---------- Changing and saving ----------
+  // Every change is a small step that can be replayed, so work in two tabs, or during an upload, is never lost.
+  function redraw() { lib = copy(base.library); ops.forEach((o) => o.run(lib)); render(); }
+
+  function change(run, { say, tag } = {}) {
+    const before = copy(lib);
+    const last = ops[ops.length - 1];
+    if (tag && last && last.tag === tag && !last.sending) last.run = run; else ops.push({ run, tag });
+    run(lib);
     render();
+    status('Saving…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, tag ? 700 : 60);
+    if (say) toast(say, 'Undo', () => change((l) => restore(l, before)));
   }
 
-  async function attempt(work) {
-    $('error').textContent = '';
-    try { await work(); } catch (err) { $('error').textContent = err.message; }
+  // Puts back an earlier arrangement, keeping anything that was added since.
+  function restore(l, before) {
+    const old = new Map(before.videos.map((v) => [v.key, v]));
+    l.videos = l.videos.map((v) => (old.has(v.key) ? copy(old.get(v.key)) : v));
+    l.sections = [...copy(before.sections), ...l.sections.filter((s) => !before.sections.some((b) => b.id === s.id))];
+    const now = new Set(l.videos.map((v) => v.key));
+    for (const id of new Set([...Object.keys(before.layout), ...Object.keys(l.layout)])) {
+      const newer = (l.layout[id] || []).filter((k) => !old.has(k));
+      const s = section(id);
+      l.layout[id] = s && s.one && newer.length ? newer : [...(before.layout[id] || []).filter((k) => now.has(k)), ...newer];
+    }
+    l.darkness = before.darkness;
   }
 
-  // ---------- Lists ----------
-  function size(bytes) { return bytes >= 1e9 ? (bytes / 1e9).toFixed(2) + ' GB' : (bytes / 1e6).toFixed(1) + ' MB'; }
-  function el(tag, props, children) {
-    var node = Object.assign(document.createElement(tag), props || {});
-    (children || []).forEach(function (c) { node.append(c); });
-    return node;
+  async function save() {
+    if (saving || !ops.length) return;
+    saving = true;
+    try {
+      while (ops.length) {
+        const n = ops.length;
+        ops.forEach((o) => { o.sending = true; });
+        const next = copy(base.library);
+        ops.slice(0, n).forEach((o) => o.run(next));
+        try {
+          Object.assign(base, await call('PUT', 'library', { library: next, version: base.version }));
+          ops.splice(0, n);
+        } catch (err) {
+          if (err.status !== 409) throw err;
+          Object.assign(base, await call('GET', 'library'));
+        }
+        ops.forEach((o) => { o.sending = false; });
+      }
+      redraw();
+      status('Saved');
+    } catch (err) {
+      ops.forEach((o) => { o.sending = false; });
+      if (err.status === 401) { status('Signed out', true); $('login').hidden = false; $('app').hidden = true; $('login-error').textContent = 'Please sign in again. Your last change is still here.'; }
+      else if (err.status === 400 || err.status === 413) { ops = []; await reload().catch(() => {}); status('Not saved', true); toast(err.message); }
+      else { status('Not saved yet, trying again', true); setTimeout(save, 5000); }
+    }
+    saving = false;
   }
-  function button(label, name, onclick, disabled) {
-    var b = el('button', { type: 'button', textContent: label, onclick: onclick, disabled: !!disabled });
-    b.setAttribute('aria-label', name);
-    return b;
+  async function reload() { base = await call('GET', 'library'); redraw(); }
+  // Work the server does itself (adding an upload, deleting for good) waits for open changes to be saved first.
+  async function onServer(work) {
+    clearTimeout(saveTimer);
+    await save();
+    const out = await work();
+    if (!base || out.version) Object.assign(base, out);
+    redraw();
+    return out;
+  }
+  function status(text, bad) { $('saved').textContent = text; $('saved').className = bad ? 'bad' : ''; }
+
+  let toastTimer = 0;
+  function toast(text, action, run) {
+    const [words, button] = $('toast').children;
+    words.textContent = text;
+    button.hidden = !action;
+    button.textContent = action || '';
+    undoing = action === 'Undo' ? run : null;
+    button.onclick = () => { $('toast').hidden = true; undoing = null; run(); };
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, action ? 9000 : 5000);
   }
 
-  // Deleting takes two clicks because the file cannot be brought back.
-  function deleteButton(name, change) {
-    var b = button('Delete', 'Delete ' + name, function () {
-      if (b.dataset.sure) { b.disabled = true; attempt(function () { return save(change); }).then(function () { b.disabled = false; }); return; }
-      b.dataset.sure = '1';
-      b.textContent = 'Delete for good?';
-      b.setAttribute('aria-label', 'Confirm deleting ' + name + ' for good');
-      setTimeout(function () { delete b.dataset.sure; b.textContent = 'Delete'; b.setAttribute('aria-label', 'Delete ' + name); }, 5000);
-    });
-    return b;
+  // ---------- Steps ----------
+  const lift = (l, keys, id) => { if (l.layout[id]) l.layout[id] = l.layout[id].filter((k) => !keys.includes(k)); };
+  function put(l, keys, id, at) {
+    l.videos.forEach((v) => { if (keys.includes(v.key)) v.trashed = ''; });
+    const target = section(id);
+    if (!l.layout[id]) l.layout[id] = [];
+    if (target.one) { l.layout[id] = [keys[0]]; return; }
+    const ahead = l.layout[id].slice(0, at === undefined ? undefined : at).filter((k) => !keys.includes(k)).length;
+    lift(l, keys, id);
+    l.layout[id].splice(ahead, 0, ...keys);
+  }
+  // Moves videos from one section to another. Sections that cannot take YouTube links are refused here.
+  function move(keys, from, to, at) {
+    const target = section(to);
+    if (to === 'trash') { remove(keys); return; }
+    if (to === 'shelf') { takeOff(keys); return; }
+    if (!target.tube && keys.some((k) => k.startsWith('youtube/'))) { toast(`${target.name} plays uploaded files only, not YouTube links.`); return; }
+    if (target.one && keys.length > 1) { toast(`${target.name} holds one video. Choose a single one.`); return; }
+    const pushed = target.one && lib.layout[to][0] && lib.layout[to][0] !== keys[0] && placesOf(lib.layout[to][0]).length === 1;
+    const same = from === to;
+    change((l) => { if (from && !same) lift(l, keys, from); put(l, keys, to, at); }, { say: same ? 'Order changed' : `Now in ${full(target)}${pushed ? '. The last one moved to Unused videos' : ''}` });
+  }
+  const many = (n) => (n === 1 ? '1 video' : n + ' videos');
+  function takeOff(keys) { change((l) => { Object.keys(l.layout).forEach((id) => lift(l, keys, id)); l.videos.forEach((v) => { if (keys.includes(v.key)) v.trashed = ''; }); }, { say: many(keys.length) + ' taken off the site' }); }
+  function remove(keys) {
+    const now = new Date().toISOString();
+    if (keys.includes(openKey)) shut();
+    change((l) => { Object.keys(l.layout).forEach((id) => lift(l, keys, id)); l.videos.forEach((v) => { if (keys.includes(v.key)) v.trashed = now; }); }, { say: many(keys.length) + ' deleted' });
+  }
+  const edit = (key, field, value) => change((l) => { const v = l.videos.find((x) => x.key === key); if (v) v[field] = value; }, { tag: key + field });
+
+  async function deleteForGood(keys) {
+    let words = `This frees ${size(keys.reduce((n, k) => n + get(k).bytes, 0))} and cannot be undone.`;
+    if (!(await confirmBox(`Delete ${many(keys.length)} for good?`, words, 'Delete for good'))) return;
+    for (const key of keys) {
+      const name = get(key).title;
+      try {
+        await onServer(() => call('DELETE', 'videos?key=' + encodeURIComponent(key)).catch(async (err) => {
+          if (!err.data || !err.data.stories) throw err;
+          words = `“${name}” plays in: ${err.data.stories.join(', ')}. Deleting it leaves a gap there.`;
+          if (await confirmBox('This video is in a blog story', words, 'Delete anyway')) return call('DELETE', 'videos?sure=1&key=' + encodeURIComponent(key));
+          return {};
+        }));
+      } catch (err) { toast(err.message); return; }
+    }
+    shut();
   }
 
-  function item(v, title, note, buttons) {
-    return el('div', { className: 'item' }, [
-      v.still ? el('img', { src: '/' + v.still, alt: '' }) : el('div', { className: 'noimg' }),
-      el('div', { className: 'info' }, [el('b', { textContent: title }), el('p', { className: 'muted', textContent: note })]),
-      el('div', { className: 'row' }, buttons)
-    ]);
+  // ---------- The board ----------
+  function state(v) {
+    const now = new Date().toISOString();
+    if (v.off) return 'Hidden';
+    if (v.from && v.from > now) return 'From ' + new Date(v.from).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    if (v.until && v.until <= now) return 'Ended';
+    return '';
   }
 
   function render() {
-    var lib = state.library;
-    $('usage').textContent = size(state.usedBytes) + ' of ' + size(state.maxBytes) + ' used. Uploads stop at the limit, before Cloudflare storage charges start.';
+    const word = $('find').value.trim().toLowerCase();
+    const match = (v) => !word || [v.title, v.subtitle, v.tag].join(' ').toLowerCase().includes(word);
+    const all = pages();
+    const scroll = Object.fromEntries([...document.querySelectorAll('.sec')].map((s) => [s.dataset.id, s.querySelector('.tiles').scrollLeft]));
+    const held = document.activeElement && document.activeElement.closest && document.activeElement.closest('#board [data-focus]');
+    const focus = held && held.dataset.focus;
+    let found = 0;
+    [...picked].forEach((k) => { if (!get(k)) picked.delete(k); });
 
-    $('background').replaceChildren(lib.background
-      ? item(lib.background, 'Background video', size(lib.background.bytes), [deleteButton('the background video', function (l) { l.background = null; })])
-      : el('p', { className: 'muted', textContent: 'None yet. Upload one and choose “Background video”.' }));
+    $('board').replaceChildren(...all.map((page) => {
+      const parts = page.sections.map((s) => {
+        const list = videosIn(s.id).filter(match);
+        const going = jobs.filter((j) => j.place === s.id && !j.done && !j.replaces);
+        found += list.length;
+        if (word && !list.length) return null;
+        if (s.id === 'trash' && !list.length) return null;
+        const tiles = el('div', { className: 'tiles' }, list.map((v) => tile(v, s)), word ? [] : going.map(uploadTile), word || s.id === 'trash' ? [] : slot(s, list.length + going.length));
+        const head = el('div', { className: 'name' }, el('h3', { textContent: s.name }), el('p', { textContent: s.hint }),
+          s.custom && [el('button', { textContent: 'Rename', ariaLabel: 'Rename ' + s.name, onclick: () => nameSection(s) }), el('button', { textContent: 'Remove section', ariaLabel: 'Remove the section ' + s.name, onclick: () => dropSection(s) })],
+          s.id === 'trash' && el('button', { textContent: 'Delete all for good', onclick: () => deleteForGood(videosIn('trash').map((v) => v.key)) }));
+        const box = el('section', { className: `sec ${s.shape}${s.one ? ' big' : ''}`, id: 'sec-' + s.id }, head, tiles, s.id === 'background' && !word && list.length ? darkness() : null);
+        box.dataset.id = s.id;
+        box.setAttribute('aria-label', full({ ...s, page: page.name }));
+        dropZone(box, s.id);
+        return box;
+      }).filter(Boolean);
+      if (!parts.length) return '';
+      return el('section', { className: 'page' }, el('div', { className: 'top' }, el('h2', { textContent: page.name }),
+        page.url && el('a', { href: SITE + page.url, target: '_blank', rel: 'noopener', textContent: 'Open page' }),
+        page.custom && !word && el('button', { textContent: 'Add your own section', onclick: () => nameSection() })), parts);
+    }));
+    if (word && !found) $('board').replaceChildren(el('p', { className: 'none', textContent: `No videos match “${$('find').value.trim()}”.` }));
+    document.querySelectorAll('.sec').forEach((s) => { if (scroll[s.dataset.id]) s.querySelector('.tiles').scrollLeft = scroll[s.dataset.id]; });
+    if (focus) { const again = document.querySelector(`#board [data-focus="${CSS.escape(focus)}"]`); if (again) again.focus({ preventScroll: true }); }
 
-    $('videos').replaceChildren.apply($('videos'), lib.videos.length ? lib.videos.map(function (v, i) {
-      function move(by) {
-        return function () { attempt(function () { return save(function (l) { l.videos.splice(i + by, 0, l.videos.splice(i, 1)[0]); }); }); };
-      }
-      var note = [v.type === 'vertical' ? 'Vertical reel' : 'Landscape', v.featured ? 'Main video' : '', v.duration, size(v.bytes)].filter(Boolean).join(' · ');
-      return item(v, v.title, note, [
-        button('↑', 'Move ' + v.title + ' up', move(-1), i === 0),
-        button('↓', 'Move ' + v.title + ' down', move(1), i === lib.videos.length - 1),
-        deleteButton(v.title, function (l) { l.videos.splice(i, 1); })
-      ]);
-    }) : [el('p', { className: 'muted', textContent: 'No videos yet.' })]);
+    $('map').replaceChildren(...all.flatMap((page) => [el('b', { textContent: page.name }), ...page.sections.filter((s) => s.id !== 'trash' || videosIn('trash').length).map((s) => {
+      const a = el('a', { href: '#sec-' + s.id }, s.name, el('span', { textContent: videosIn(s.id).length || '' }));
+      a.dataset.to = s.id;
+      dropZone(a, s.id);
+      return a;
+    })]), storage('side'));
+    watch();
+    drawMany();
+    if (openKey) { if (get(openKey)) drawPlaces(); else shut(); }
   }
 
-  // ---------- Choosing a file ----------
-  function pick(file) {
-    if (!file || uploading) return;
-    $('error').textContent = '';
-    var type = /\.mp4$/i.test(file.name) ? 'video/mp4' : /\.webm$/i.test(file.name) ? 'video/webm' : '';
-    if (!type) { $('error').textContent = 'Please export the video as an MP4 (H.264) first. This file type does not play in every browser.'; return; }
-    clear();
-    picked = { file: file, type: type, url: URL.createObjectURL(file), playable: false };
-    $('title').value = file.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ').trim();
-    $('upload').disabled = true;
-    $('preview').src = picked.url;
-    $('drop').hidden = true;
-    $('form').hidden = false;
-    warn();
+  function storage(cls) {
+    const share = Math.min(100, base.usedBytes / base.maxBytes * 100);
+    const box = el('div', { id: 'space', className: cls }, el('div', { className: 'meter' }, el('i', { style: `width:${Math.max(share, 1)}%` })), `${size(base.usedBytes)} of ${size(base.maxBytes)} used`);
+    return box;
   }
 
-  function clear() {
-    if (picked) URL.revokeObjectURL(picked.url);
-    picked = null;
-    $('preview').removeAttribute('src');
-    $('preview').load();
-    $('form').reset();
-    $('file').value = '';
-    $('form').hidden = $('progress').hidden = true;
-    $('drop').hidden = false;
-  }
-
-  // HEVC plays on Apple devices but not in many other browsers. Its marker sits near the start or end of the file.
-  async function isHevc(file) {
-    var chunk = 4 * 1024 * 1024;
-    var pieces = [file.slice(0, chunk), file.slice(Math.max(0, file.size - chunk))];
-    for (var piece of pieces) {
-      var text = new TextDecoder('latin1').decode(await piece.arrayBuffer());
-      if (/stsd[\s\S]{12}(hvc1|hev1|dvh1|dvhe)/.test(text)) return true;
-    }
-    return false;
-  }
-
-  async function warn() {
-    var current = picked;
-    var background = $('place').value === 'background';
-    $('details').hidden = background;
-    var notes = [];
-    if (background && current.file.size > 15e6) notes.push('This is ' + size(current.file.size) + ', and every visitor downloads it. A 1080p version under 15 MB will load much faster.');
-    if (current.type === 'video/mp4' && await isHevc(current.file)) notes.push('This video uses HEVC, which does not play in every browser. Export it as H.264 instead.');
-    if (picked === current) $('warning').textContent = notes.join(' ');
-  }
-
-  $('preview').addEventListener('loadeddata', function () {
-    if (!picked) return;
-    var v = $('preview');
-    if (!v.videoWidth) { unreadable(); return; }
-    if (!picked.playable) {
-      $('place').value = v.videoHeight > v.videoWidth ? 'vertical' : 'landscape';
-      if (v.duration > 1) v.currentTime = Math.min(1, v.duration / 4);
-      warn();
-    }
-    picked.playable = true;
-    $('upload').disabled = false;
-  });
-  $('preview').addEventListener('error', function () {
-    if (picked && $('preview').getAttribute('src')) unreadable();
-  });
-  function unreadable() {
-    clear();
-    $('error').textContent = 'This browser cannot play that file, so visitors may not be able to either. Export it as an MP4 (H.264) and try again.';
-  }
-
-  function still() {
-    var v = $('preview');
-    var scale = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
-    var canvas = el('canvas', { width: Math.round(v.videoWidth * scale), height: Math.round(v.videoHeight * scale) });
-    canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
-    return new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.8); });
-  }
-
-  // ---------- Uploading in pieces ----------
-  function sendPart(path, blob, job, onProgress) {
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      job.requests.add(xhr);
-      xhr.open('PUT', '/api/' + path);
-      xhr.setRequestHeader('Authorization', auth());
-      xhr.upload.onprogress = function (e) { onProgress(e.loaded); };
-      xhr.onload = function () { if (xhr.status === 200) { onProgress(blob.size); resolve(JSON.parse(xhr.responseText)); } else reject(new Error('Upload interrupted.')); };
-      xhr.onerror = xhr.onabort = function () { reject(new Error('Upload interrupted.')); };
-      xhr.onloadend = function () { job.requests.delete(xhr); };
-      xhr.send(blob);
+  function tile(v, s) {
+    const src = still(v), flag = s.id === 'trash' ? '' : state(v), plays = base.plays && base.plays[v.key];
+    const mis = (s.shape === 'tall') !== (v.type === 'vertical');
+    const thumb = el('span', { className: 'thumb' }, src && el('img', { src, alt: '', loading: 'lazy', draggable: false }), v.duration && el('span', { className: 'time', textContent: v.duration }), flag && el('span', { className: 'flag', textContent: flag }));
+    const open = el('button', { type: 'button', className: 'open', onclick: () => { if (picking) toggle(v.key); else details(v.key); } }, thumb,
+      el('span', { className: 't', textContent: v.title }),
+      el('span', { className: 's', textContent: [tube(v) ? 'YouTube' : size(v.bytes), plays && plays.toLocaleString() + (plays === 1 ? ' play' : ' plays')].filter(Boolean).join(', ') }));
+    open.dataset.focus = s.id + v.key;
+    const box = el('input', { type: 'checkbox', checked: picked.has(v.key), ariaLabel: 'Select ' + v.title, onchange: () => toggle(v.key) });
+    const t = el('div', { className: 'tile' + (mis ? ' mis' : '') + (picked.has(v.key) ? ' on' : '') + (flag && flag !== 'From' && (v.off || flag === 'Ended') ? ' off' : ''), draggable: true }, open, el('label', { className: 'pick' }, box));
+    t.dataset.key = v.key;
+    t.addEventListener('dragstart', (e) => {
+      dragging = { keys: picked.has(v.key) ? [...picked] : [v.key], from: s.id };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', v.title);
+      setTimeout(() => t.classList.add('drag'));
     });
-  }
-
-  async function uploadFile(file, start, job) {
-    var count = Math.ceil(file.size / start.partSize);
-    var sent = new Array(count).fill(0);
-    var parts = new Array(count);
-    var next = 0;
-
-    async function worker() {
-      while (next < count && !job.aborted) {
-        var i = next++;
-        var blob = file.slice(i * start.partSize, (i + 1) * start.partSize);
-        var path = 'uploads/part?' + new URLSearchParams({ key: start.key, uploadId: start.uploadId, part: i + 1 });
-        for (var tries = 1; ; tries++) {
-          try {
-            parts[i] = await sendPart(path, blob, job, function (n) { sent[i] = n; progress(sent.reduce(function (a, b) { return a + b; }, 0), file.size); });
-            break;
-          } catch (err) {
-            sent[i] = 0;
-            if (job.aborted || tries === 4) { job.aborted = true; throw err; }
-            await new Promise(function (r) { setTimeout(r, 1000 * tries); });
-          }
-        }
-      }
-    }
-    await Promise.all([worker(), worker(), worker()]);
-    if (job.aborted) throw new Error('Upload cancelled.');
-    return call('POST', 'uploads/finish', { key: start.key, uploadId: start.uploadId, parts: parts });
-  }
-
-  function progress(done, total) {
-    var percent = Math.min(100, Math.round(done / total * 100));
-    $('fill').style.width = percent + '%';
-    $('progress-text').textContent = percent + '% of ' + size(total);
-  }
-
-  function clock(seconds) {
-    if (!isFinite(seconds)) return '';
-    var s = Math.round(seconds);
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  }
-
-  $('form').addEventListener('submit', async function (event) {
-    event.preventDefault();
-    if (!picked || uploading) return;
-    var job = uploading = { aborted: false, requests: new Set() };
-    var start = null;
-    $('error').textContent = '';
-    $('upload').disabled = $('place').disabled = true;
-    $('progress').hidden = false;
-    progress(0, picked.file.size);
-    try {
-      $('preview').pause();
-      var place = $('place').value;
-      var details = { title: $('title').value, subtitle: $('subtitle').value, type: place, featured: place === 'landscape' && $('featured').checked, duration: clock($('preview').duration) };
-
-      // A finished upload is kept on the pick, so pressing Upload again after a failed save does not resend it.
-      if (!picked.stored) {
-        var image = await still();
-        start = await call('POST', 'uploads', { title: place === 'background' ? 'background' : details.title, size: picked.file.size, type: picked.type });
-        var done = await uploadFile(picked.file, start, job);
-        start = null;
-        picked.stored = { key: done.key, bytes: done.bytes, still: '' };
-        if (image) picked.stored.still = (await call('PUT', 'stills?' + new URLSearchParams({ video: done.key }), image)).key;
-      }
-      var stored = picked.stored;
-      await save(function (l) {
-        if (place === 'background') { l.background = stored; return; }
-        if (details.featured) l.videos.forEach(function (v) { v.featured = false; });
-        l.videos.push(Object.assign({}, details, stored));
+    t.addEventListener('dragend', () => { dragging = null; document.querySelectorAll('.drag,.over,.before').forEach((n) => n.classList.remove('drag', 'over', 'before')); });
+    // Resting the mouse on a tile plays it silently.
+    let wait = 0;
+    if (!tube(v)) {
+      t.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+        wait = setTimeout(() => { const film = el('video', { src: '/' + v.key, muted: true, loop: true, playsInline: true }); thumb.insertBefore(film, thumb.children[1] || null); film.play().catch(() => {}); }, 350);
       });
-      clear();
-    } catch (err) {
-      if (start) call('POST', 'uploads/cancel', { key: start.key, uploadId: start.uploadId }).catch(function () {});
-      $('error').textContent = job.cancelled ? 'Upload cancelled.' : err.message;
-      $('progress').hidden = true;
-      // Pick up changes made in another tab, so the next try can save.
-      if (err.status === 409) call('GET', 'library').then(function (s) { state = s; render(); }).catch(function () {});
-    } finally {
-      uploading = null;
-      $('upload').disabled = $('place').disabled = false;
+      t.addEventListener('pointerleave', () => { clearTimeout(wait); const film = thumb.querySelector('video'); if (film) film.remove(); });
     }
-  });
+    return t;
+  }
 
-  $('cancel').addEventListener('click', function () {
-    if (!uploading) { clear(); return; }
-    uploading.aborted = uploading.cancelled = true;
-    uploading.requests.forEach(function (x) { x.abort(); });
-  });
-  $('place').addEventListener('change', warn);
-  $('file').addEventListener('change', function () { pick($('file').files[0]); });
-  ['dragover', 'dragleave', 'drop'].forEach(function (name) {
-    document.addEventListener(name, function (e) {
-      e.preventDefault();
-      $('drop').classList.toggle('over', name === 'dragover');
-      if (name === 'drop' && !$('app').hidden) pick(e.dataTransfer.files[0]);
+  function slot(s, count) {
+    const words = s.id === 'shelf' ? 'Upload without a place' : s.one && count ? 'Swap in another' : 'Add a video';
+    const b = el('button', { type: 'button', className: 'slot', ariaLabel: `${words}, ${full(s)}`, onclick: () => addBox(s) }, icon('M12 5v14M5 12h14'), words);
+    b.dataset.focus = 'slot' + s.id;
+    return el('div', { className: 'tile' }, b);
+  }
+
+  function darkness() {
+    const range = el('input', { type: 'range', min: 0.35, max: 0.92, step: 0.01, value: lib.darkness, id: 'dark' });
+    range.oninput = () => { const value = Number(range.value); ops = ops.filter((o) => o.tag !== 'dark' || o.sending); ops.push({ run: (l) => { l.darkness = value; }, tag: 'dark' }); lib.darkness = value; status('Saving…'); };
+    range.onchange = save;
+    return el('div', { style: 'max-width:22rem' }, el('label', { className: 'f', htmlFor: 'dark', textContent: 'How much to darken it, so text stays readable' }), range);
+  }
+
+  // Marks the section on screen in the side list.
+  let watcher = null;
+  function watch() {
+    if (watcher) watcher.disconnect();
+    watcher = new IntersectionObserver((seen) => seen.forEach((x) => {
+      if (!x.isIntersecting) return;
+      document.querySelectorAll('#map a').forEach((a) => a.classList.toggle('here', a.dataset.to === x.target.dataset.id));
+    }), { rootMargin: '-25% 0px -65% 0px' });
+    document.querySelectorAll('.sec').forEach((s) => watcher.observe(s));
+  }
+
+  // ---------- Dragging ----------
+  let dragging = null;
+  const hasFiles = (e) => [...e.dataTransfer.types].includes('Files');
+  function dropZone(node, id) {
+    const spot = (e) => {
+      if (node.nodeName !== 'SECTION') return undefined;
+      const tiles = [...node.querySelectorAll('.tile[data-key]')];
+      const at = tiles.findIndex((t) => { const r = t.getBoundingClientRect(); return e.clientY < r.bottom && (e.clientX < r.left + r.width / 2 || e.clientY < r.top); });
+      return { at: at < 0 ? tiles.length : at, tile: tiles[at] };
+    };
+    const clear = () => { node.classList.remove('over'); node.querySelectorAll('.before').forEach((t) => t.classList.remove('before')); };
+    node.addEventListener('dragover', (e) => {
+      if (!dragging && !hasFiles(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      clear();
+      node.classList.add('over');
+      const s = spot(e);
+      if (s && s.tile && dragging && id !== 'shelf' && id !== 'trash') s.tile.classList.add('before');
     });
-  });
-  window.addEventListener('beforeunload', function (e) { if (uploading) e.preventDefault(); });
+    node.addEventListener('dragleave', (e) => { if (!node.contains(e.relatedTarget)) clear(); });
+    node.addEventListener('drop', (e) => {
+      if (!dragging && !hasFiles(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      const s = spot(e), d = dragging;
+      clear();
+      if (d) { dragging = null; if (d.from !== id || (s && !['shelf', 'trash'].includes(id))) move(d.keys, d.from, id, s && !$('find').value ? s.at : undefined); }
+      else start([...e.dataTransfer.files], id === 'trash' ? 'shelf' : id);
+    });
+  }
+  document.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); if (!$('app').hidden) where([...e.dataTransfer.files]); });
 
-  // ---------- Password ----------
-  async function open() {
+  // ---------- Several at once ----------
+  function toggle(key) { if (!picked.delete(key)) picked.add(key); picking = picking || picked.size > 0; if (!picked.size) picking = false; render(); }
+  function drawMany() {
+    $('board').classList.toggle('picking', picking);
+    $('many').hidden = !picking;
+    if (!picking) return;
+    const keys = [...picked], gone = keys.length && keys.every((k) => get(k).trashed);
+    const done = () => { picked.clear(); picking = false; render(); };
+    $('many').replaceChildren(...[el('span', { textContent: keys.length ? keys.length + ' selected' : 'Tap videos to select' }),
+      el('button', { textContent: 'Move to…', disabled: !keys.length, onclick: () => placeBox(`Move ${many(keys.length)} to`, (id) => { change((l) => { Object.keys(l.layout).forEach((p) => lift(l, keys, p)); put(l, keys, id); }, { say: `Now in ${full(section(id))}` }); done(); }, keys) }),
+      gone ? el('button', { textContent: 'Delete for good', className: 'bad', onclick: () => deleteForGood(keys).then(done) })
+        : [el('button', { textContent: 'Take off', disabled: !keys.length, onclick: () => { takeOff(keys); done(); } }), el('button', { textContent: 'Delete', disabled: !keys.length, onclick: () => { remove(keys); done(); } })],
+      el('button', { textContent: 'Done', className: 'dim', onclick: done })].flat());
+  }
+
+  // ---------- Dialogs ----------
+  function dialog(title, ...kids) {
+    $('box').replaceChildren(el('h2', { id: 'box-title', textContent: title }), ...kids.flat().filter(Boolean));
+    if (!$('box').open) $('box').showModal();
+  }
+  const closeRow = (...first) => el('div', { className: 'row', style: 'margin-top:1.3rem' }, ...first, el('button', { type: 'button', className: 'line', textContent: 'Close', onclick: () => $('box').close() }));
+  $('box').addEventListener('click', (e) => { if (e.target !== $('box')) return; const r = $('box').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('box').close(); });
+
+  function confirmBox(title, words, yes) {
+    return new Promise((resolve) => {
+      let answer = false;
+      const go = el('button', { className: 'line bad', textContent: yes, onclick: () => { answer = true; $('box').close(); } });
+      dialog(title, el('p', { className: 'dim', textContent: words }), closeRow(go));
+      $('box').addEventListener('close', () => resolve(answer), { once: true });
+    });
+  }
+
+  // Everything that can go into one section: a new file, a video already here, or a YouTube link.
+  function addBox(s) {
+    const ready = s.id === 'shelf' ? [] : lib.videos.filter((v) => !v.trashed && !(lib.layout[s.id] || []).includes(v.key) && (s.tube || !tube(v)))
+      .sort((a, b) => ((b.type === 'vertical') === (s.shape === 'tall')) - ((a.type === 'vertical') === (s.shape === 'tall')));
+    const problem = el('p', { className: 'bad', role: 'alert' });
+    const link = el('input', { inputMode: 'url', autocapitalize: 'off', autocomplete: 'off', placeholder: 'https://youtu.be/…', id: 'yt' });
+    const form = el('form', {}, el('label', { className: 'f', htmlFor: 'yt', textContent: 'Or paste a YouTube link' }), el('div', { className: 'row', style: 'flex-wrap:nowrap' }, link, el('button', { className: 'line', textContent: 'Add' })), problem);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const id = (link.value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+      problem.textContent = '';
+      if (!id) { problem.textContent = 'That does not look like a YouTube link.'; return; }
+      try {
+        const { title } = await call('GET', 'youtube?id=' + id);
+        await onServer(() => call('POST', 'videos', { video: { key: 'youtube/' + id, title, type: 'landscape' }, place: s.id }));
+        $('box').close(); toast('Added to ' + full(s));
+      } catch (err) { problem.textContent = err.message; }
+    };
+    dialog(s.id === 'shelf' ? 'Upload a video' : `Add to ${s.name}`,
+      el('button', { type: 'button', className: 'big-up', onclick: () => { $('box').close(); ask(s.id, s.one); } }, el('b', { textContent: s.one ? 'Upload a video' : 'Upload videos' }), el('span', { className: 'dim', textContent: s.shape === 'tall' ? 'Vertical (9:16) works best here' : 'Widescreen (16:9) works best here' })),
+      ready.length ? [el('p', { className: 'dim', textContent: 'Or use one you already have' }), el('div', { className: 'choose' }, ready.map((v) => el('button', { type: 'button', onclick: () => { $('box').close(); move([v.key], null, s.id); } }, el('span', { className: 'thumb' }, still(v) && el('img', { src: still(v), alt: '' })), v.title)))] : null,
+      s.tube ? form : null, closeRow());
+  }
+
+  function placeBox(title, choose, keys, extra) {
+    const links = keys && keys.some((k) => k.startsWith('youtube/')), several = keys ? keys.length > 1 : false;
+    dialog(title, el('div', { className: 'to' }, extra, sections().filter((s) => !['shelf', 'trash'].includes(s.id) && (!links || s.tube) && (!several || !s.one)).map((s) => el('button', { type: 'button', onclick: () => { $('box').close(); choose(s.id); } }, full(s), el('small', { textContent: s.one ? (videosIn(s.id).length ? 'Replaces the one there' : 'Empty') : videosIn(s.id).length || 'Empty' })))), closeRow());
+  }
+
+  // Files that were not dropped on a section.
+  function where(files) {
+    files = files.filter(NPUpload.isVideo);
+    if (!files.length) { toast('Those are not video files.'); return; }
+    placeBox(files.length === 1 ? 'Where should this go?' : `Where should these ${files.length} go?`, (id) => start(files, id), files.map(() => ''), [
+      el('button', { type: 'button', onclick: () => { $('box').close(); start(files, 'auto'); } }, 'Sort by shape', el('small', { textContent: 'Vertical to Reels, wide to Landscape' })),
+      el('button', { type: 'button', onclick: () => { $('box').close(); start(files, 'shelf'); } }, 'Decide later', el('small', { textContent: 'Kept off the site' }))]);
+  }
+
+  function nameSection(s) {
+    const input = el('input', { id: 'sec-name', value: s ? s.name : '', maxLength: 60, placeholder: 'Sports highlights', required: true });
+    const form = el('form', {}, el('label', { className: 'f', htmlFor: 'sec-name', textContent: 'Name, shown as a heading on your Video page' }), input, closeRow(el('button', { className: 'pill', textContent: s ? 'Rename' : 'Add section' })));
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const name = input.value.trim(), id = s ? s.id : 's-' + Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, '0')).join('');
+      if (!name) return;
+      $('box').close();
+      change((l) => { const found = l.sections.find((x) => x.id === id); if (found) found.name = name; else { l.sections.push({ id, name }); l.layout[id] = l.layout[id] || []; } }, { say: s ? 'Renamed' : `Added. ${name} shows on the site once it has a video` });
+      if (!s) location.hash = '#sec-' + id;
+    };
+    dialog(s ? 'Rename section' : 'Add your own section', form);
+    input.focus();
+  }
+  function dropSection(s) { change((l) => { l.sections = l.sections.filter((x) => x.id !== s.id); delete l.layout[s.id]; }, { say: 'Section removed. Its videos were kept' }); }
+
+  $('more').onclick = () => dialog('Options', storage(''), el('div', { className: 'to' },
+    el('button', { type: 'button', textContent: 'Select several videos', onclick: () => { $('box').close(); picking = true; render(); } }),
+    el('button', { type: 'button', textContent: 'Add your own section', onclick: () => nameSection() }),
+    el('button', { type: 'button', textContent: 'Refresh', onclick: () => { $('box').close(); onServer(() => call('GET', 'library')).catch((e) => toast(e.message)); } }),
+    el('button', { type: 'button', textContent: 'Sign out', onclick: () => fetch('/write/api/signout', { method: 'POST' }).then(() => location.reload()) })), closeRow());
+
+  // ---------- Uploads ----------
+  function ask(place, single, replaces) { askedFor = { place, replaces }; $(single ? 'one-file' : 'file').click(); }
+  for (const id of ['file', 'one-file']) {
+    $(id).onchange = () => {
+      const files = [...$(id).files], want = askedFor;
+      askedFor = null; $(id).value = '';
+      if (!files.length) return;
+      if (want && want.place) start(files, want.place, want.replaces); else where(files);
+    };
+  }
+  $('upload').onclick = () => { askedFor = null; $('file').click(); };
+
+  function start(files, place, replaces) {
+    const good = files.filter(NPUpload.isVideo);
+    if (good.length < files.length) toast(good.length ? 'Some of those were not videos, so they were skipped.' : 'That is not a video file.');
+    const s = section(place);
+    if (s && s.one && good.length > 1) { toast(`${s.name} holds one video, so only the first is used.`); good.length = 1; }
+    for (const file of good) {
+      const twin = !replaces && lib.videos.find((v) => v.bytes === file.size && !tube(v) && !v.trashed);
+      const job = { id: Math.random().toString(36).slice(2), file, place, replaces, title: file.name, words: 'Waiting', twin, stop: new AbortController(), sent: 0 };
+      jobs.push(job);
+    }
+    render(); tray(); pump();
+  }
+
+  let busy = false, lock = null;
+  async function pump() {
+    if (busy) return;
+    busy = true;
+    try { lock = await navigator.wakeLock.request('screen'); } catch { /* not offered here */ }
+    for (let job; (job = jobs.find((j) => !j.done && !j.failed));) await run(job);
+    if (lock) lock.release().catch(() => {});
+    busy = false; lock = null;
+  }
+  document.addEventListener('visibilitychange', async () => { if (busy && !document.hidden) try { lock = await navigator.wakeLock.request('screen'); } catch { /* not offered here */ } });
+
+  async function run(job) {
+    job.running = true;
     try {
-      state = await call('GET', 'library');
-      sessionStorage.setItem('np-video-password', password);
-      $('login').hidden = true;
-      $('app').hidden = false;
+      if (job.stop.signal.aborted) throw Object.assign(new Error('Cancelled'), { cancelled: true });
+      job.words = 'Checking'; job.failed = ''; progress(job);
+      if (!job.info) {
+        job.info = await NPUpload.inspect(job.file);
+        job.title = job.info.title;
+        if (job.twin) job.info.notes.push(`Same size as “${job.twin.title}”, so you may have it twice.`);
+        job.picture = job.info.still && URL.createObjectURL(job.info.still);
+        if (job.place === 'auto') job.place = job.info.shape === 'vertical' ? 'reels' : 'landscape';
+        if (job.place === 'background' && job.file.size > 15e6) job.info.notes.push(`At ${size(job.file.size)} this is heavy for a background that every visitor downloads. Under 15 MB loads much faster.`);
+        render();
+      }
+      const resumed = NPUpload.canResume(job.file);
+      const marks = [];
+      const video = await NPUpload.send(job.file, job.info, { signal: job.stop.signal, onProgress: (sent, total) => {
+        const now = performance.now();
+        marks.push([now, sent]);
+        while (marks.length > 2 && now - marks[0][0] > 8000) marks.shift();
+        const speed = (sent - marks[0][1]) / Math.max(0.5, (now - marks[0][0]) / 1000), left = (total - sent) / speed;
+        job.sent = sent / total;
+        job.words = navigator.onLine === false ? 'No connection. It carries on when you are back online' : `${size(sent)} of ${size(total)}` + (now - marks[0][0] > 2000 && speed > 0 ? `, ${size(speed)}/s, ${left < 60 ? Math.ceil(left) + ' sec' : Math.ceil(left / 60) + ' min'} left` : resumed ? ', picked up where it stopped' : '');
+        progress(job);
+      } });
+      job.words = 'Adding to the site'; progress(job);
+      await onServer(() => call('POST', 'videos', { video, place: job.place, replaces: job.replaces }));
+      job.done = true; job.key = video.key;
+      const s = section(job.place), wrong = s && !['shelf', 'blog', 'background'].includes(s.id) && !job.replaces && (s.shape === 'tall') !== (job.info.shape === 'vertical');
+      job.words = job.info.notes.join(' ') || (job.replaces ? 'Replaced' : 'In ' + full(s || section('shelf')));
+      if (job.replaces) { if (openKey === job.replaces) details(video.key); toast(`“${get(video.key).title}” now uses the new file`); }
+      else if (wrong && !s.custom) {
+        const better = job.info.shape === 'vertical' ? 'reels' : 'landscape';
+        toast(`This video is ${job.info.shape === 'vertical' ? 'vertical' : 'widescreen'}.`, `Move to ${section(better).name}`, () => move([video.key], job.place, better));
+      }
       render();
     } catch (err) {
-      sessionStorage.removeItem('np-video-password');
+      if (err.cancelled) jobs.splice(jobs.indexOf(job), 1);
+      else { job.failed = err.message; job.words = err.message; if (err.status === 401) $('login').hidden = false, $('app').hidden = true; }
+      render();
+    }
+    job.running = false;
+    tray();
+  }
+  function cancel(job) { job.stop.abort(); if (!job.running) jobs.splice(jobs.indexOf(job), 1); else { job.words = 'Cancelling'; progress(job); } render(); tray(); }
+  function retry(job) { job.failed = ''; job.stop = new AbortController(); job.words = 'Waiting'; render(); tray(); pump(); }
+
+  function uploadTile(job) {
+    const n = el('div', { className: 'tile up' }, el('span', { className: 'thumb' }, job.picture && el('img', { src: job.picture, alt: '' }), el('strong'), el('span', { className: 'bar' }, el('i'))), el('span', { className: 't', textContent: job.title }), el('span', { className: 's' }));
+    n.dataset.job = job.id;
+    paint(n, job);
+    return n;
+  }
+  function paint(n, job) {
+    const percent = Math.floor(job.sent * 100) + '%';
+    const big = n.querySelector('strong'); if (big) big.textContent = job.failed ? 'Stopped' : job.sent ? percent : 'Waiting';
+    n.querySelector('i').style.width = percent;
+    const words = n.querySelector('.s'); words.textContent = job.words; words.classList.toggle('bad', !!job.failed);
+  }
+  function progress(job) { document.querySelectorAll(`[data-job="${job.id}"]`).forEach((n) => paint(n, job)); heading(); }
+  function heading() {
+    const going = jobs.filter((j) => !j.done && !j.failed), failed = jobs.filter((j) => j.failed).length;
+    $('tray-title').textContent = going.length ? `Uploading ${many(going.length)}` : failed ? many(failed) + ' did not upload' : 'Uploads finished';
+    document.title = (going.length ? Math.floor(going[0].sent * 100) + '% ' : '') + 'Videos | Nightpeak Studio';
+  }
+  function tray() {
+    $('tray').hidden = !jobs.length;
+    heading();
+    $('tray-clear').hidden = !jobs.some((j) => j.done);
+    $('tray').querySelector('ul').replaceChildren(...[...jobs].sort((a, b) => !!a.done - !!b.done).map((job) => {
+      const li = el('li', {}, el('div', { className: 'n' }, el('b', { textContent: job.title }),
+        job.done ? el('button', { textContent: 'Edit', ariaLabel: 'Edit ' + job.title, onclick: () => details(job.key) }) : el('span', { style: 'flex:none' }, job.failed && el('button', { textContent: 'Try again', onclick: () => retry(job) }), el('button', { textContent: job.failed ? 'Remove' : 'Cancel', ariaLabel: 'Cancel ' + job.title, onclick: () => cancel(job) }))),
+        !job.done && el('div', { className: 'bar', style: 'margin:.3rem 0' }, el('i')), el('div', { className: 's dim' }));
+      li.dataset.job = job.id;
+      if (job.done) { const w = li.querySelector('.s'); w.textContent = job.words; if (job.info.notes.length) w.className = 's warn'; } else paint(li, job);
+      return li;
+    }));
+  }
+  $('tray-clear').onclick = () => { for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i].done) jobs.splice(i, 1); tray(); };
+  window.addEventListener('beforeunload', (e) => { if (jobs.some((j) => !j.done && !j.failed) || ops.length) e.preventDefault(); });
+
+  // ---------- One video ----------
+  let before = null;
+  const local = (iso) => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+  function shut() { openKey = null; document.body.classList.remove('with'); $('details').hidden = true; $('details').replaceChildren(); if (before && before.isConnected) before.focus({ preventScroll: true }); }
+
+  function details(key) {
+    const v = get(key);
+    if (!v) return;
+    if (!openKey) before = document.activeElement;
+    openKey = key;
+    const field = (label, name, extra) => {
+      const id = 'd-' + name, input = el(name === 'subtitle' ? 'textarea' : 'input', { id, value: v[name] || '', autocomplete: 'off', ...extra });
+      input.oninput = () => edit(key, name, input.value);
+      return [el('label', { className: 'f', htmlFor: id, textContent: label }), input];
+    };
+    const when = (label, name) => { const id = 'd-' + name, input = el('input', { id, type: 'datetime-local', value: local(v[name]) }); input.onchange = () => edit(key, name, input.value ? new Date(input.value).toISOString() : ''); return el('div', {}, el('label', { className: 'f', htmlFor: id, textContent: label }), input); };
+    const player = tube(v) ? el('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + v.key.slice(8), title: v.title, allowFullscreen: true }) : el('video', { src: '/' + v.key, poster: still(v), controls: true, playsInline: true, preload: 'metadata' });
+    const frames = el('div', { className: 'frames', hidden: true }), note = el('p', { className: 'dim', role: 'status' });
+    const show = el('input', { type: 'checkbox', checked: !v.off, onchange: () => edit(key, 'off', !show.checked) });
+    const address = tube(v) ? 'https://youtu.be/' + v.key.slice(8) : location.origin + '/' + v.key;
+    const copyIt = (label, words) => el('button', { type: 'button', className: 'line', textContent: label, onclick: () => navigator.clipboard.writeText(words).then(() => toast('Copied'), () => toast('Copying is blocked in this browser.')) });
+    const facts = [['Length', v.duration], ['Size', tube(v) ? '' : size(v.bytes)], ['Picture', v.width ? `${v.width} × ${v.height}` : ''], ['Plays on the site', String((base.plays && base.plays[key]) || 0)], ['Added', v.added && new Date(v.added).toLocaleDateString([], { dateStyle: 'medium' })]].filter((f) => f[1]);
+
+    const useStill = async (blob) => {
+      note.textContent = 'Saving thumbnail…';
+      try {
+        const { key: image } = await call('PUT', 'stills?video=' + encodeURIComponent(key), blob);
+        change((l) => { const x = l.videos.find((y) => y.key === key); if (x) x.still = image; }, { say: 'Thumbnail changed' });
+        player.poster = '/' + image; note.textContent = '';
+      } catch (err) { note.textContent = err.message; }
+    };
+    const thumbs = tube(v) ? [] : [el('h3', { textContent: 'Thumbnail' }), el('div', { className: 'row' },
+      el('button', { type: 'button', className: 'line', textContent: 'Use this frame', onclick: async () => { if (player.readyState < 2) { note.textContent = 'Play the video to the frame you want, then pause.'; return; } useStill(await NPUpload.jpeg(NPUpload.draw(player, 1600))); } }),
+      el('button', { type: 'button', className: 'line', textContent: 'Pick from frames', onclick: async (e) => {
+        const b = e.currentTarget; b.disabled = true; frames.replaceChildren(); frames.hidden = false; note.textContent = 'Finding frames…';
+        try {
+          const film = await NPUpload.open('/' + key);
+          await NPUpload.strip(film, 8, (canvas, time) => frames.append(el('button', { type: 'button', ariaLabel: 'Use the frame at ' + NPUpload.clock(time), onclick: async () => { await NPUpload.seek(film, time); useStill(await NPUpload.jpeg(NPUpload.draw(film, 1600))); } }, canvas)));
+          note.textContent = '';
+        } catch { note.textContent = 'Frames could not be read here. Try “Use this frame”.'; }
+        b.disabled = false;
+      } }),
+      el('button', { type: 'button', className: 'line', textContent: 'Upload a picture', onclick: () => {
+        $('image').onchange = async () => {
+          const f = $('image').files[0]; $('image').value = '';
+          if (!f) return;
+          const img = new Image(); img.src = URL.createObjectURL(f);
+          try { await img.decode(); } catch { note.textContent = 'That picture could not be opened.'; return; }
+          const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = el('canvas', { width: Math.round(img.naturalWidth * s), height: Math.round(img.naturalHeight * s) });
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(img.src);
+          useStill(await NPUpload.jpeg(c));
+        };
+        $('image').click();
+      } })), frames, note];
+
+    $('details').replaceChildren(...[
+      el('div', { className: 'shut' }, el('h2', { textContent: 'Video details' }), el('button', { type: 'button', ariaLabel: 'Close details', onclick: shut }, icon('M6 6l12 12M18 6L6 18'))),
+      player,
+      field('Title', 'title', { maxLength: 120 }), field('Caption', 'subtitle', { maxLength: 300, rows: 2 }),
+      el('div', { className: 'two' }, el('div', {}, field('Label', 'tag', { maxLength: 30, placeholder: v.type === 'vertical' ? '9:16 REEL' : '16:9 LANDSCAPE' })), el('div', {}, field('Website link', 'link', { inputMode: 'url', autocapitalize: 'off', placeholder: 'https://' }))),
+      el('h3', { textContent: 'Where it shows' }), el('ul', { className: 'places', id: 'places' }),
+      thumbs,
+      el('h3', { textContent: 'When it shows' }), el('label', { className: 'check' }, show, 'Show on the site'),
+      el('div', { className: 'two' }, when('From', 'from'), when('Until', 'until')), el('p', { className: 'dim', style: 'font-size:.9rem', textContent: 'Leave both empty to show it all the time.' }),
+      el('h3', { textContent: 'File' }), el('dl', {}, facts.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])),
+      el('div', { className: 'row' }, copyIt('Copy link', address), !tube(v) && [copyIt('Copy embed code', `<video controls playsinline preload="none"${v.still ? ` poster="${location.origin}/${v.still}"` : ''} src="${address}"></video>`),
+        el('a', { className: 'line btn', href: '/' + v.key, download: '', textContent: 'Download' }), !v.trashed && el('button', { type: 'button', className: 'line', textContent: 'Replace file', onclick: () => ask('shelf', true, key) })]),
+      el('div', { className: 'row', style: 'margin-top:1.6rem' }, v.trashed
+        ? [el('button', { type: 'button', className: 'line', textContent: 'Bring back', onclick: () => { change((l) => { l.videos.find((x) => x.key === key).trashed = ''; }, { say: 'Back in Unused videos' }); details(key); } }), el('button', { type: 'button', className: 'bad', textContent: 'Delete for good', onclick: () => deleteForGood([key]) })]
+        : el('button', { type: 'button', className: 'bad', textContent: 'Delete video', onclick: () => remove([key]) }))].flat());
+    $('d-title').setAttribute('list', placesOf(key).includes('websites') ? 'projects' : '');
+    $('details').hidden = false;
+    document.body.classList.add('with');
+    $('details').scrollTop = 0;
+    drawPlaces();
+    $('details').querySelector('.shut button').focus({ preventScroll: true });
+  }
+
+  function drawPlaces() {
+    const v = get(openKey), list = $('places');
+    if (!list || !v) return;
+    const held = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+    list.replaceChildren(...sections().filter((s) => !['shelf', 'trash'].includes(s.id) && (s.tube || !tube(v))).map((s) => {
+      const row = lib.layout[s.id] || [], at = row.indexOf(v.key), n = row.length;
+      const box = el('input', { type: 'checkbox', checked: at >= 0, onchange: () => { if (box.checked) move([v.key], null, s.id); else change((l) => lift(l, [v.key], s.id), { say: 'Taken out of ' + full(s) }); } });
+      box.dataset.id = 'box' + s.id;
+      const step = (by, name, d) => { const b = el('button', { type: 'button', ariaLabel: `${name} in ${s.name}`, disabled: at + by < 0 || at + by >= n, onclick: () => change((l) => { const r = l.layout[s.id], i = r.indexOf(v.key); r.splice(i, 1); r.splice(i + by, 0, v.key); }) }, icon(d)); b.dataset.id = name + s.id; return b; };
+      return el('li', {}, el('label', {}, box, el('span', {}, full(s), ' ', el('small', { textContent: at >= 0 && !s.one && n > 1 ? `${at + 1} of ${n}` : s.one && at < 0 && n ? 'replaces the one there' : '' }))), at >= 0 && n > 1 && [step(-1, 'Move earlier', 'M12 19V5M6 11l6-6 6 6'), step(1, 'Move later', 'M12 5v14M6 13l6 6 6-6')]);
+    }));
+    if (held) { const again = list.querySelector(`[data-id="${CSS.escape(held)}"]`); if (again) again.focus(); }
+  }
+
+  // ---------- Keys and sign-in ----------
+  $('find').oninput = render;
+  document.addEventListener('keydown', (e) => {
+    if ($('app').hidden || $('box').open) return;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.nodeName) && !['checkbox', 'range'].includes(document.activeElement.type);
+    if (e.key === 'Escape') { if (openKey) shut(); else if (picking) { picked.clear(); picking = false; render(); } else if (typing) document.activeElement.blur(); return; }
+    if (typing) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && undoing) { e.preventDefault(); $('toast').querySelector('button').click(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '/') { e.preventDefault(); $('find').focus(); }
+    if (e.key.toLowerCase() === 'u') $('upload').click();
+  });
+
+  async function open() {
+    try {
+      const fresh = await call('GET', 'library');
+      base = fresh;
+      $('login').hidden = true;
+      $('app').hidden = false;
+      redraw();
+      $('projects').replaceChildren(...['Nightpeak Studio', 'Liberty Ascent'].map((value) => el('option', { value })));
+      if (ops.length) save(); else status('');
+      for (const f of fresh.loose || []) await onServer(() => call('POST', 'videos', { video: { key: f.key, title: 'Recovered upload', type: 'landscape' }, place: 'shelf' })).catch(() => {});
+      if ((fresh.loose || []).length) toast('An upload that was cut off at the end is in Unused videos.');
+      jobs.filter((j) => j.failed).forEach(retry);
+    } catch (err) {
       $('login').hidden = false;
-      $('login-error').textContent = password ? err.message : '';
+      $('login-error').textContent = err.status === 401 ? '' : err.message;
     }
   }
-  $('login').addEventListener('submit', function (e) { e.preventDefault(); password = $('password').value; $('password').value = ''; open(); });
-  $('lock').addEventListener('click', function () { sessionStorage.removeItem('np-video-password'); location.reload(); });
-  if (password) open(); else $('login').hidden = false;
+  $('login').onsubmit = async (e) => {
+    e.preventDefault();
+    $('login-error').textContent = '';
+    try {
+      const res = await fetch('/write/api/signin', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent($('password').value) } });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+      $('password').value = '';
+      open();
+    } catch (err) { $('login-error').textContent = err.message; }
+  };
+  open();
 })();
 </script>
 </body>

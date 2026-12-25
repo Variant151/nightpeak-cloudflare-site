@@ -87,6 +87,9 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-home-reel h2 { margin: 0 0 1rem; font: 700 clamp(1.6rem, 4vw, 2.6rem)/1.12 var(--np-font-head); }
 .np-home-reel video { display: block; width: 100%; max-width: 17rem; aspect-ratio: 9/16; object-fit: contain; justify-self: center; border-radius: var(--np-radius-sm); background: var(--np-bg); }
 
+#np-home-reel.is-wide .np-home-reel { grid-template-columns: 1fr; max-width: 56rem; }
+#np-home-reel.is-wide video { max-width: none; aspect-ratio: 16/9; }
+
 /* Page Head */
 .np-page-head { padding-block: clamp(2.5rem,4.5vw,3.5rem) 1.5rem; }
 .np-page-head h1 { font-family: var(--np-font-head); font-size: clamp(2rem,3.8vw,2.85rem); margin: .55rem 0 .65rem; }
@@ -112,12 +115,18 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-reel-overlay-bottom { background: linear-gradient(0deg, rgba(13,17,23,.92) 0%, transparent 100%); margin: -.9rem; padding: 2rem .9rem .9rem; }
 .np-reel-overlay-bottom h4 { font-family: var(--np-font-head); margin: 0; font-size: 1rem; }
 
+.np-reel-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 44%), 1fr)); gap: 1rem; }
+.np-reel-row > :only-child { max-width: 17rem; }
+.np-reel-row + .np-grid-2 { margin-top: 1.35rem; }
+.np-video-section { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.np-video-section h2 { font-family: var(--np-font-head); font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; margin: 0 0 1.2rem; }
+
 /* Grids & Websites */
 .np-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.35rem; }
 .np-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.35rem; }
 .np-site-card { display: grid; grid-template-columns: .95fr 1.15fr; gap: 1.25rem; align-items: center; }
 .np-site-thumb { width: 100%; aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; border: 1px solid var(--np-border); background: #090D13; }
-.np-site-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-site-thumb img, .np-site-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .np-site-mock { width: 100%; height: 100%; padding: .85rem; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(circle at 80% 15%, rgba(94,234,212,.22), transparent 55%), linear-gradient(145deg,#162436 0%,#0D1117 100%); }
 .np-mock-dots { display: flex; gap: 5px; }
 .np-mock-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--np-border); }
@@ -134,6 +143,7 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-resume-actions { margin-top: 1.5rem; }
 .np-page-head .np-resume-print-contact { display: none; }
 .np-resume-grid { display: grid; grid-template-columns: minmax(0,1.75fr) minmax(0,1fr); gap: 1.35rem; align-items: start; padding-block: 1rem clamp(2.5rem,5vw,4.5rem); }
+.np-resume-reel { padding-block: 1rem .35rem; }
 .np-resume-side { display: grid; gap: 1.35rem; }
 .np-resume-panel { background: var(--np-surface); border: 1px solid var(--np-border); border-radius: var(--np-radius); padding: clamp(1.25rem,3vw,1.85rem); }
 .np-resume-panel h2 { font-family: var(--np-font-head); font-size: 1.35rem; line-height: 1.2; margin: 0 0 1.15rem; }
@@ -176,7 +186,7 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
   @page { margin: .5in; }
   html:has([data-page="resume"]), [data-page="resume"] { background: #fff; color: #111; }
   [data-page="resume"] { font-size: 9.5pt; line-height: 1.4; }
-  [data-page="resume"] :is(#np-bg-mount, #np-header-mount, #np-footer-mount, #np-designer-mount, .np-bg-toggle, .np-pill-mint, .np-resume-actions) { display: none !important; }
+  [data-page="resume"] :is(#np-bg-mount, #np-header-mount, #np-footer-mount, #np-designer-mount, .np-bg-toggle, .np-pill-mint, .np-resume-actions, .np-resume-reel) { display: none !important; }
   [data-page="resume"] .np-wrap { max-width: none; padding-inline: 0; }
   [data-page="resume"] .np-page-head { padding: 0 0 8pt; }
   [data-page="resume"] .np-page-head h1 { font-size: 20pt; line-height: 1.2; margin: 0; }

@@ -1,13 +1,12 @@
 import writeHtml from './write.html';
-import { requirePassword } from './worker.js';
+import { signIn, signOutCookie, requireSignIn } from './auth.js';
+import { readLibrary } from './library.js';
 import { peak } from './peak.js';
 
 // Stories and photos live in their own private bucket, so drafts are never served as files.
 const INDEX_KEY = '_index.json';
 const SITE = 'https://nightpeakstudio.com';
 const MEDIA = 'https://media.nightpeakstudio.com';
-const COOKIE = '__Host-np_write';
-const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 const ID = /^[a-z0-9]{8}$/;
 const IMAGE = /^images\/[a-z0-9]{8}\/[a-f0-9]{12}\.jpg$/;
@@ -41,6 +40,7 @@ async function answer(request, env) {
     if (path === '/blog/view' && request.method === 'POST') return await countView(request, env, url);
     if (request.method !== 'GET' && request.method !== 'HEAD') throw fail(405, 'Method not allowed.');
     if (path === '/write/app.webmanifest') return manifest();
+    if (path === '/write/preview') return await previewPage(request, env, url);
     if (path === '/write') return html(writeHtml, 200, true);
     if (path.startsWith('/blog/images/')) return await image(env, path.slice('/blog/'.length));
     if (path === '/blog/peak.svg') {
@@ -57,7 +57,7 @@ async function answer(request, env) {
   } catch (err) {
     if (!err.status) console.error(err);
     const message = err.status ? err.message : 'Something went wrong. Please try again.';
-    return isWrite ? json({ error: message }, err.status || 500) : html(layout({ title: 'Not available', body: `<main class="none"><h1>${esc(message)}</h1><p><a href="/blog">All stories</a></p></main>` }), err.status || 500);
+    return isWrite && path !== '/write/preview' ? json({ error: message }, err.status || 500) : html(layout({ title: 'Not available', body: `<main class="none"><h1>${esc(message)}</h1><p><a href="/blog">All stories</a></p></main>` }), err.status || 500);
   }
 }
 
@@ -94,24 +94,25 @@ async function publicPosts(env) {
     .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 }
 
+const pinnedFirst = (posts) => [...posts.filter((p) => p.pinned), ...posts.filter((p) => !p.pinned)];
+
 // ---------- Writing page API ----------
 
 async function api(request, env, url, name) {
-  if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) throw fail(403, 'Forbidden.');
   if (name === 'signin' && request.method === 'POST') {
-    if (env.SIGN_INS) {
-      const { success } = await env.SIGN_INS.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
-      if (!success) throw fail(429, 'Too many tries. Wait a minute, then try again.');
-    }
-    await requirePassword(request, env);
-    const expires = String(Math.floor(Date.now() / 1000) + SESSION_SECONDS);
-    return json({ ok: true }, 200, { 'Set-Cookie': cookie(`${expires}.${await sign(expires, env)}`, SESSION_SECONDS) });
+    if (request.headers.get('Origin') !== url.origin) throw fail(403, 'Forbidden.');
+    return json({ ok: true }, 200, { 'Set-Cookie': await signIn(request, env) });
   }
-  if (name === 'signout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
-  if (!(await signedIn(request, env))) throw fail(401, 'Please sign in.');
+  await requireSignIn(request, env);
+  if (name === 'signout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': signOutCookie() });
 
   if (name === 'posts') return json({ posts: ((await read(env, INDEX_KEY)).data || { posts: [] }).posts });
 
+  if (name === 'videos') {
+    const { library } = await readLibrary(env);
+    const first = new Set(library.layout.blog);
+    return json({ videos: library.videos.filter((v) => !v.trashed && v.key.startsWith('videos/')).map((v) => ({ key: v.key, still: v.still, title: v.title, duration: v.duration, type: v.type, blog: first.has(v.key) })).sort((a, b) => b.blog - a.blog) });
+  }
   if (name === 'stats') return json(await stats(env));
   if (name === 'export') {
     const { data } = await read(env, INDEX_KEY);
@@ -128,6 +129,22 @@ async function api(request, env, url, name) {
       const { data, version } = await read(env, key);
       if (!data) throw fail(404, 'That story is no longer here.');
       return json({ post: data, version });
+    }
+    // A copy gets its own photos, so deleting one story never empties the other.
+    case 'POST copy': {
+      const to = url.searchParams.get('to') || '';
+      if (!ID.test(to) || (await env.BLOG.head(`posts/${to}.json`))) throw fail(400, 'Bad story address.');
+      const { data } = await read(env, key);
+      if (!data) throw fail(404, 'That story is no longer here.');
+      const { objects } = await env.BLOG.list({ prefix: `images/${id}/` });
+      const size = objects.reduce((n, o) => n + o.size, 0);
+      if ((await usedBytes(env)) + size > Number(env.MAX_BLOG_MB || 300) * 1e6) throw fail(413, 'Blog photo storage is full. Delete an old story first.');
+      for (const o of objects) {
+        const photo = await env.BLOG.get(o.key);
+        await env.BLOG.put(o.key.replace(`images/${id}/`, `images/${to}/`), photo.body, { httpMetadata: { contentType: 'image/jpeg' } });
+      }
+      const draft = JSON.parse(JSON.stringify(data.draft).replaceAll(`"images/${id}/`, `"images/${to}/`));
+      return savePost(env, to, `posts/${to}.json`, { draft: { ...draft, title: (draft.title || 'Untitled').slice(0, 190) + ' (copy)', slug: '', card: '', cardTitle: '' }, version: null });
     }
     case 'PUT post': return savePost(env, id, key, await request.json());
     case 'DELETE post': {
@@ -186,6 +203,7 @@ async function savePost(env, id, key, { draft, version, action, publishAt }) {
     post.live = post.draft;
   }
   if (action === 'unpublish') post.live = null;
+  if (action === 'pin' || action === 'unpin') post.pinned = action === 'pin';
   // A version is kept on every publish, on request, and every ten minutes while writing.
   const keep = action === 'publish' || action === 'keep' || Date.now() - Date.parse(post.keptAt || 0) > 10 * 60 * 1000 || !post.keptAt;
   if (keep) post.keptAt = post.updatedAt;
@@ -193,16 +211,17 @@ async function savePost(env, id, key, { draft, version, action, publishAt }) {
   const saved = await write(env, key, post, before.version);
   if (!saved) throw fail(409, 'This story was changed somewhere else. Go back and open it again.');
   if (keep) await keepVersion(env, id, post, action);
-  const card = (d) => ({ title: d.title, tags: d.tags, noindex: d.noindex, cover: d.cover, summary: d.summary || excerpt(d.blocks), minutes: minutes(d.blocks) });
   const entry = {
     id, slug: post.slug, old: post.old, publishedAt: post.publishedAt, updatedAt: post.updatedAt,
-    title: post.draft.title,
-    live: post.live && card(post.live),
+    title: post.draft.title, pinned: post.pinned === true,
+    live: post.live && summaryOf(post.live),
     edited: !!post.live && JSON.stringify(post.live) !== JSON.stringify(post.draft),
   };
   await changeIndex(env, (posts) => [entry, ...posts.filter((p) => p.id !== id)]);
   return json({ version: saved, entry, slug: post.draft.slug });
 }
+
+const summaryOf = (d) => ({ title: d.title, tags: d.tags, noindex: d.noindex, cover: d.cover, summary: d.summary || excerpt(d.blocks), minutes: minutes(d.blocks) });
 
 async function keepVersion(env, id, post, action) {
   const prefix = `history/${id}/`;
@@ -258,11 +277,16 @@ function clean(d) {
     .map((r) => ({ s: String(r.s || ''), b: r.b ? 1 : undefined, i: r.i ? 1 : undefined, c: r.c ? 1 : undefined, a: link(r.a) })).filter((r) => r.s);
   const block = (b) => {
     switch (b && b.type) {
-      case 'p': case 'h2': case 'quote': return { type: b.type, runs: runs(b.runs) };
+      case 'p': case 'h2': case 'h3': case 'quote': case 'callout': return { type: b.type, runs: runs(b.runs) };
       case 'ul': case 'ol': return { type: b.type, items: (b.items || []).slice(0, 500).map(runs) };
       case 'hr': return { type: 'hr' };
       case 'code': return { type: 'code', lang: text(b.lang, 20).replace(/[^\w+#-]/g, ''), text: String(b.text || '').slice(0, 50000) };
       case 'image': return IMAGE.test(b.key) ? { type: 'image', key: b.key, w: Number(b.w) || 0, h: Number(b.h) || 0, alt: text(b.alt, 300), caption: text(b.caption, 300) } : null;
+      case 'gallery': {
+        const photos = (Array.isArray(b.photos) ? b.photos : []).filter((p) => p && IMAGE.test(p.key)).slice(0, 24).map((p) => ({ key: p.key, w: Number(p.w) || 0, h: Number(p.h) || 0, alt: text(p.alt, 300) }));
+        return photos.length ? { type: 'gallery', photos, caption: text(b.caption, 300) } : null;
+      }
+      case 'button': return link(b.href) && text(b.label, 80) ? { type: 'button', href: link(b.href), label: text(b.label, 80) } : null;
       case 'video': return VIDEO.test(b.key) ? { type: 'video', key: b.key, still: STILL.test(b.still) ? b.still : '', caption: text(b.caption, 300) } : null;
       case 'youtube': return /^[\w-]{11}$/.test(b.id) ? { type: 'youtube', id: b.id, caption: text(b.caption, 300) } : null;
     }
@@ -274,36 +298,16 @@ function clean(d) {
     tags: [...new Set((Array.isArray(d.tags) ? d.tags : []).map((t) => text(t, 40)).filter(Boolean))].slice(0, 8),
     searchTitle: text(d.searchTitle, 120), slug: d.slug ? slugify(String(d.slug)) : '', noindex: d.noindex === true,
     cover: IMAGE.test(d.cover) ? d.cover : '',
+    film: IMAGE.test(d.cover) && VIDEO.test(d.film) ? d.film : '', // Plays over the cover, which is its still.
     card: IMAGE.test(d.card) ? d.card : '', cardTitle: text(d.cardTitle, 200),
     blocks: d.blocks.map(block).filter(Boolean),
   };
 }
 
-// ---------- Sign-in ----------
-
-const cookie = (value, age) => `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
-
-async function signedIn(request, env) {
-  if ((env.ADMIN_PASSWORD || '').length < 16) return false;
-  const found = (request.headers.get('Cookie') || '').split(/;\s*/).find((c) => c.startsWith(COOKIE + '='));
-  const [expires, signature] = (found || '').slice(COOKIE.length + 1).split('.');
-  if (!/^\d+$/.test(expires) || !signature || Number(expires) < Date.now() / 1000) return false;
-  const encode = (t) => new TextEncoder().encode(t);
-  const right = await sign(expires, env);
-  return signature.length === right.length && crypto.subtle.timingSafeEqual(encode(signature), encode(right));
-}
-
-// Signed with the password, so changing the password signs every device out.
-async function sign(text, env) {
-  const encode = (t) => new TextEncoder().encode(t);
-  const key = await crypto.subtle.importKey('raw', encode(env.ADMIN_PASSWORD), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return [...new Uint8Array(await crypto.subtle.sign('HMAC', key, encode('write:' + text)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 // ---------- Public pages ----------
 
 async function deckPage(env) {
-  const posts = (await publicPosts(env)).slice(0, 30);
+  const posts = pinnedFirst(await publicPosts(env)).slice(0, 30);
   const slides = posts.map((p, i) => `<a class="slide" href="/blog/${p.slug}">${art(p, i)}<h2 style="view-transition-name:t-${p.id}">${esc(p.live.title)}</h2>${meta(p)}${i === 0 && posts.length > 1 ? '<svg class="hint" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>' : ''}</a>`);
   if (!posts.length) slides.push(`<div class="slide">${mountain('Nightpeak', 0)}<h2>The first story is on its way</h2></div>`);
   const body = `<h1 class="sr">Nightpeak Studio blog</h1><main class="deck" tabindex="0" aria-label="Stories">${slides.join('')}</main>`;
@@ -311,7 +315,7 @@ async function deckPage(env) {
 }
 
 async function allPage(env, url) {
-  const all = await publicPosts(env);
+  const all = pinnedFirst(await publicPosts(env));
   const tags = [...new Set(all.flatMap((p) => p.live.tags))];
   const tag = tags.find((t) => t === url.searchParams.get('topic'));
   const link = (t) => `<a href="/blog/all${t ? '?topic=' + encodeURIComponent(t) : ''}"${t === tag ? ' aria-current="true"' : ''}>${esc(t || 'Everything')}</a>`;
@@ -332,15 +336,32 @@ async function storyPage(env, slug) {
   const { data } = await read(env, `posts/${p.id}.json`);
   if (!data || !data.live) throw fail(404, 'That story isn’t here.');
   const next = posts[at + 1] || (at > 0 ? posts[0] : null);
-  const body = `<div class="progress" aria-hidden="true"></div><main><article><header class="scene">${art(p, 0)}<h1 style="view-transition-name:t-${p.id}">${esc(data.live.title)}</h1>${meta(p)}</header>
-<div class="prose">${data.live.blocks.map(block).join('\n')}</div>
+  return html(storyHtml(p, data.live, next));
+}
+
+// The draft as readers would see it. Only for the writer, inside the writing page.
+async function previewPage(request, env, url) {
+  await requireSignIn(request, env);
+  const id = url.searchParams.get('id') || '';
+  const { data } = ID.test(id) ? await read(env, `posts/${id}.json`) : {};
+  if (!data) throw fail(404, 'Write something first, then preview it.');
+  const now = new Date().toISOString();
+  const p = { id, slug: '', publishedAt: data.publishedAt || now, updatedAt: now, live: summaryOf(data.draft) };
+  return html(storyHtml(p, data.draft, null, true), 200, true, true);
+}
+
+function storyHtml(p, story, next, isPreview) {
+  const film = story.film ? `<video class="film" muted loop playsinline preload="none" data-src="${MEDIA}/${story.film}" aria-hidden="true"></video>` : '';
+  const body = `<div class="progress" aria-hidden="true"></div><main><article><header class="scene">${art(p, 0).replace('</div>', film + '</div>')}<h1 style="view-transition-name:t-${p.id}">${esc(story.title || 'Untitled')}</h1>${meta(p)}</header>
+<div class="prose">${story.blocks.map(block).join('\n')}</div>
 <p class="share"><button type="button" id="share">Share this story</button></p></article>
 ${next ? `<a class="slide next" href="/blog/${next.slug}">${art(next, 1)}<p>Read next</p><h2 style="view-transition-name:t-${next.id}">${esc(next.live.title)}</h2></a>` : ''}</main>
 <script>document.getElementById('share').onclick=async function(){var b=this,u=location.href;try{if(navigator.share)await navigator.share({title:document.title,url:u});else{await navigator.clipboard.writeText(u);b.textContent='Link copied'}}catch(e){}};
 document.querySelectorAll('.code button').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector('code').textContent).then(function(){b.textContent='Copied'},function(){})}});
-try{if(location.search==='?mine'){localStorage.setItem('np-mine','1');history.replaceState(null,'',location.pathname)}
-if(!localStorage.getItem('np-mine')&&!sessionStorage.getItem('v-${p.id}')){sessionStorage.setItem('v-${p.id}','1');navigator.sendBeacon('/blog/view',JSON.stringify({id:'${p.id}',from:document.referrer}))}}catch(e){}</script>`;
-  return html(layout({ title: data.live.searchTitle || data.live.title, description: p.live.summary, path: `/blog/${slug}`, cover: data.live.cover || data.live.card, date: p.publishedAt, changed: p.updatedAt, noindex: data.live.noindex, body, over: true }));
+var f=document.querySelector('.film');if(f&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){f.src=f.dataset.src;f.addEventListener('playing',function(){f.classList.add('on')});f.play().catch(function(){})}
+${isPreview ? '' : `try{if(location.search==='?mine'){localStorage.setItem('np-mine','1');history.replaceState(null,'',location.pathname)}
+if(!localStorage.getItem('np-mine')&&!sessionStorage.getItem('v-${p.id}')){sessionStorage.setItem('v-${p.id}','1');navigator.sendBeacon('/blog/view',JSON.stringify({id:'${p.id}',from:document.referrer}))}}catch(e){}`}</script>`;
+  return layout({ title: story.searchTitle || story.title, description: p.live.summary, path: isPreview ? '' : `/blog/${p.slug}`, cover: story.cover || story.card, date: p.publishedAt, changed: p.updatedAt, noindex: story.noindex || isPreview, body, over: true });
 }
 
 // A cover photo if there is one, otherwise the mountain drawn from the title.
@@ -373,6 +394,10 @@ function block(b) {
   switch (b.type) {
     case 'p': return b.runs.length ? `<p>${inline(b.runs)}</p>` : '';
     case 'h2': return `<h2>${inline(b.runs)}</h2>`;
+    case 'h3': return `<h3>${inline(b.runs)}</h3>`;
+    case 'callout': return b.runs.length ? `<aside class="callout">${inline(b.runs)}</aside>` : '';
+    case 'button': return `<p class="cta"><a href="${esc(b.href)}" rel="noopener">${esc(b.label)}</a></p>`;
+    case 'gallery': return `<figure class="gallery"><div>${b.photos.map((i) => `<a href="/blog/${i.key}"><img src="/blog/${i.key}" alt="${esc(i.alt)}"${i.w ? ` width="${i.w}" height="${i.h}"` : ''} loading="lazy"></a>`).join('')}</div>${caption}</figure>`;
     case 'quote': return `<blockquote>${inline(b.runs)}</blockquote>`;
     case 'ul': case 'ol': return `<${b.type}>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${b.type}>`;
     case 'hr': return '<hr>';
@@ -433,16 +458,16 @@ function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
 }
 
-function html(body, status = 200, isPrivate = false) {
+function html(body, status = 200, isPrivate = false, framed = false) {
   return new Response(body, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': isPrivate || status !== 200 ? 'no-store' : 'public, max-age=30',
-      'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+      'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': framed ? 'SAMEORIGIN' : 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       ...(isPrivate ? { 'X-Robots-Tag': 'noindex' } : {}),
-      'Content-Security-Policy': `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: ${MEDIA}; media-src 'self' ${MEDIA}; frame-src https://www.youtube-nocookie.com; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
+      'Content-Security-Policy': `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: ${MEDIA}; media-src 'self' blob: ${MEDIA}; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors ${framed ? "'self'" : "'none'"}; base-uri 'none'`,
     },
   });
 }
@@ -474,6 +499,7 @@ h1,h2,h3{font-family:var(--head);font-weight:640;font-stretch:88%;letter-spacing
 .art img{object-fit:cover;object-position:50% 100%}
 .photo img{object-position:50% 50%}
 .photo:after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(6 21 19/.78),rgb(6 21 19/.35) 55%,rgb(6 21 19/.1))}
+.film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}.film.on{opacity:1}
 .deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0}
 .deck::-webkit-scrollbar{display:none}
 .slide,.scene{position:relative;display:block;overflow:hidden;padding:clamp(6rem,17svh,10.5rem) var(--pad) 2rem}
@@ -491,6 +517,10 @@ h1,h2,h3{font-family:var(--head);font-weight:640;font-stretch:88%;letter-spacing
 @media(max-width:46rem){.prose{box-sizing:border-box;max-width:100%}}
 .prose p,.prose ul,.prose ol{margin:0 0 1.35em}
 .prose h2{font-size:1.7em;line-height:1.08;letter-spacing:-.03em;margin:1.9em 0 .6em}
+.prose h3{font-size:1.3em;line-height:1.12;letter-spacing:-.02em;margin:1.7em 0 .5em}
+.callout{background:#0C231F;border-radius:14px;padding:1.2rem 1.35rem;margin:2em 0}
+.prose .cta a{display:inline-block;background:var(--hot);color:#06302A;font-weight:600;text-decoration:none;border-radius:99px;padding:.8rem 1.6rem}
+.gallery div{display:flex;flex-wrap:wrap;gap:.6rem}.gallery a{flex:1 1 30%;min-width:9rem}.prose .gallery img{height:100%;min-height:9rem;max-height:26rem;object-fit:cover}
 .prose a{color:var(--hot);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .prose strong{font-weight:600}
 .prose li{margin:.4em 0;padding-left:.3em}.prose li::marker{color:var(--hot)}
