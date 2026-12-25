@@ -1,4 +1,4 @@
-/* Nightpeak Studio — Aurora Arcade (Cloudflare Pages + WordPress.com Free Hybrid) */
+/* Nightpeak Studio — Aurora Arcade */
 :root {
   --np-bg: #0D1117;
   --np-surface: #1E293B;
@@ -27,7 +27,9 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 /* Background Video */
 .np-site-bg-video-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .np-hero-bg-video-wrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.np-bg-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-bg-still, .np-bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-bg-video { opacity: 0; transition: opacity .6s ease; }
+.np-bg-video.is-playing { opacity: 1; }
 .np-bg-video-scrim { position: absolute; inset: 0; }
 .np-bg-toggle { position: fixed; right: 1rem; bottom: 1rem; z-index: 65; background: rgba(30,41,59,.88); color: var(--np-accent); border: 1px solid var(--np-border); border-radius: 999px; padding: .42rem .82rem; font-family: var(--np-font-mono); font-size: .72rem; cursor: pointer; backdrop-filter: blur(8px); }
 .np-bg-toggle:hover { border-color: var(--np-accent); }
@@ -81,6 +83,10 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-gateway-tile p { margin: 0; color: var(--np-muted); font-size: .9rem; }
 .np-tile-arrow { width: 38px; height: 38px; border-radius: 50%; background: rgba(15,118,110,.25); border: 1px solid rgba(94,234,212,.35); color: var(--np-accent); display: grid; place-items: center; flex-shrink: 0; }
 
+.np-home-reel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); align-items: center; gap: clamp(1rem, 5vw, 3rem); max-width: 42rem; margin-inline: auto; }
+.np-home-reel h2 { margin: 0 0 1rem; font: 700 clamp(1.6rem, 4vw, 2.6rem)/1.12 var(--np-font-head); }
+.np-home-reel video { display: block; width: 100%; max-width: 17rem; aspect-ratio: 9/16; object-fit: contain; justify-self: center; border-radius: var(--np-radius-sm); background: var(--np-bg); }
+
 /* Page Head */
 .np-page-head { padding-block: clamp(2.5rem,4.5vw,3.5rem) 1.5rem; }
 .np-page-head h1 { font-family: var(--np-font-head); font-size: clamp(2rem,3.8vw,2.85rem); margin: .55rem 0 .65rem; }
@@ -121,18 +127,26 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-site-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 
 /* Blog & Article Reader */
-.np-blog-card { display: flex; flex-direction: column; gap: .75rem; text-decoration: none; color: inherit; }
-.np-blog-cover { width: 100%; aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; background: linear-gradient(145deg,#162B38,#0D1117); border: 1px solid var(--np-border); }
-.np-blog-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.np-blog-card h3 { font-family: var(--np-font-head); margin: .25rem 0; font-size: 1.2rem; }
-.np-blog-card p { margin: 0; color: var(--np-muted); font-size: .92rem; }
-.np-blog-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: .5rem; }
-.np-article-shell { max-width: 740px; margin-inline: auto; padding-block: 3rem 5rem; }
-.np-article-shell h1 { font-family: var(--np-font-head); font-size: clamp(2rem,4vw,2.9rem); line-height: 1.15; margin: .75rem 0 1rem; }
-.np-article-body img { max-width: 100%; height: auto; border-radius: 14px; }
-.np-article-body pre { position: relative; background: #0A0E14; border: 1px solid var(--np-border); border-radius: 12px; padding: 1.1rem 1.25rem; font-family: var(--np-font-mono); font-size: .875rem; overflow-x: auto; }
-.np-copy-btn { position: absolute; top: .6rem; right: .6rem; background: var(--np-surface); color: var(--np-accent); border: 1px solid var(--np-border); border-radius: 8px; padding: .24rem .6rem; font-family: var(--np-font-mono); font-size: .72rem; cursor: pointer; }
-.np-reading-bar { position: fixed; top: 74px; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--np-primary), var(--np-accent)); z-index: 70; }
+
+/* Resume */
+.np-page-head .np-resume-headline { color: var(--np-accent); font-family: var(--np-font-head); font-weight: 600; font-size: 1.15rem; margin-bottom: .85rem; }
+.np-page-head .np-resume-headline + p { color: #CBD5E1; }
+.np-resume-actions { margin-top: 1.5rem; }
+.np-page-head .np-resume-print-contact { display: none; }
+.np-resume-grid { display: grid; grid-template-columns: minmax(0,1.75fr) minmax(0,1fr); gap: 1.35rem; align-items: start; padding-block: 1rem clamp(2.5rem,5vw,4.5rem); }
+.np-resume-side { display: grid; gap: 1.35rem; }
+.np-resume-panel { background: var(--np-surface); border: 1px solid var(--np-border); border-radius: var(--np-radius); padding: clamp(1.25rem,3vw,1.85rem); }
+.np-resume-panel h2 { font-family: var(--np-font-head); font-size: 1.35rem; line-height: 1.2; margin: 0 0 1.15rem; }
+.np-resume-panel h3 { font-family: var(--np-font-head); font-size: 1rem; line-height: 1.35; margin: 0; }
+.np-resume-job + .np-resume-job { border-top: 1px solid var(--np-border); margin-top: 1.5rem; padding-top: 1.5rem; }
+.np-resume-job-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem 1rem; }
+.np-resume-job-head h3 { font-size: 1.15rem; }
+.np-resume-job .np-resume-company { color: var(--np-accent); font-weight: 600; margin: .15rem 0 .7rem; }
+.np-resume-job p:last-child { margin: 0; color: #CBD5E1; font-size: .95rem; }
+.np-resume-item + .np-resume-item { margin-top: 1.25rem; }
+.np-resume-item p { margin: .15rem 0 0; color: #CBD5E1; font-size: .92rem; }
+.np-resume-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.np-resume-tags li { background: var(--np-bg); border: 1px solid var(--np-border); border-radius: 8px; padding: .22rem .6rem; font-size: .82rem; }
 
 /* Built-In Live Design Drawer (?design=1 or Shift+D) */
 .np-designer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 92vw); background: #0F172A; border-left: 1px solid var(--np-accent); z-index: 120; padding: 1.25rem; overflow-y: auto; box-shadow: -12px 0 40px rgba(0,0,0,.6); }
@@ -148,10 +162,41 @@ body { margin: 0; isolation: isolate; background: var(--np-bg); color: var(--np-
 .np-footer-links a { color: var(--np-muted); text-decoration: none; font-size: .92rem; }
 .np-footer-links a:hover { color: var(--np-accent); }
 
-@media (max-width: 960px) { .np-hero-bento, .np-video-bento, .np-grid-2, .np-grid-3, .np-site-card { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .np-hero-bento, .np-video-bento, .np-grid-2, .np-grid-3, .np-site-card, .np-resume-grid { grid-template-columns: 1fr; } }
 @media (max-width: 768px) {
+  .np-home-reel { grid-template-columns: 1fr; }
   .np-burger { display: flex; }
   .np-nav-list { display: none; position: absolute; top: 74px; left: 0; right: 0; flex-direction: column; background: var(--np-bg); border-bottom: 1px solid var(--np-border); padding: 1.25rem; gap: 1rem; }
   .np-nav-list.is-open { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* Printed resume: plain black on white, without the site around it */
+@media print {
+  @page { margin: .5in; }
+  html:has([data-page="resume"]), [data-page="resume"] { background: #fff; color: #111; }
+  [data-page="resume"] { font-size: 9.5pt; line-height: 1.4; }
+  [data-page="resume"] :is(#np-bg-mount, #np-header-mount, #np-footer-mount, #np-designer-mount, .np-bg-toggle, .np-pill-mint, .np-resume-actions) { display: none !important; }
+  [data-page="resume"] .np-wrap { max-width: none; padding-inline: 0; }
+  [data-page="resume"] .np-page-head { padding: 0 0 8pt; }
+  [data-page="resume"] .np-page-head h1 { font-size: 20pt; line-height: 1.2; margin: 0; }
+  [data-page="resume"] .np-page-head p { max-width: none; }
+  [data-page="resume"] .np-page-head .np-resume-headline + p { color: #222; }
+  [data-page="resume"] .np-page-head .np-resume-headline { font-size: 11pt; margin: 0 0 4pt; }
+  [data-page="resume"] .np-page-head .np-resume-print-contact { display: block; margin-top: 4pt; }
+  [data-page="resume"] :is(p, li, h3, .np-meta) { color: #222; }
+  [data-page="resume"] :is(.np-page-head .np-resume-headline, .np-resume-job .np-resume-company) { color: #0F5F59; }
+  [data-page="resume"] .np-resume-grid { grid-template-columns: 1.9fr 1fr; gap: 16pt; padding-block: 0; }
+  [data-page="resume"] .np-resume-side { gap: 10pt; }
+  [data-page="resume"] .np-resume-panel { background: none; border: 0; border-top: 1px solid #999; border-radius: 0; padding: 7pt 0 0; }
+  [data-page="resume"] .np-resume-panel h2 { font-size: 12pt; margin-bottom: 5pt; }
+  [data-page="resume"] .np-resume-panel h3 { font-size: 10pt; }
+  [data-page="resume"] .np-resume-job { break-inside: avoid; }
+  [data-page="resume"] .np-resume-job + .np-resume-job { border: 0; margin-top: 8pt; padding-top: 0; }
+  [data-page="resume"] .np-resume-job .np-resume-company { margin: 0 0 2pt; }
+  [data-page="resume"] .np-resume-job p:last-child { font-size: 9.5pt; color: #222; }
+  [data-page="resume"] .np-resume-item + .np-resume-item { margin-top: 6pt; }
+  [data-page="resume"] .np-resume-item p { font-size: 9pt; }
+  [data-page="resume"] .np-resume-tags { display: block; }
+  [data-page="resume"] .np-resume-tags li { background: none; border: 0; padding: 0; font-size: 9.5pt; }
+}

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=85d3c53" />
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=blog1" />
 </head>
 <body data-page="home">
   <div id="np-bg-mount"></div>
@@ -23,7 +23,7 @@
             <h1>Stories after dark.<br /><span class="np-accent">Ideas beyond the horizon.</span></h1>
             <p>Landscape edits, punchy vertical reels, custom-built websites with open codebases, and modern stories from the studio.</p>
             <div class="np-hero-btns">
-              <a href="video.html" class="np-btn np-btn-primary">Watch Video Reels →</a>
+              <a href="video.html" class="np-btn np-btn-primary" id="np-home-video-link">Watch Video Reels →</a>
               <a href="websites.html" class="np-btn np-btn-ghost">Browse Websites</a>
             </div>
           </div>
@@ -47,11 +47,11 @@
               <span class="np-tile-arrow" aria-hidden="true">→</span>
             </a>
 
-            <a href="blog.html" class="np-bento np-gateway-tile">
+            <a href="/blog" class="np-bento np-gateway-tile">
               <div>
                 <span class="np-pill-mint">BLOG</span>
                 <h3>Modern Studio Stories</h3>
-                <p>Published from WordPress.com Free straight to Cloudflare.</p>
+                <p>Long reads, edits and build notes from the studio.</p>
               </div>
               <span class="np-tile-arrow" aria-hidden="true">→</span>
             </a>
@@ -59,10 +59,22 @@
         </div>
       </div>
     </section>
+    <section class="np-section" id="np-home-reel" aria-labelledby="np-home-reel-title" hidden>
+      <div class="np-wrap">
+        <div class="np-bento np-home-reel">
+          <div>
+            <h2 id="np-home-reel-title"></h2>
+            <a class="np-btn np-btn-ghost np-btn-sm" id="np-home-reel-source" target="_blank" rel="noopener">Open MP4</a>
+            <p class="np-meta" id="np-home-reel-error" role="status" hidden>The video couldn’t load here. Try opening the MP4 directly.</p>
+          </div>
+          <video id="np-home-reel-player" controls playsinline preload="metadata" aria-labelledby="np-home-reel-title"></video>
+        </div>
+      </div>
+    </section>
   </main>
   <div id="np-footer-mount"></div>
   <div id="np-designer-mount"></div>
-  <script src="config.js"></script>
-  <script src="assets/js/aurora-arcade.js?v=85d3c53" defer></script>
+  <script src="config.js?v=blog1"></script>
+  <script src="assets/js/aurora-arcade.js?v=blog1" defer></script>
 </body>
 </html>

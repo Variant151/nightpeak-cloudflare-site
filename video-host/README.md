@@ -1,0 +1,33 @@
+# Nightpeak video host
+
+Stores the site's videos in Cloudflare R2 and serves them from `media.nightpeakstudio.com`.
+Upload at `/studio`. The site reads `/library.json`, so new videos appear without editing `config.js`.
+
+## Setup (once)
+
+Run these in this folder. You need Node.js, and R2 turned on in the Cloudflare dashboard.
+
+1. `npx wrangler login`
+2. `npx wrangler r2 bucket create nightpeak-videos`
+3. `npx wrangler deploy`
+4. `npx wrangler secret put ADMIN_PASSWORD` and type a password of at least 16 characters.
+   Then open the workers.dev address that step 3 printed, sign in, and upload a test video.
+5. The `routes` line in `wrangler.jsonc` sends `media.nightpeakstudio.com` to this Worker. That domain is also
+   connected to the older `nightpeak-media` bucket. The route takes priority, so leave the connection in place.
+6. Push the site to GitHub `main`. Cloudflare publishes it automatically. This folder is not published with it.
+
+## Blog
+
+The same Worker runs the blog: `/write` is the private writing page and `/blog` is the public side.
+
+- Stories, photos and versions are in the private `nightpeak-blog` bucket. View counts are in the `nightpeak-blog-stats` database (`stats.sql`).
+- `/blog` on media.nightpeakstudio.com redirects to nightpeakstudio.com/blog, which has to be sent to this Worker.
+- Drafts save by themselves. A version is kept on every publish and every ten minutes while writing (the latest 60).
+
+## Good to know
+
+- Export videos as MP4 (H.264). Aim for a background video under 15 MB.
+- Deleting a video on the upload page removes the file for good.
+- Uploads stop at 9.5 GB (`MAX_TOTAL_GB` in `wrangler.jsonc`), below R2's 10 GB free storage allowance.
+- Files added straight to the bucket are served by their own name, for example
+  `https://media.nightpeakstudio.com/my%20video.mp4`, but do not appear on the site by themselves.

@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nightpeak-video-host",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+
+  // A route, not a custom domain: media.nightpeakstudio.com is also connected to the older
+  // nightpeak-media bucket, and a route sends visitors here without disconnecting it.
+  "routes": [{ "pattern": "media.nightpeakstudio.com/*", "zone_name": "nightpeakstudio.com" }],
+
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "nightpeak-videos" },
+    // Blog stories and photos. Kept apart from the videos so drafts are never served as files.
+    { "binding": "BLOG", "bucket_name": "nightpeak-blog" }
+  ],
+
+  // Story view counts. Create the table with: npx wrangler d1 execute nightpeak-blog-stats --remote --file stats.sql
+  "d1_databases": [{ "binding": "STATS", "database_name": "nightpeak-blog-stats", "database_id": "5d0967e3-4538-4d7e-8c0d-18568d04b970" }],
+
+  // Slows down password guessing on /write.
+  "ratelimits": [{ "name": "SIGN_INS", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }],
+
+  // Uploads stop at this many GB. Cloudflare's free storage allowance is 10 GB.
+  "vars": { "MAX_TOTAL_GB": "9.5", "MAX_BLOG_MB": "300" }
+
+  // The upload page password is a secret named ADMIN_PASSWORD. Never write it in this file.
+}
