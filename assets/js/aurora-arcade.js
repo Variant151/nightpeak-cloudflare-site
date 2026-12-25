@@ -141,12 +141,21 @@
     link.href = '#np-home-reel';
     link.textContent = 'Watch ' + reelTitle;
     link.addEventListener('click', function () { player.play().catch(function () {}); });
+    fillNow('np-now-video', reelTitle, reel.poster);
     player.addEventListener('error', function () { status.hidden = false; });
     if (reel.poster) player.poster = reel.poster;
     else player.preload = 'metadata';
     player.src = reel.src;
     section.classList.toggle('is-wide', reel.type !== 'vertical');
     section.hidden = false;
+  }
+
+  // The three cards on the first screen start with fixed text and switch to the newest reel and story.
+  function fillNow(id, title, image) {
+    var card = document.getElementById(id);
+    if (!card) return;
+    card.querySelector('b').textContent = title;
+    if (image) card.querySelector('img').src = image;
   }
 
   function renderHomeSites() {
@@ -202,6 +211,9 @@
       .then(function (xml) {
         var items = Array.from(new DOMParser().parseFromString(xml, 'text/xml').querySelectorAll('item')).slice(0, 3);
         if (!items.length) return;
+        var newest = items[0].querySelector('title').textContent;
+        fillNow('np-now-story', newest, '/blog/peak.svg?s=wide&t=' + encodeURIComponent(newest));
+        document.getElementById('np-now-story').href = new URL(items[0].querySelector('link').textContent, window.location.href).pathname;
         mount.innerHTML = items.map(function (item) {
           function get(tag) { var el = item.querySelector(tag); return el ? el.textContent : ''; }
           var date = new Date(get('pubDate'));

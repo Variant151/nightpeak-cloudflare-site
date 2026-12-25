@@ -25,9 +25,9 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/anybody-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin />
   <link rel="preconnect" href="https://media.nightpeakstudio.com" />
-  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit2" />
-  <script src="config.js?v=summit3" defer></script>
-  <script src="assets/js/aurora-arcade.js?v=summit2" defer></script>
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit4" />
+  <script src="config.js?v=summit4" defer></script>
+  <script src="assets/js/aurora-arcade.js?v=summit4" defer></script>
   <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/studio-access*"}}]},"eagerness":"moderate"}]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://nightpeakstudio.com/#studio", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "logo": "https://nightpeakstudio.com/assets/images/icon-512.png", "email": "hello@nightpeakstudio.com", "slogan": "Stories after dark. Ideas beyond the horizon.", "founder": {"@type": "Person", "name": "Chandler MacKenzie", "url": "https://nightpeakstudio.com/resume"}}, {"@type": "WebSite", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "publisher": {"@id": "https://nightpeakstudio.com/#studio"}}]}</script>
 </head>
@@ -49,13 +49,20 @@
     </nav>
   </header>
   <main id="main">
-    <section class="np-hero">
-      <h1><span>Stories after dark.</span> <span>Ideas beyond the horizon.</span></h1>
-      <p>Video, websites and writing by Chandler MacKenzie, an Emmy-nominated digital producer.</p>
-      <div class="np-actions">
-        <a href="video" class="np-btn np-btn-primary" id="np-home-video-link">Watch the video work</a>
-        <a href="websites" class="np-btn">See the websites</a>
+    <section class="np-hero np-hero-home">
+      <div>
+        <h1><span>Stories after dark.</span> <span>Ideas beyond the horizon.</span></h1>
+        <p>Video, websites and writing by Chandler MacKenzie, an Emmy-nominated digital producer.</p>
+        <div class="np-actions">
+          <a href="video" class="np-btn np-btn-primary" id="np-home-video-link">Watch the video work</a>
+          <a href="#about" class="np-btn">Who’s behind it</a>
+        </div>
       </div>
+      <nav class="np-now" aria-label="Start here">
+        <a href="video" id="np-now-video"><img src="assets/images/ridge.svg" alt="" width="84" height="84" /><span><small>Video</small><b>Edits and reels</b></span></a>
+        <a href="websites#liberty-ascent" id="np-now-site"><img src="assets/images/site-liberty-ascent.webp" alt="" width="84" height="84" /><span><small>Website</small><b>Liberty Ascent</b></span></a>
+        <a href="/blog" id="np-now-story"><img src="assets/images/site-curbcode.svg" alt="" width="84" height="84" /><span><small>Blog</small><b>Personal and mental health</b></span></a>
+      </nav>
     </section>
 
     <section class="np-band np-reel" id="np-home-reel" aria-labelledby="np-home-reel-title" hidden>
