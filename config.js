@@ -123,10 +123,11 @@ window.NIGHTPEAK_CONFIG = {
     {
       title: "CurbCode",
       tag: "For small app development",
+      status: "In development, not public yet",
       image: "assets/images/site-curbcode.svg",
       points: ["Zoning lookup that starts with an address", "Municipal agenda monitor"],
       description: "Address-first local zoning lookup and predictive municipal agenda monitor",
-      liveUrl: "", // Add the address when CurbCode is live.
+      liveUrl: "", // Not open to the public yet (Dec 2026). Add the address when it is.
       repoUrl: "", // https://github.com/Variant151/Curb-Code is private, so visitors can't open it.
     },
   ],
