@@ -5,7 +5,7 @@ window.NIGHTPEAK_CONFIG = {
     name: "NIGHTPEAK STUDIO",
     tagline: "Stories after dark. Ideas beyond the horizon.",
     logoUrl: "assets/images/logo-nightpeak-studio-108.webp",
-    contactUrl: "mailto:admin@nightpeakstudio.com",
+    contactUrl: "mailto:hello@nightpeakstudio.com",
   },
 
   banner: {
@@ -99,7 +99,7 @@ window.NIGHTPEAK_CONFIG = {
     name: "Chandler MacKenzie",
     headline: "Emmy-Nominated Digital Producer",
     summary: "Emmy-nominated Digital Video Producer with over 8 years of experience delivering high-impact sports and broadcast content for industry leaders like ESPN. Expert in end-to-end digital production, live control room environments, and advanced graphics systems, including the Ross Video family, TriCaster, and 3Play. A proven collaborator and creative strategist skilled at driving multi-platform audience engagement, managing cross-functional production crews, and elevating brand storytelling from live game-day broadcasts to flagship digital features.",
-    email: "admin@nightpeakstudio.com",
+    email: "hello@nightpeakstudio.com",
     experience: [
       {
         role: "Digital Video Assoc. Producer",
