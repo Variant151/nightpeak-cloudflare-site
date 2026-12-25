@@ -73,6 +73,31 @@ window.NIGHTPEAK_CONFIG = {
   // "Who's behind it" on the home page. The credits beside it come from the resume below.
   about: "I’m Chandler MacKenzie, an Emmy-nominated digital producer with over eight years in sports and broadcast. Nightpeak Studio is where my own edits, websites and stories live.",
 
+  // "What I do" on the home page.
+  work: [
+    {
+      title: "Video editing",
+      text: "Highlights, short features and vertical reels, cut for the web, apps and social.",
+      items: ["Premiere Pro, After Effects, Photoshop", "Motion graphics and branding", "Widescreen and 9:16"],
+      linkLabel: "Watch the video work",
+      linkUrl: "video",
+    },
+    {
+      title: "Live broadcast",
+      text: "Graphics and control room work for studio shows, game days and live events.",
+      items: ["Ross XPression, TriCaster, 3Play", "Live switching", "Graphics playout and design"],
+      linkLabel: "See the experience",
+      linkUrl: "resume",
+    },
+    {
+      title: "Websites",
+      text: "Sites and web apps designed and built from scratch, then kept in active development.",
+      items: ["Portfolio and studio sites", "Lookup tools and calculators", "Hosting on Cloudflare"],
+      linkLabel: "See the websites",
+      linkUrl: "websites",
+    },
+  ],
+
   // Websites page and home page list. Add one entry per project. image, status, points and links are optional.
   websites: [
     {

@@ -25,9 +25,9 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/anybody-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin />
   <link rel="preconnect" href="https://media.nightpeakstudio.com" />
-  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit1" />
-  <script src="config.js?v=summit1" defer></script>
-  <script src="assets/js/aurora-arcade.js?v=summit1" defer></script>
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit2" />
+  <script src="config.js?v=summit2" defer></script>
+  <script src="assets/js/aurora-arcade.js?v=summit2" defer></script>
   <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/studio-access*"}}]},"eagerness":"moderate"}]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://nightpeakstudio.com/#studio", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "logo": "https://nightpeakstudio.com/assets/images/icon-512.png", "email": "hello@nightpeakstudio.com", "slogan": "Stories after dark. Ideas beyond the horizon.", "founder": {"@type": "Person", "name": "Chandler MacKenzie", "url": "https://nightpeakstudio.com/resume"}}, {"@type": "WebSite", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "publisher": {"@id": "https://nightpeakstudio.com/#studio"}}]}</script>
 </head>
@@ -68,6 +68,11 @@
       <video id="np-home-reel-player" controls playsinline preload="none" aria-labelledby="np-home-reel-title"></video>
     </section>
 
+    <section class="np-band" aria-labelledby="np-home-work-title">
+      <div class="np-band-head"><h2 id="np-home-work-title">What I do</h2></div>
+      <div id="np-home-work" class="np-work"></div>
+    </section>
+
     <section class="np-band" aria-labelledby="np-home-sites-title">
       <div class="np-band-head"><h2 id="np-home-sites-title">Websites</h2><a class="np-more" href="websites">All websites</a></div>
       <div id="np-home-sites" class="np-rows"></div>
@@ -89,21 +94,41 @@
     </section>
   </main>
   <footer class="np-footer" id="connect">
-    <div class="np-footer-cta">
-      <h2>Got a story, a cut or a site in mind?</h2>
-      <a class="np-btn np-btn-primary" data-contact href="mailto:hello@nightpeakstudio.com">Say hello</a>
+    <div class="np-footer-main">
+      <div class="np-footer-cta">
+        <h2>Got a story, a cut or a site in mind?</h2>
+        <p>Tell me what you’re picturing and where it needs to live.</p>
+        <a class="np-btn np-btn-primary" data-contact href="mailto:hello@nightpeakstudio.com">hello@nightpeakstudio.com</a>
+      </div>
+      <nav class="np-footer-links" aria-label="Footer">
+        <div>
+          <h3>Pages</h3>
+          <ul>
+            <li><a href="./" aria-current="page">Home</a></li>
+            <li><a href="video">Video</a></li>
+            <li><a href="websites">Websites</a></li>
+            <li><a href="/blog">Blog</a></li>
+            <li><a href="resume">Resume</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Projects</h3>
+          <ul id="np-footer-sites"><li><a href="websites">All websites</a></li></ul>
+        </div>
+        <div>
+          <h3>Blog topics</h3>
+          <ul>
+            <li><a href="/blog/topic/personal">Personal</a></li>
+            <li><a href="/blog/topic/mental-health">Mental health</a></li>
+            <li><a href="/blog/topic/romance">Romance</a></li>
+            <li><a href="/blog/all">All stories</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
     <div class="np-footer-base">
-      <p><span data-brand>Nightpeak Studio</span><br /><span data-tagline>Stories after dark. Ideas beyond the horizon.</span></p>
-      <nav aria-label="Footer">
-        <ul>
-          <li><a href="./" aria-current="page">Home</a></li>
-          <li><a href="video">Video</a></li>
-          <li><a href="websites">Websites</a></li>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="resume">Resume</a></li>
-        </ul>
-      </nav>
+      <span data-brand>Nightpeak Studio</span>
+      <span data-tagline>Stories after dark. Ideas beyond the horizon.</span>
     </div>
   </footer>
   <div id="np-designer-mount"></div>

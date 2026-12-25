@@ -54,7 +54,7 @@
     if (!isLocalPreview) return;
     document.querySelectorAll('a[href]').forEach(function (a) {
       var href = a.getAttribute('href');
-      if (/^\/?(video|websites|resume)$/.test(href)) a.setAttribute('href', href + '.html');
+      a.setAttribute('href', href.replace(/^(\/?(?:video|websites|resume))(#.*)?$/, '$1.html$2'));
       if (href === './') a.setAttribute('href', 'index.html');
     });
   }
@@ -155,6 +155,25 @@
     mount.innerHTML = (cfg.websites || []).map(function (s) {
       return '<a class="np-row" href="websites#' + slug(s.title) + '"><h3>' + esc(s.title) + '</h3><p class="np-meta">' + esc(s.tag) + (s.status ? ' · ' + esc(s.status) : '') + '</p></a>';
     }).join('');
+  }
+
+  function renderWork() {
+    var mount = document.getElementById('np-home-work');
+    if (!mount) return;
+    mount.innerHTML = (cfg.work || []).map(function (w) {
+      return '<article><h3>' + esc(w.title) + '</h3><p>' + esc(w.text) + '</p>'
+        + '<ul class="np-points">' + (w.items || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
+        + (w.linkUrl ? '<a class="np-more" href="' + esc(w.linkUrl) + '">' + esc(w.linkLabel) + '</a>' : '') + '</article>';
+    }).join('');
+    if (!mount.innerHTML) mount.parentNode.hidden = true;
+  }
+
+  function renderFooterSites() {
+    var mount = document.getElementById('np-footer-sites');
+    if (!mount) return;
+    mount.innerHTML = (cfg.websites || []).slice(0, 4).map(function (s) {
+      return '<li><a href="' + (page === '404' ? '/' : '') + 'websites#' + slug(s.title) + '">' + esc(s.title) + '</a></li>';
+    }).join('') + mount.innerHTML;
   }
 
   function renderAbout() {
@@ -480,6 +499,8 @@
   renderBrand();
   renderBgVideo();
   renderHomeSites();
+  renderWork();
+  renderFooterSites();
   renderAbout();
   renderStories();
   renderWebsitesPage();
