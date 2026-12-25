@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /studio-access
+
+Sitemap: https://nightpeakstudio.com/sitemap.xml
+Sitemap: https://nightpeakstudio.com/blog/sitemap.xml

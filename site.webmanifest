@@ -1,0 +1,15 @@
+{
+  "name": "Nightpeak Studio",
+  "short_name": "Nightpeak",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#061513",
+  "theme_color": "#061513",
+  "icons": [
+    {
+      "src": "/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

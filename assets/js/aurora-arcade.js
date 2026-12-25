@@ -20,58 +20,43 @@
     return m ? 'https://www.youtube.com/embed/' + m[1] : null;
   }
 
-  function renderHeaderFooter() {
+  var ICONS = {
+    play: '<svg class="np-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+    pause: '<svg class="np-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+  };
+
+  // The menu and footer are written in each page, so they show at once. This fills in what config.js sets.
+  function renderBrand() {
     var brand = cfg.brand || {};
     var banner = cfg.banner || {};
-    var links = [
-      { id: 'home', label: 'Home', href: 'index.html' },
-      { id: 'video', label: 'Video', href: 'video.html' },
-      { id: 'websites', label: 'Websites', href: 'websites.html' },
-      { id: 'blog', label: 'Blog', href: '/blog' },
-      { id: 'resume', label: 'Resume', href: 'resume.html' }
-    ];
+    function each(selector, change) { document.querySelectorAll(selector).forEach(change); }
+    if (brand.name) each('[data-brand]', function (el) { el.textContent = brand.name; });
+    if (brand.tagline) each('[data-tagline]', function (el) { el.textContent = brand.tagline; });
+    if (brand.contactUrl) each('[data-contact]', function (el) { el.href = brand.contactUrl; });
+    if (brand.logoUrl) each('[data-logo]', function (el) { var url = asset(brand.logoUrl); if (el.getAttribute('src') !== url) el.src = url; });
 
-    var bannerHtml = '';
-    if (banner.enabled && banner.text) {
-      bannerHtml = '<div class="np-banner" role="region" aria-label="Company Announcement"><div class="np-wrap np-banner-inner">'
-        + '<span class="np-banner-dot" aria-hidden="true"></span>'
-        + '<span>' + esc(banner.text) + '</span>'
-        + (banner.ctaLabel && banner.ctaUrl ? '<a class="np-banner-link" href="' + esc(banner.ctaUrl) + '">' + esc(banner.ctaLabel) + '</a>' : '')
-        + '</div></div>';
+    var mount = document.getElementById('np-banner-mount');
+    if (mount) {
+      mount.innerHTML = banner.enabled && banner.text
+        ? '<div class="np-banner" role="region" aria-label="Announcement"><span>' + esc(banner.text) + '</span>'
+          + (banner.ctaLabel && banner.ctaUrl ? '<a href="' + esc(banner.ctaUrl) + '">' + esc(banner.ctaLabel) + '</a>' : '') + '</div>'
+        : '';
     }
+  }
 
-    var navHtml = links.map(function (l) {
-      var active = l.id === page ? ' is-active' : '';
-      return '<li><a class="np-nav-link' + active + '" href="' + l.href + '">' + l.label + '</a></li>';
-    }).join('');
+  // The "not found" page can open at any address, so its files need the full path.
+  function asset(url) {
+    return page === '404' && /^assets\//.test(url) ? '/' + url : url;
+  }
 
-    var headerMount = document.getElementById('np-header-mount');
-    if (headerMount) {
-      headerMount.innerHTML = bannerHtml + '<header class="np-header"><div class="np-wrap np-header-inner">'
-        + '<a class="np-brand" href="index.html"><img class="np-logo-img" src="' + esc(brand.logoUrl) + '" alt="' + esc(brand.name) + ' logo" width="36" height="36" /><span class="np-wordmark">' + esc(brand.name) + '</span></a>'
-        + '<nav class="np-nav" aria-label="Primary Navigation"><button type="button" class="np-burger" aria-expanded="false" aria-controls="np-menu-list"><span class="np-sr-only">Menu</span><span></span><span></span><span></span></button>'
-        + '<ul id="np-menu-list" class="np-nav-list">' + navHtml + '<li><a class="np-btn np-btn-primary np-btn-sm" href="' + esc(brand.contactUrl || '#connect') + '">Say Hello</a></li></ul></nav>'
-        + '</div></header>';
-    }
-
-    var footerMount = document.getElementById('np-footer-mount');
-    if (footerMount) {
-      footerMount.innerHTML = '<footer class="np-footer" id="connect"><div class="np-wrap np-footer-inner">'
-        + '<div><a class="np-brand" href="index.html"><img class="np-logo-img" src="' + esc(brand.logoUrl) + '" alt="' + esc(brand.name) + ' logo" width="32" height="32" /><span class="np-wordmark">' + esc(brand.name) + '</span></a>'
-        + '<p class="np-meta" style="margin:.5rem 0 0;">' + esc(brand.tagline) + '</p></div>'
-        + '<div class="np-footer-links"><a href="index.html">Home</a><a href="video.html">Video</a><a href="websites.html">Websites</a><a href="/blog">Blog</a><a href="resume.html">Resume</a>' + (isLocalPreview ? '<a href="?design=1" style="color:var(--np-accent);">Live Designer</a>' : '') + '</div>'
-        + '</div></footer>';
-    }
-
-    var burger = document.querySelector('.np-burger');
-    if (burger) {
-      burger.addEventListener('click', function () {
-        var list = document.getElementById('np-menu-list');
-        if (!list) return;
-        var open = list.classList.toggle('is-open');
-        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    }
+  // On the owner's computer pages are plain files, so links need their .html ending.
+  function fixLocalLinks() {
+    if (!isLocalPreview) return;
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var href = a.getAttribute('href');
+      if (/^\/?(video|websites|resume)$/.test(href)) a.setAttribute('href', href + '.html');
+      if (href === './') a.setAttribute('href', 'index.html');
+    });
   }
 
   // Visitors who ask for less motion or less data can still start the video with the BG button.
@@ -83,36 +68,26 @@
 
   function renderBgVideo() {
     var bg = cfg.bgVideo || {};
-    var siteMount = document.getElementById('np-bg-mount');
-    var heroMount = document.getElementById('np-hero-bg-mount');
-    if (siteMount) siteMount.innerHTML = '';
-    if (heroMount) heroMount.innerHTML = '';
-    if (!bg.url) return;
+    var mount = document.getElementById('np-bg-mount');
+    if (!mount) return;
+    mount.innerHTML = '';
+    if (!bg.url || (bg.scope === 'hero' && page !== 'home')) return;
 
     var op = Math.max(0.35, Math.min(0.92, Number(bg.overlayOpacity || 0.72)));
-    var layers = (bg.poster ? '<img class="np-bg-still" src="' + esc(bg.poster) + '" alt="" />' : '')
-      + '<div class="np-bg-video-scrim" style="background:rgba(13,17,23,' + op + ');"></div>';
-    var wrap;
-    var toggle = null;
-
-    if (bg.scope === 'hero' && heroMount) {
-      heroMount.innerHTML = '<div class="np-hero-bg-video-wrap" aria-hidden="true">' + layers + '</div>';
-      wrap = heroMount.firstChild;
-    } else if (siteMount) {
-      siteMount.innerHTML = '<div class="np-site-bg-video-wrap" aria-hidden="true">' + layers + '</div>'
-        + '<button type="button" class="np-bg-toggle" id="np-bg-toggle" aria-pressed="true">▶ BG</button>';
-      wrap = siteMount.firstChild;
-      toggle = document.getElementById('np-bg-toggle');
-    }
-    if (!wrap) return;
+    mount.innerHTML = '<div class="np-site-bg-video-wrap" aria-hidden="true">'
+      + (bg.poster ? '<img class="np-bg-still" src="' + esc(bg.poster) + '" alt="" fetchpriority="high" />' : '')
+      + '<div class="np-bg-video-scrim" style="background:rgb(6 21 19 / ' + op + ')"></div></div>'
+      + '<button type="button" class="np-bg-toggle" id="np-bg-toggle"></button>';
+    var wrap = mount.firstChild;
+    var toggle = document.getElementById('np-bg-toggle');
 
     var video = null;
 
     function setToggle(playing) {
-      if (!toggle) return;
-      toggle.textContent = playing ? '❚❚ BG' : '▶ BG';
-      toggle.setAttribute('aria-pressed', playing ? 'false' : 'true');
+      toggle.innerHTML = playing ? ICONS.pause : ICONS.play;
+      toggle.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
     }
+    setToggle(false);
 
     // The video is only requested here. It fades in over the still once it is playing.
     function startVideo() {
@@ -133,16 +108,14 @@
       video.play().catch(function () { if (video.paused) setToggle(false); });
     }
 
-    if (toggle) {
-      toggle.addEventListener('click', function () {
-        if (video && !video.paused) {
-          video.pause();
-          setToggle(false);
-        } else {
-          startVideo();
-        }
-      });
-    }
+    toggle.addEventListener('click', function () {
+      if (video && !video.paused) {
+        video.pause();
+        setToggle(false);
+      } else {
+        startVideo();
+      }
+    });
 
     if (prefersStill()) return;
     if (document.readyState === 'complete') startVideo();
@@ -163,75 +136,122 @@
     var status = document.getElementById('np-home-reel-error');
     var link = document.getElementById('np-home-video-link');
     document.getElementById('np-home-reel-title').textContent = reelTitle;
+    document.getElementById('np-home-reel-text').textContent = [reel.subtitle, reel.duration].filter(Boolean).join(' · ');
     document.getElementById('np-home-reel-source').href = reel.src;
     link.href = '#np-home-reel';
-    link.textContent = 'Watch ' + reelTitle + ' →';
+    link.textContent = 'Watch ' + reelTitle;
     link.addEventListener('click', function () { player.play().catch(function () {}); });
     player.addEventListener('error', function () { status.hidden = false; });
     if (reel.poster) player.poster = reel.poster;
+    else player.preload = 'metadata';
     player.src = reel.src;
     section.classList.toggle('is-wide', reel.type !== 'vertical');
     section.hidden = false;
   }
 
-  function renderLandscapeCard(v) {
+  function renderHomeSites() {
+    var mount = document.getElementById('np-home-sites');
+    if (!mount) return;
+    mount.innerHTML = (cfg.websites || []).map(function (s) {
+      return '<a class="np-row" href="websites#' + slug(s.title) + '"><h3>' + esc(s.title) + '</h3><p class="np-meta">' + esc(s.tag) + (s.status ? ' · ' + esc(s.status) : '') + '</p></a>';
+    }).join('');
+  }
+
+  function renderAbout() {
+    var resume = cfg.resume || {};
+    var text = document.getElementById('np-about-text');
+    if (text && cfg.about) text.textContent = cfg.about;
+    var credits = document.getElementById('np-credits');
+    if (credits) {
+      credits.innerHTML = (resume.experience || []).map(function (job) {
+        return '<li><span><b>' + esc(job.company) + '</b>' + esc(job.role) + '</span><span class="np-meta">' + esc(job.dates) + '</span></li>';
+      }).join('');
+    }
+    var kit = document.getElementById('np-kit');
+    if (kit && resume.skills && resume.skills.length) {
+      document.getElementById('np-kit-list').innerHTML = resume.skills.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+      kit.hidden = false;
+    }
+  }
+
+  // The newest stories come from the blog's own feed. Without one, the short intro in the page stays.
+  function renderStories() {
+    var mount = document.getElementById('np-home-stories');
+    if (!mount || !window.fetch || window.location.protocol === 'file:') return;
+    fetch('/blog/feed.xml')
+      .then(function (r) { if (!r.ok) throw new Error('Feed ' + r.status); return r.text(); })
+      .then(function (xml) {
+        var items = Array.from(new DOMParser().parseFromString(xml, 'text/xml').querySelectorAll('item')).slice(0, 3);
+        if (!items.length) return;
+        mount.innerHTML = items.map(function (item) {
+          function get(tag) { var el = item.querySelector(tag); return el ? el.textContent : ''; }
+          var date = new Date(get('pubDate'));
+          return '<a class="np-story" href="' + esc(new URL(get('link'), window.location.href).pathname) + '">'
+            + '<img src="/blog/peak.svg?s=wide&amp;t=' + encodeURIComponent(get('title')) + '" alt="" width="1000" height="640" loading="lazy" />'
+            + '<h3>' + esc(get('title')) + '</h3>'
+            + (isNaN(date) ? '' : '<p class="np-meta">' + date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</p>') + '</a>';
+        }).join('');
+      })
+      .catch(function () {});
+  }
+
+  function slug(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function renderLandscapeCard(v, i) {
     var yt = youtubeEmbed(v.src);
     var media = yt
-      ? '<iframe src="' + esc(yt) + '" title="' + esc(v.title) + '" allowfullscreen loading="lazy"></iframe>'
-      : v.src
-        ? '<video controls playsinline preload="' + (v.poster ? 'none' : 'metadata') + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '><source src="' + esc(v.src) + '" type="video/mp4" /></video>'
-        : '<div class="np-video-placeholder"><span class="np-play-circle" aria-hidden="true">▶</span></div>';
+      ? '<iframe src="' + esc(yt) + '" title="' + esc(v.title) + '" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe>'
+      : '<video controls playsinline preload="' + (v.poster ? 'none' : 'metadata') + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '" aria-label="' + esc(v.title) + '"></video>';
+    var facts = [v.tag, v.subtitle, v.duration].filter(Boolean).map(esc).join(' · ');
 
-    return '<article class="np-bento" data-video-cat="landscape">'
-      + '<div class="np-video-top"><span class="np-pill-mint">' + esc(v.tag || '16:9 LANDSCAPE') + '</span><span class="np-meta">' + esc(v.duration) + '</span></div>'
-      + '<div class="np-frame-16-9">' + media + '</div>'
-      + '<div class="np-video-meta"><h3>' + esc(v.title) + '</h3><p>' + esc(v.subtitle) + '</p></div></article>';
+    return '<article class="np-wide' + (i === 0 && v.featured ? ' is-lead' : '') + '" data-video-cat="landscape">'
+      + '<div class="np-frame-16-9">' + media + '</div><h3>' + esc(v.title) + '</h3>'
+      + (facts ? '<p class="np-meta">' + facts + '</p>' : '') + '</article>';
   }
 
   function renderVerticalCard(v) {
-    var media = v.src
-      ? '<video muted loop playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '><source src="' + esc(v.src) + '" type="video/mp4" /></video>'
-      : '';
-    return '<article class="np-reel-phone" data-video-cat="vertical">' + media
-      + '<div class="np-reel-overlay-top"><span class="np-pill-mint">' + esc(v.tag || '9:16 REEL') + '</span><span class="np-meta">' + esc(v.duration) + '</span></div>'
-      + '<div class="np-reel-center"><button type="button" class="np-reel-play" aria-label="Play ' + esc(v.title) + '">▶</button></div>'
-      + '<div class="np-reel-overlay-bottom"><h4>' + esc(v.title) + '</h4></div></article>';
+    return '<article class="np-tall" data-video-cat="vertical">'
+      + '<video muted loop playsinline preload="' + (v.poster ? 'none' : 'metadata') + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '"></video>'
+      + '<button type="button" class="np-play" aria-label="Play ' + esc(v.title) + '"><span>' + ICONS.play + '</span></button>'
+      + '<div class="np-tall-info"><h3>' + esc(v.title) + '</h3><span class="np-meta">' + esc(v.duration) + '</span></div></article>';
   }
 
   // Vertical and landscape videos sit in rows of their own, so neither is stretched.
   function renderCards(list) {
     var tall = list.filter(function (v) { return v.type === 'vertical'; });
-    var wide = list.filter(function (v) { return v.type !== 'vertical'; });
-    return (tall.length ? '<div class="np-reel-row">' + tall.map(renderVerticalCard).join('') + '</div>' : '')
-      + (wide.length ? '<div class="np-grid-2">' + wide.map(renderLandscapeCard).join('') + '</div>' : '');
+    var wide = list.filter(function (v) { return v.type !== 'vertical'; }).sort(function (a, b) { return !!b.featured - !!a.featured; });
+    if (!wide.length && tall.length === 1) {
+      return '<div class="np-solo">' + renderVerticalCard(tall[0]) + '<div><h2>' + esc(tall[0].title) + '</h2><p class="np-lede">'
+        + [tall[0].subtitle, tall[0].duration].filter(Boolean).map(esc).join(' · ') + '</p></div></div>';
+    }
+    return (wide.length ? '<div class="np-wide-row">' + wide.map(renderLandscapeCard).join('') + '</div>' : '')
+      + (tall.length ? '<div class="np-tall-row">' + tall.map(renderVerticalCard).join('') + '</div>' : '');
   }
 
   function renderVideosPage() {
-    var bentoMount = document.getElementById('np-video-bento-mount');
-    var gridMount = document.getElementById('np-video-grid-mount');
-    if (!bentoMount || !gridMount) return;
+    var mount = document.getElementById('np-video-mount');
+    if (!mount) return;
 
-    var list = cfg.videos || [];
-    var featLand = list.find(function (v) { return v.type === 'landscape' && v.featured; }) || list.find(function (v) { return v.type === 'landscape'; });
-    var featReels = list.filter(function (v) { return v.type === 'vertical'; }).slice(0, 2);
-    var rest = list.filter(function (v) { return v !== featLand && featReels.indexOf(v) === -1; });
-
-    bentoMount.innerHTML = '<div class="np-video-bento">'
-      + (featLand ? renderLandscapeCard(featLand) : '')
-      + '<div class="np-reels-pair">' + featReels.map(renderVerticalCard).join('') + '</div></div>';
-
-    gridMount.innerHTML = renderCards(rest) + (cfg.videoSections || []).map(function (s) {
+    // Cards without a video yet stay off the site.
+    var list = (cfg.videos || []).filter(function (v) { return v.src; });
+    var sections = (cfg.videoSections || []).filter(function (s) { return s.videos && s.videos.length; });
+    mount.innerHTML = renderCards(list) + sections.map(function (s) {
       return '<section class="np-video-section"><h2>' + esc(s.name) + '</h2>' + renderCards(s.videos) + '</section>';
-    }).join('');
+    }).join('') || '<p class="np-lede">New edits are on the way.</p>';
 
+    var shapes = {};
+    mount.querySelectorAll('[data-video-cat]').forEach(function (c) { shapes[c.getAttribute('data-video-cat')] = true; });
     var filters = document.getElementById('np-video-filters');
-    if (filters) {
+    if (filters && shapes.landscape && shapes.vertical) {
+      filters.hidden = false;
       var btns = filters.querySelectorAll('[data-filter]');
       var cards = document.querySelectorAll('[data-video-cat]');
       btns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           var val = btn.getAttribute('data-filter');
-          btns.forEach(function (b) { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+          btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
           cards.forEach(function (c) { c.style.display = (val === 'all' || c.getAttribute('data-video-cat') === val) ? '' : 'none'; });
           document.querySelectorAll('.np-video-section').forEach(function (s) {
             s.hidden = !Array.from(s.querySelectorAll('[data-video-cat]')).some(function (c) { return c.style.display !== 'none'; });
@@ -240,9 +260,9 @@
       });
     }
 
-    document.querySelectorAll('.np-reel-phone video').forEach(function (vid) {
-      var card = vid.closest('.np-reel-phone');
-      var btn = card ? card.querySelector('.np-reel-play') : null;
+    document.querySelectorAll('.np-tall video').forEach(function (vid) {
+      var card = vid.closest('.np-tall');
+      var btn = card ? card.querySelector('.np-play') : null;
       if (!btn) return;
 
       var playLabel = btn.getAttribute('aria-label');
@@ -250,7 +270,8 @@
 
       function updateButton() {
         var playing = !vid.paused && !vid.muted;
-        btn.textContent = playing ? '❚❚' : '▶';
+        btn.firstChild.innerHTML = playing ? ICONS.pause : ICONS.play;
+        btn.classList.toggle('is-playing', playing);
         btn.setAttribute('aria-label', playing ? pauseLabel : playLabel);
       }
 
@@ -286,19 +307,21 @@
     }).concat(clips.map(function (v) {
       return { title: v.title, tag: v.tag || 'PROJECT', description: v.subtitle, liveUrl: v.link, video: v };
     }));
-    mount.innerHTML = sites.map(function (s) {
-      var thumb = s.video
+    mount.innerHTML = sites.map(function (s, i) {
+      var media = s.video
         ? '<video controls playsinline preload="' + (s.video.poster ? 'none' : 'metadata') + '"' + (s.video.poster ? ' poster="' + esc(s.video.poster) + '"' : '') + ' src="' + esc(s.video.src) + '" aria-label="' + esc(s.title) + ' video"></video>'
-        : s.image
-        ? '<img src="' + esc(s.image) + '" alt="' + esc(s.title) + ' preview" loading="lazy" />'
-        : '<div class="np-site-mock"><div class="np-mock-dots"><span></span><span></span><span></span></div><span class="np-mock-title">' + esc(s.title) + '</span></div>';
-      return '<article class="np-bento np-site-card"><div class="np-site-thumb">' + thumb + '</div>'
-        + '<div class="np-site-content"><span class="np-pill-mint">' + esc(s.tag) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p>'
-        + '<div class="np-site-actions">'
-        + (s.liveUrl ? '<a class="np-btn np-btn-primary np-btn-sm" href="' + esc(s.liveUrl) + '" target="_blank" rel="noopener noreferrer">Live Site ↗</a>' : '')
-        + (s.repoUrl ? '<a class="np-btn np-btn-ghost np-btn-sm" href="' + esc(s.repoUrl) + '" target="_blank" rel="noopener noreferrer">View Repo ↗</a>' : '')
-        + '</div></div></article>';
+        : '<img src="' + esc(s.image || 'assets/images/ridge.svg') + '" alt="' + (s.image && !/\.svg$/.test(s.image) ? esc(s.title) + ' home page' : '') + '" width="1280" height="800"' + (i ? ' loading="lazy"' : '') + ' />';
+      return '<article class="np-project" id="' + slug(s.title) + '"><div class="np-project-media">' + media + '</div>'
+        + '<div><h2>' + esc(s.title) + '</h2><p class="np-meta">' + [s.tag, s.status].filter(Boolean).map(esc).join(' · ') + '</p><p>' + esc(s.description) + '</p>'
+        + (s.points && s.points.length ? '<ul class="np-points">' + s.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '')
+        + (s.liveUrl || s.repoUrl ? '<div class="np-actions">'
+          + (s.liveUrl ? '<a class="np-btn np-btn-primary" href="' + esc(s.liveUrl) + '" target="_blank" rel="noopener">Visit the site</a>' : '')
+          + (s.repoUrl ? '<a class="np-btn" href="' + esc(s.repoUrl) + '" target="_blank" rel="noopener">See the code</a>' : '') + '</div>' : '')
+        + '</div></article>';
     }).join('');
+    // The cards arrive after the page does, so a link to one of them has to be followed again.
+    var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView();
   }
 
   // Built-in Live Visual Designer (?design=1 or Shift+D), local preview only
@@ -309,25 +332,26 @@
     var savedBg = { url: cfg.bgVideo.url, poster: cfg.bgVideo.poster };
     function openDrawer() {
       mount.innerHTML = '<aside class="np-designer" aria-label="Live Site Designer">'
-        + '<h3>Aurora Arcade Live Designer</h3>'
+        + '<h3>Live Designer</h3>'
         + '<p class="np-meta" style="margin:0 0 .75rem;">Tweak live, then copy config.js</p>'
-        + '<label>Company Banner Text</label><input id="d-banner" type="text" value="' + esc(cfg.banner.text) + '" />'
+        + '<label>Announcement strip (empty hides it)</label><input id="d-banner" type="text" value="' + esc(cfg.banner.enabled ? cfg.banner.text : '') + '" />'
         + '<label>Custom Logo URL</label><input id="d-logo" type="url" value="' + esc(cfg.brand.logoUrl) + '" />'
         + '<label>Background Video URL (MP4)</label><input id="d-bg" type="url" placeholder="https://media.nightpeakstudio.com/web-bg.mp4" value="' + esc(cfg.bgVideo.url) + '" />'
-        + '<label>Background Video Scope</label><select id="d-scope"><option value="site"' + (cfg.bgVideo.scope === 'site' ? ' selected' : '') + '>Full Site</option><option value="hero"' + (cfg.bgVideo.scope === 'hero' ? ' selected' : '') + '>Home Hero Card Only</option></select>'
+        + '<label>Background Video Scope</label><select id="d-scope"><option value="site"' + (cfg.bgVideo.scope === 'site' ? ' selected' : '') + '>Full Site</option><option value="hero"' + (cfg.bgVideo.scope === 'hero' ? ' selected' : '') + '>Home Page Only</option></select>'
         + '<label>Overlay Darkness (' + cfg.bgVideo.overlayOpacity + ')</label><input id="d-op" type="range" min="0.4" max="0.9" step="0.05" value="' + esc(cfg.bgVideo.overlayOpacity) + '" style="width:100%;" />'
-        + '<div class="np-designer-actions"><button type="button" class="np-btn np-btn-primary np-btn-sm" id="d-copy">Copy config.js</button><button type="button" class="np-btn np-btn-ghost np-btn-sm" id="d-close">Close</button></div>'
+        + '<div class="np-designer-actions"><button type="button" class="np-btn np-btn-primary np-btn-sm" id="d-copy">Copy config.js</button><button type="button" class="np-btn np-btn-sm" id="d-close">Close</button></div>'
         + '</aside>';
 
       function apply() {
         cfg.banner.text = document.getElementById('d-banner').value;
-        cfg.brand.logoUrl = document.getElementById('d-logo').value || 'assets/images/logo-nightpeak-studio-108.webp';
+        cfg.brand.logoUrl = document.getElementById('d-logo').value || 'assets/images/logo-mark-144.webp';
         cfg.bgVideo.url = document.getElementById('d-bg').value;
         // The still belongs to the saved video, so drop it when the video changes.
         cfg.bgVideo.poster = cfg.bgVideo.url === savedBg.url ? savedBg.poster : '';
         cfg.bgVideo.scope = document.getElementById('d-scope').value;
         cfg.bgVideo.overlayOpacity = parseFloat(document.getElementById('d-op').value);
-        renderHeaderFooter();
+        cfg.banner.enabled = !!cfg.banner.text;
+        renderBrand();
         renderBgVideo();
       }
       ['d-banner', 'd-logo', 'd-bg', 'd-scope', 'd-op'].forEach(function (id) {
@@ -360,7 +384,7 @@
     if (!mount) return;
     var resume = cfg.resume;
     if (!resume) {
-      mount.innerHTML = '<div class="np-wrap np-section"><h1>Resume</h1><p class="np-meta">The resume is being updated. Please check back soon.</p></div>';
+      mount.innerHTML = '<div class="np-page-head"><h1>Resume</h1><p class="np-meta">The resume is being updated. Please check back soon.</p></div>';
       return;
     }
 
@@ -379,20 +403,19 @@
         + (item.dates ? '<span class="np-meta">' + esc(item.dates) + '</span>' : '') + '</div>';
     }
     var skills = resume.skills && resume.skills.length
-      ? '<section class="np-resume-panel"><h2>Skills &amp; Additional Experience</h2><ul class="np-resume-tags">' + resume.skills.map(function (s) {
+      ? '<section class="np-resume-panel"><h2>Skills</h2><ul class="np-tags">' + resume.skills.map(function (s) {
         return '<li>' + esc(s) + '</li>';
       }).join('') + '</ul></section>' : '';
 
-    mount.innerHTML = '<section class="np-page-head"><div class="np-wrap"><span class="np-pill-mint">RESUME</span>'
-      + '<h1>' + esc(resume.name) + '</h1><p class="np-resume-headline">' + esc(resume.headline) + '</p><p>' + esc(resume.summary) + '</p>'
-      + '<div class="np-hero-btns np-resume-actions">'
-      + (resume.email ? '<a class="np-btn np-btn-primary" href="mailto:' + esc(resume.email) + '">Email Me</a>' : '')
-      + '<button type="button" class="np-btn np-btn-ghost" id="np-resume-print">Print or Save as PDF</button></div>'
+    mount.innerHTML = '<section class="np-page-head"><h1>' + esc(resume.name) + '</h1><p class="np-resume-headline">' + esc(resume.headline) + '</p><p>' + esc(resume.summary) + '</p>'
+      + '<div class="np-actions np-resume-actions">'
+      + (resume.email ? '<a class="np-btn np-btn-primary" href="mailto:' + esc(resume.email) + '">Email me</a>' : '')
+      + '<button type="button" class="np-btn" id="np-resume-print">Print or save as PDF</button></div>'
       + (resume.email ? '<p class="np-resume-print-contact">' + esc(resume.email) + ' | nightpeakstudio.com</p>' : '')
-      + '</div></section>'
-      + (cfg.resumeVideo ? '<section class="np-wrap np-resume-reel" aria-label="Demo reel">' + renderLandscapeCard(Object.assign({ tag: 'DEMO REEL' }, cfg.resumeVideo)) + '</section>' : '')
-      + '<div class="np-wrap np-resume-grid"><div>' + experience + '</div><div class="np-resume-side">'
-      + section('Awards (Nominated)', resume.awards, detail) + section('Education', resume.education, detail) + skills
+      + '</section>'
+      + (cfg.resumeVideo ? '<section class="np-resume-reel" aria-label="Demo reel">' + renderLandscapeCard(Object.assign({ tag: 'Demo reel' }, cfg.resumeVideo)) + '</section>' : '')
+      + '<div class="np-band np-band-first np-resume-grid"><div>' + experience + '</div><div class="np-resume-side">'
+      + section('Awards (nominated)', resume.awards, detail) + section('Education', resume.education, detail) + skills
       + '</div></div>';
     document.getElementById('np-resume-print').addEventListener('click', function () { window.print(); });
   }
@@ -447,16 +470,34 @@
     document.addEventListener('volumechange', check, true);
   }
 
-  renderHeaderFooter();
+  // Leaving through the phone menu and coming back should not show it still open.
+  window.addEventListener('pagehide', function () {
+    var menu = document.getElementById('np-menu');
+    if (menu && menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+  });
+
+  var firstBg = JSON.stringify(cfg.bgVideo);
+  renderBrand();
+  renderBgVideo();
+  renderHomeSites();
+  renderAbout();
+  renderStories();
+  renderWebsitesPage();
+  renderResumePage();
+  fixLocalLinks();
   countPlays();
   loadVideoLibrary().then(function () {
-    renderBgVideo();
+    var newBg = cfg.bgVideo || {};
+    var oldBg = JSON.parse(firstBg || '{}');
+    if (newBg.url !== oldBg.url || newBg.poster !== oldBg.poster) renderBgVideo();
+    else if (newBg.overlayOpacity !== oldBg.overlayOpacity) {
+      var scrim = document.querySelector('.np-bg-video-scrim');
+      if (scrim) scrim.style.background = 'rgb(6 21 19 / ' + newBg.overlayOpacity + ')';
+    }
     renderHomeReel();
     renderVideosPage();
     if ((cfg.websiteVideos || []).length) renderWebsitesPage();
     if (cfg.resumeVideo) renderResumePage();
     initLiveDesigner();
   });
-  renderWebsitesPage();
-  renderResumePage();
 })();

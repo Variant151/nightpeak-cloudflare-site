@@ -2,79 +2,110 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0D1117" />
-  <title>Home — Nightpeak Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=studio1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#061513" />
+  <meta name="color-scheme" content="dark" />
+  <title>Nightpeak Studio | Video, websites and stories</title>
+  <meta name="description" content="Video edits, vertical reels, websites and stories by Chandler MacKenzie, an Emmy-nominated digital producer." />
+  <link rel="canonical" href="https://nightpeakstudio.com/" />
+  <meta property="og:site_name" content="Nightpeak Studio" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Nightpeak Studio | Video, websites and stories" />
+  <meta property="og:description" content="Video edits, vertical reels, websites and stories by Chandler MacKenzie, an Emmy-nominated digital producer." />
+  <meta property="og:url" content="https://nightpeakstudio.com/" />
+  <meta property="og:image" content="https://nightpeakstudio.com/assets/images/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Nightpeak Studio. Stories after dark. Ideas beyond the horizon." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/images/favicon-96.png" />
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="alternate" type="application/rss+xml" title="Nightpeak Studio blog" href="/blog/feed.xml" />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/anybody-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin />
+  <link rel="preconnect" href="https://media.nightpeakstudio.com" />
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit1" />
+  <script src="config.js?v=summit1" defer></script>
+  <script src="assets/js/aurora-arcade.js?v=summit1" defer></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/studio-access*"}}]},"eagerness":"moderate"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://nightpeakstudio.com/#studio", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "logo": "https://nightpeakstudio.com/assets/images/icon-512.png", "email": "hello@nightpeakstudio.com", "slogan": "Stories after dark. Ideas beyond the horizon.", "founder": {"@type": "Person", "name": "Chandler MacKenzie", "url": "https://nightpeakstudio.com/resume"}}, {"@type": "WebSite", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "publisher": {"@id": "https://nightpeakstudio.com/#studio"}}]}</script>
 </head>
 <body data-page="home">
+  <a class="np-skip" href="#main">Skip to content</a>
   <div id="np-bg-mount"></div>
-  <div id="np-header-mount"></div>
-  <main>
-    <section class="np-section">
-      <div class="np-wrap">
-        <div class="np-hero-bento">
-          <div class="np-bento np-hero-main" id="np-hero-card">
-            <div id="np-hero-bg-mount"></div>
-            <span class="np-pill-mint" style="align-self:flex-start;">NIGHTPEAK STUDIO</span>
-            <h1>Stories after dark.<br /><span class="np-accent">Ideas beyond the horizon.</span></h1>
-            <p>Landscape edits, punchy vertical reels, custom-built websites with open codebases, and modern stories from the studio.</p>
-            <div class="np-hero-btns">
-              <a href="video.html" class="np-btn np-btn-primary" id="np-home-video-link">Watch Video Reels →</a>
-              <a href="websites.html" class="np-btn np-btn-ghost">Browse Websites</a>
-            </div>
-          </div>
-
-          <div class="np-hero-stack">
-            <a href="video.html" class="np-bento np-gateway-tile">
-              <div>
-                <span class="np-pill-mint">VIDEO</span>
-                <h3>Landscape &amp; Vertical Reels</h3>
-                <p>16:9 widescreen cuts and 9:16 mobile shorts.</p>
-              </div>
-              <span class="np-tile-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <a href="websites.html" class="np-bento np-gateway-tile">
-              <div>
-                <span class="np-pill-mint">WEBSITES</span>
-                <h3>Live Sites &amp; Codebases</h3>
-                <p>Click straight into live builds and GitHub repos.</p>
-              </div>
-              <span class="np-tile-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <a href="/blog" class="np-bento np-gateway-tile">
-              <div>
-                <span class="np-pill-mint">BLOG</span>
-                <h3>Modern Studio Stories</h3>
-                <p>Long reads, edits and build notes from the studio.</p>
-              </div>
-              <span class="np-tile-arrow" aria-hidden="true">→</span>
-            </a>
-          </div>
-        </div>
+  <div id="np-banner-mount"></div>
+  <header class="np-header">
+    <a class="np-brand" href="./" aria-label="Nightpeak Studio home"><img data-logo src="assets/images/logo-mark-144.webp" alt="" width="44" height="44" /><span data-brand>Nightpeak Studio</span></a>
+    <button type="button" class="np-menu-btn" popovertarget="np-menu" aria-label="Menu"><span></span><span></span></button>
+    <nav id="np-menu" class="np-nav" popover aria-label="Main">
+      <ul>
+        <li><a href="video">Video</a></li>
+        <li><a href="websites">Websites</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="resume">Resume</a></li>
+        <li><a class="np-btn" data-contact href="mailto:hello@nightpeakstudio.com">Say hello</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="np-hero">
+      <h1><span>Stories after dark.</span> <span>Ideas beyond the horizon.</span></h1>
+      <p>Video, websites and writing by Chandler MacKenzie, an Emmy-nominated digital producer.</p>
+      <div class="np-actions">
+        <a href="video" class="np-btn np-btn-primary" id="np-home-video-link">Watch the video work</a>
+        <a href="websites" class="np-btn">See the websites</a>
       </div>
     </section>
-    <section class="np-section" id="np-home-reel" aria-labelledby="np-home-reel-title" hidden>
-      <div class="np-wrap">
-        <div class="np-bento np-home-reel">
-          <div>
-            <h2 id="np-home-reel-title"></h2>
-            <a class="np-btn np-btn-ghost np-btn-sm" id="np-home-reel-source" target="_blank" rel="noopener">Open MP4</a>
-            <p class="np-meta" id="np-home-reel-error" role="status" hidden>The video couldn’t load here. Try opening the MP4 directly.</p>
-          </div>
-          <video id="np-home-reel-player" controls playsinline preload="metadata" aria-labelledby="np-home-reel-title"></video>
-        </div>
+
+    <section class="np-band np-reel" id="np-home-reel" aria-labelledby="np-home-reel-title" hidden>
+      <div class="np-reel-copy">
+        <h2 id="np-home-reel-title"></h2>
+        <p id="np-home-reel-text"></p>
+        <a class="np-more" href="video">All video</a>
+        <p class="np-meta" id="np-home-reel-error" role="status" hidden>The video couldn’t load here. <a id="np-home-reel-source" target="_blank" rel="noopener">Open the file instead</a></p>
       </div>
+      <video id="np-home-reel-player" controls playsinline preload="none" aria-labelledby="np-home-reel-title"></video>
+    </section>
+
+    <section class="np-band" aria-labelledby="np-home-sites-title">
+      <div class="np-band-head"><h2 id="np-home-sites-title">Websites</h2><a class="np-more" href="websites">All websites</a></div>
+      <div id="np-home-sites" class="np-rows"></div>
+    </section>
+
+    <section class="np-band" aria-labelledby="np-home-blog-title">
+      <div class="np-band-head"><h2 id="np-home-blog-title">From the blog</h2><a class="np-more" href="/blog">Open the blog</a></div>
+      <div id="np-home-stories" class="np-stories"><p class="np-lede">Notes on edits, builds and life around them.</p></div>
+      <ul class="np-topics" aria-label="Blog topics"><li><a href="/blog/topic/personal">Personal</a></li><li><a href="/blog/topic/mental-health">Mental health</a></li><li><a href="/blog/topic/romance">Romance</a></li></ul>
+    </section>
+
+    <section class="np-band np-about" id="about" aria-labelledby="np-about-title">
+      <div>
+        <h2 id="np-about-title">Who’s behind it</h2>
+        <p class="np-lede" id="np-about-text">I’m Chandler MacKenzie, an Emmy-nominated digital producer with over eight years in sports and broadcast. Nightpeak Studio is where my own edits, websites and stories live.</p>
+        <a class="np-more" href="resume">Read the resume</a>
+      </div>
+      <ul id="np-credits" class="np-credits"></ul>
     </section>
   </main>
-  <div id="np-footer-mount"></div>
+  <footer class="np-footer" id="connect">
+    <div class="np-footer-cta">
+      <h2>Got a story, a cut or a site in mind?</h2>
+      <a class="np-btn np-btn-primary" data-contact href="mailto:hello@nightpeakstudio.com">Say hello</a>
+    </div>
+    <div class="np-footer-base">
+      <p><span data-brand>Nightpeak Studio</span><br /><span data-tagline>Stories after dark. Ideas beyond the horizon.</span></p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="./" aria-current="page">Home</a></li>
+          <li><a href="video">Video</a></li>
+          <li><a href="websites">Websites</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href="resume">Resume</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
   <div id="np-designer-mount"></div>
-  <script src="config.js?v=hello1"></script>
-  <script src="assets/js/aurora-arcade.js?v=studio1" defer></script>
 </body>
 </html>

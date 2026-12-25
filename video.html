@@ -2,41 +2,89 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0D1117" />
-  <title>Video — Nightpeak Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=studio1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#061513" />
+  <meta name="color-scheme" content="dark" />
+  <title>Video | Nightpeak Studio</title>
+  <meta name="description" content="Widescreen edits and vertical reels cut by Nightpeak Studio, playable right on the page." />
+  <link rel="canonical" href="https://nightpeakstudio.com/video" />
+  <meta property="og:site_name" content="Nightpeak Studio" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Video | Nightpeak Studio" />
+  <meta property="og:description" content="Widescreen edits and vertical reels cut by Nightpeak Studio, playable right on the page." />
+  <meta property="og:url" content="https://nightpeakstudio.com/video" />
+  <meta property="og:image" content="https://nightpeakstudio.com/assets/images/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Nightpeak Studio. Stories after dark. Ideas beyond the horizon." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/images/favicon-96.png" />
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="alternate" type="application/rss+xml" title="Nightpeak Studio blog" href="/blog/feed.xml" />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/anybody-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin />
+  <link rel="preconnect" href="https://media.nightpeakstudio.com" />
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit1" />
+  <script src="config.js?v=summit1" defer></script>
+  <script src="assets/js/aurora-arcade.js?v=summit1" defer></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/studio-access*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="video">
+  <a class="np-skip" href="#main">Skip to content</a>
   <div id="np-bg-mount"></div>
-  <div id="np-header-mount"></div>
-  <main>
+  <div id="np-banner-mount"></div>
+  <header class="np-header">
+    <a class="np-brand" href="./" aria-label="Nightpeak Studio home"><img data-logo src="assets/images/logo-mark-144.webp" alt="" width="44" height="44" /><span data-brand>Nightpeak Studio</span></a>
+    <button type="button" class="np-menu-btn" popovertarget="np-menu" aria-label="Menu"><span></span><span></span></button>
+    <nav id="np-menu" class="np-nav" popover aria-label="Main">
+      <ul>
+        <li><a href="video" aria-current="page">Video</a></li>
+        <li><a href="websites">Websites</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="resume">Resume</a></li>
+        <li><a class="np-btn" data-contact href="mailto:hello@nightpeakstudio.com">Say hello</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
     <section class="np-page-head">
-      <div class="np-wrap">
-        <span class="np-pill-mint">VIDEO SHOWCASE</span>
-        <h1>Landscape Cuts &amp; Vertical Reels</h1>
-        <p>Widescreen stories and scroll-stopping 9:16 shorts—streamed fast from Cloudflare with zero bandwidth fees.</p>
+      <h1>Video</h1>
+      <p class="np-lede">Widescreen edits and vertical reels. Press play for sound.</p>
+      <div class="np-filters" id="np-video-filters" role="group" aria-label="Filter videos by shape" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">Everything</button>
+        <button type="button" data-filter="landscape" aria-pressed="false">Widescreen</button>
+        <button type="button" data-filter="vertical" aria-pressed="false">Vertical</button>
       </div>
     </section>
-
-    <section class="np-section" style="padding-top:1rem;">
-      <div class="np-wrap">
-        <div class="np-filter-row" id="np-video-filters" role="group" aria-label="Filter videos by format">
-          <button type="button" class="np-filter-btn is-active" data-filter="all" aria-pressed="true">All Formats</button>
-          <button type="button" class="np-filter-btn" data-filter="landscape" aria-pressed="false">Landscape (16:9)</button>
-          <button type="button" class="np-filter-btn" data-filter="vertical" aria-pressed="false">Vertical (9:16 Reels)</button>
-        </div>
-        <div id="np-video-bento-mount"></div>
-        <div id="np-video-grid-mount"></div>
+    <div class="np-band np-band-first" id="np-video-mount" aria-live="polite"></div>
+    <section class="np-band np-about" id="np-kit" aria-labelledby="np-kit-title" hidden>
+      <div>
+        <h2 id="np-kit-title">Behind the edit</h2>
+        <p class="np-lede">The tools and control rooms this work comes out of.</p>
+        <a class="np-more" href="resume">Full resume</a>
       </div>
+      <ul id="np-kit-list" class="np-tags"></ul>
     </section>
   </main>
-  <div id="np-footer-mount"></div>
+  <footer class="np-footer" id="connect">
+    <div class="np-footer-cta">
+      <h2>Got a story, a cut or a site in mind?</h2>
+      <a class="np-btn np-btn-primary" data-contact href="mailto:hello@nightpeakstudio.com">Say hello</a>
+    </div>
+    <div class="np-footer-base">
+      <p><span data-brand>Nightpeak Studio</span><br /><span data-tagline>Stories after dark. Ideas beyond the horizon.</span></p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="./">Home</a></li>
+          <li><a href="video" aria-current="page">Video</a></li>
+          <li><a href="websites">Websites</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href="resume">Resume</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
   <div id="np-designer-mount"></div>
-  <script src="config.js?v=hello1"></script>
-  <script src="assets/js/aurora-arcade.js?v=studio1" defer></script>
 </body>
 </html>

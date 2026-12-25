@@ -2,17 +2,18 @@
 window.NIGHTPEAK_CONFIG = {
   // Header, footer, and contact link
   brand: {
-    name: "NIGHTPEAK STUDIO",
+    name: "Nightpeak Studio",
     tagline: "Stories after dark. Ideas beyond the horizon.",
-    logoUrl: "assets/images/logo-nightpeak-studio-108.webp",
+    logoUrl: "assets/images/logo-mark-144.webp",
     contactUrl: "mailto:hello@nightpeakstudio.com",
   },
 
+  // A thin announcement strip above the menu. Set enabled to true when there is news.
   banner: {
-    enabled: true,
-    text: "NIGHTPEAK STUDIO — Stories after dark. Ideas beyond the horizon.",
-    ctaLabel: "Watch Reels →",
-    ctaUrl: "video.html",
+    enabled: false,
+    text: "Stories after dark. Ideas beyond the horizon.",
+    ctaLabel: "Watch reels",
+    ctaUrl: "video",
   },
 
   // Videos uploaded on the video host's /studio page appear on the site by themselves and
@@ -24,11 +25,11 @@ window.NIGHTPEAK_CONFIG = {
     url: "https://media.nightpeakstudio.com/videos/background-20261224.mp4",
     poster: "https://media.nightpeakstudio.com/stills/background-20261224.jpg",
     scope: "site", // "site" for the full page, or "hero" for the home hero card
-    overlayOpacity: 0.46, // Higher values darken the video.
+    overlayOpacity: 0.51, // Higher values darken the video.
   },
 
-  // Video page. Paste a direct MP4 URL into src, or leave it empty for a placeholder.
-  // Landscape cards also accept YouTube links. The first featured landscape and first two vertical cards appear at the top.
+  // Video page. Paste a direct MP4 URL into src, or leave it empty to keep the card off the site.
+  // Landscape cards also accept YouTube links.
   // Add homepageTitle to one vertical reel to give it a player on the home page.
   videos: [
     {
@@ -69,28 +70,39 @@ window.NIGHTPEAK_CONFIG = {
     },
   ],
 
-  // Websites page. Add one entry per project. Image and link fields are optional.
+  // "Who's behind it" on the home page. The credits beside it come from the resume below.
+  about: "I’m Chandler MacKenzie, an Emmy-nominated digital producer with over eight years in sports and broadcast. Nightpeak Studio is where my own edits, websites and stories live.",
+
+  // Websites page and home page list. Add one entry per project. image, status, points and links are optional.
   websites: [
     {
       title: "Nightpeak Studio",
-      tag: "CLOUDFLARE",
+      tag: "Portfolio and studio",
+      status: "Live",
+      image: "assets/images/site-nightpeak.webp",
+      points: ["Videos publish from a private upload studio", "Built-in blog with its own editor", "Runs on Cloudflare"],
       description: "My personal portfolio and showcase, displaying landscape and vertical video, web projects and my own experiences in a blog.",
       liveUrl: "https://nightpeakstudio.com",
       repoUrl: "https://github.com/variant151/nightpeak-cloudflare-site",
     },
     {
       title: "Liberty Ascent",
-      tag: "Website and Platform",
+      tag: "Website and platform",
+      status: "Private beta",
+      image: "assets/images/site-liberty-ascent.webp",
+      points: ["Connecticut benefits screener", "Benefits cliff calculator", "Civic resource library"],
       description: "Liberty Ascent is a platform and resource hub for those questioning just how eligible they may be for public assistance programs. It is a project I built myself, and is in constant development.",
-      liveUrl: "https://example.com",
+      liveUrl: "https://libertyascent.org",
       repoUrl: "https://github.com/Variant151/Liberty-Ascent",
     },
     {
       title: "CurbCode",
       tag: "For small app development",
+      image: "assets/images/site-curbcode.svg",
+      points: ["Zoning lookup that starts with an address", "Municipal agenda monitor"],
       description: "Address-first local zoning lookup and predictive municipal agenda monitor",
-      liveUrl: "https://example.com",
-      repoUrl: "https://github.com/Variant151/Curb-Code",
+      liveUrl: "", // Add the address when CurbCode is live.
+      repoUrl: "", // https://github.com/Variant151/Curb-Code is private, so visitors can't open it.
     },
   ],
 
