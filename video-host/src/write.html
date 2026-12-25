@@ -102,6 +102,8 @@ kbd{color:var(--dim);font-size:.85rem}
 #look iframe{flex:1;border:0;border-radius:14px;background:var(--bg);width:100%;margin:0 auto}#look.phone iframe{max-width:390px;border:1px solid #37605A;border-radius:26px}
 #templates button{display:block;width:100%;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:.85rem .2rem}#templates b{display:block;font-weight:600}#templates button:hover b{color:var(--mint)}
 .lines a{color:var(--ink)}
+#topics{display:flex;flex-wrap:wrap;gap:.45rem}#topics button{border:1px solid #37605A;border-radius:99px;padding:.5rem .9rem;font-size:.95rem;line-height:1.3}#topics [aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06302A;font-weight:600}
+#templates h3{font-size:.9rem;font-weight:400;color:var(--dim);margin:1.4rem 0 .4rem}
 </style>
 </head>
 <body>
@@ -162,7 +164,10 @@ kbd{color:var(--dim);font-size:.85rem}
   </div><button id="close" class="dim" aria-label="Close"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="bad" id="pb-error" role="alert"></p>
   <section data-pane="publish">
-    <label for="tags">Tags, separated by commas</label><input id="tags" autocomplete="off">
+    <label id="topics-label">Topics, up to 8</label>
+    <div class="chips" id="sections" role="group" aria-label="Kind of topic" style="margin:0"></div>
+    <div id="topics" role="group" aria-labelledby="topics-label"></div>
+    <label for="tags">Topics on this story. Add your own with commas</label><input id="tags" autocomplete="off">
     <label for="summary">Summary, shown in search, shares and lists</label><textarea class="box" id="summary" rows="3" maxlength="300" placeholder="Left empty, the opening lines are used"></textarea>
     <label for="when">Publish date. Pick a future time to schedule it</label><input id="when" type="datetime-local">
     <div class="go"><button class="pill" id="go">Publish now</button></div>
@@ -294,11 +299,19 @@ kbd{color:var(--dim);font-size:.85rem}
     ['Behind the edit', 'How a video came together', '## The brief\n\nWhat it was for, and who asked.\n\n## The cut\n\nThe decision that shaped everything else.\n\n## What I would change\n\nOne honest thing.\n\n> [!note] Shot on: \n> Edited in: \n> Finished in: '],
     ['Project story', 'A website or a build, start to finish', 'One sentence on what it does and who it helps.\n\n## The problem\n\nWhat was not working before.\n\n## The build\n\n- First\n- Then\n- Finally\n\n## The result\n\nWhat changed.'],
     ['How-to', 'Teach one thing, step by step', 'What you will be able to do by the end.\n\n## What you need\n\n- \n\n## Steps\n\n1. First step\n2. Second step\n3. Third step\n\n> [!note] The mistake most people make here.'],
-    ['Quick update', 'A few lines and a video', 'What is new, in two or three lines.\n\nWhat comes next.']
+    ['Quick update', 'A few lines and a video', 'What is new, in two or three lines.\n\nWhat comes next.'],
+    ['Life lately', 'What has been going on, honestly', 'Where I am as I write this.\n\n## What has been good\n\nOne small thing and one big one.\n\n## What has been hard\n\nSay it plainly.\n\n## What I am carrying forward\n\nOne thing.', 'Life lately', 'Personal'],
+    ['Letter to myself', 'To who you were, or who you will be', 'Dear me,\n\nHere is what you do not know yet.\n\n## What I would tell you\n\nThe thing you needed to hear.\n\n## What I would let you find out\n\nThe thing nobody could have told you.\n\n> The line you want to remember.', 'Letters to myself', 'Personal'],
+    ['A hard season', 'What it was like, and where you are now', 'When it started, or when I noticed.\n\n## What it felt like\n\nOne ordinary day, described.\n\n## What people did not see\n\nThe part I kept quiet.\n\n## Where I am now\n\nIt does not have to be fixed.', 'Mental health', 'Mental health'],
+    ['What helped', 'Things that worked for you', 'What I was dealing with, in a sentence or two.\n\n## What helped\n\n- \n- \n- \n\n## What did not\n\nWorth saying too.\n\n> [!note] This is what worked for me. It is not medical advice.', 'Healing', 'Mental health'],
+    ['How we met', 'A love story from the start', 'The first thing I noticed.\n\n## The beginning\n\nWhere, when, and what was said.\n\n## The moment I knew\n\nOne scene.\n\n## Now\n\nWhat it turned into.', 'Falling in love', 'Romance'],
+    ['After the breakup', 'What ended and what stayed', 'How it ended, without the whole trial.\n\n## What I miss\n\nBe specific.\n\n## What I learned\n\nAbout them, and about me.\n\n## What comes next\n\nEven if it is only this week.', 'Heartbreak', 'Romance'],
+    ['Love letter', 'To one person, sent or unsent', 'To you,\n\nThe thing I have not said out loud.\n\nThe small detail only I would notice.\n\n> The line you want them to keep.\n\nYours,', 'Love letters', 'Romance']
   ];
-  var starter = '';
-  $('templates').append.apply($('templates'), TEMPLATES.map(function (t) {
-    return el('button', { type: 'button', onclick: function () { starter = t[2]; $('new-box').close(); location.hash = newId(); } }, [el('b', { textContent: t[0] }), el('span', { className: 'dim', textContent: t[1] })]);
+  var starter = null;
+  $('templates').append.apply($('templates'), TEMPLATES.flatMap(function (t, i) {
+    var head = t[4] && t[4] !== TEMPLATES[i - 1][4] ? [el('h3', { textContent: t[4] })] : [];
+    return head.concat(el('button', { type: 'button', onclick: function () { starter = t; $('new-box').close(); location.hash = newId(); } }, [el('b', { textContent: t[0] }), el('span', { className: 'dim', textContent: t[1] })]));
   }));
   $('new').onclick = function () { $('new-box').showModal(); };
   $('signout').onclick = signout;
@@ -327,8 +340,8 @@ kbd{color:var(--dim);font-size:.85rem}
       if (e.status !== 404) { $('home-error').textContent = e.message; show('home'); return; }
     }
     cur = { id: id, version: got.version, entry: posts.find(function (p) { return p.id === id; }) || null };
-    if (!got.version && starter) got.post.draft.blocks = fromMd(starter);
-    starter = '';
+    if (!got.version && starter) { got.post.draft.blocks = fromMd(starter[2]); if (starter[3]) got.post.draft.tags = [starter[3]]; }
+    starter = null;
     draw(got.post.draft);
     dirty = false;
     var kept = backup();
@@ -919,7 +932,7 @@ kbd{color:var(--dim);font-size:.85rem}
     document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== tab; });
     $('pb-error').textContent = '';
     if (!$('panel').open) {
-      $('tags').value = (m.tags || []).join(', '); $('summary').value = m.summary || ''; $('slug').value = m.slug || ''; $('searchTitle').value = m.searchTitle || ''; $('noindex').checked = !!m.noindex;
+      $('tags').value = (m.tags || []).join(', '); openTopics(); $('summary').value = m.summary || ''; $('slug').value = m.slug || ''; $('searchTitle').value = m.searchTitle || ''; $('noindex').checked = !!m.noindex;
       $('when').value = at ? new Date(at - at.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
       $('when').dataset.was = $('when').value;
       $('unpublish').hidden = !live; $('delete').hidden = !cur.version; $('delete').textContent = 'Delete story'; delete $('delete').dataset.sure;
@@ -997,7 +1010,29 @@ kbd{color:var(--dim);font-size:.85rem}
     } catch (e) { console.warn('No share picture', e); }
   }
   $('when').oninput = goLabel;
-  $('tags').oninput = function () { cur.meta.tags = $('tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean); change(); };
+  $('tags').oninput = function () { cur.meta.tags = $('tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean); change(); drawTopics(); };
+
+  // The topic list comes from topics.js. The box under it is what gets saved.
+  var TOPICS = /*TOPICS*/[], section = 0, MAX_TOPICS = 8;
+  function same(a) { return function (b) { return a.toLowerCase() === b.toLowerCase(); }; }
+  function openTopics() {
+    var tags = cur.meta.tags || [];
+    section = Math.max(0, TOPICS.findIndex(function (s) { return [s[0]].concat(s[1]).some(function (t) { return tags.some(same(t)); }); }));
+    drawTopics();
+  }
+  function drawTopics() {
+    var tags = cur.meta.tags || [], open = TOPICS[section];
+    $('sections').replaceChildren.apply($('sections'), TOPICS.map(function (s, i) {
+      return el('button', { type: 'button', textContent: s[0], ariaPressed: String(i === section), onclick: function () { section = i; drawTopics(); $('sections').children[i].focus(); } });
+    }));
+    $('topics').replaceChildren.apply($('topics'), [open[0]].concat(open[1]).map(function (t, i) {
+      var on = tags.some(same(t));
+      return el('button', { type: 'button', textContent: i ? t : t + ' in general', ariaPressed: String(on), disabled: !on && tags.length >= MAX_TOPICS, onclick: function () {
+        cur.meta.tags = on ? tags.filter(function (x) { return !same(t)(x); }) : tags.concat(t);
+        $('tags').value = cur.meta.tags.join(', '); change(); drawTopics(); $('topics').children[i].focus();
+      } });
+    }));
+  }
   $('summary').oninput = function () { cur.meta.summary = $('summary').value; change(); };
   $('slug').oninput = function () { cur.meta.slug = $('slug').value; change(); previews(); };
   $('searchTitle').oninput = function () { cur.meta.searchTitle = $('searchTitle').value; change(); previews(); };

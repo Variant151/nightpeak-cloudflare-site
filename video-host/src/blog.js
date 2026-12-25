@@ -2,6 +2,10 @@ import writeHtml from './write.html';
 import { signIn, signOutCookie, requireSignIn } from './auth.js';
 import { readLibrary } from './library.js';
 import { peak } from './peak.js';
+import { sections, findTopic, topicAt, isIn } from './topics.js';
+
+// The writing page gets the topic list from topics.js.
+const writePage = writeHtml.replace('/*TOPICS*/[]', () => JSON.stringify(sections.map((s) => [s.name, s.topics.map((t) => t.name)])));
 
 // Stories and photos live in their own private bucket, so drafts are never served as files.
 const INDEX_KEY = '_index.json';
@@ -13,7 +17,7 @@ const IMAGE = /^images\/[a-z0-9]{8}\/[a-f0-9]{12}\.jpg$/;
 const VIDEO = /^videos\/[a-z0-9-]+\.(mp4|webm)$/;
 const STILL = /^stills\/[a-z0-9-]+\.jpg$/;
 
-const RESERVED = ['all', 'images', 'view', 'preview'];
+const RESERVED = ['all', 'images', 'view', 'preview', 'topic'];
 const MAX_VERSIONS = 60;
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -41,7 +45,7 @@ async function answer(request, env) {
     if (request.method !== 'GET' && request.method !== 'HEAD') throw fail(405, 'Method not allowed.');
     if (path === '/write/app.webmanifest') return manifest();
     if (path === '/write/preview') return await previewPage(request, env, url);
-    if (path === '/write') return html(writeHtml, 200, true);
+    if (path === '/write') return html(writePage, 200, true);
     if (path.startsWith('/blog/images/')) return await image(env, path.slice('/blog/'.length));
     if (path === '/blog/peak.svg') {
       const svg = peak((url.searchParams.get('t') || '').slice(0, 200), url.searchParams.get('s'));
@@ -51,6 +55,7 @@ async function answer(request, env) {
     if (url.origin === MEDIA) return Response.redirect(SITE + path + url.search, 302);
     if (path === '/blog') return await deckPage(env);
     if (path === '/blog/all') return await allPage(env, url);
+    if (path.startsWith('/blog/topic/')) return await topicPage(env, path.slice('/blog/topic/'.length));
     if (path === '/blog/feed.xml') return await feed(env);
     if (path === '/blog/sitemap.xml') return await sitemap(env);
     return await storyPage(env, path.slice('/blog/'.length));
@@ -295,7 +300,7 @@ function clean(d) {
   if (!d || !Array.isArray(d.blocks) || d.blocks.length > 2000) throw fail(400, 'That story could not be read.');
   return {
     title: text(d.title, 200), summary: text(d.summary, 300),
-    tags: [...new Set((Array.isArray(d.tags) ? d.tags : []).map((t) => text(t, 40)).filter(Boolean))].slice(0, 8),
+    tags: [...new Set((Array.isArray(d.tags) ? d.tags : []).map((t) => text(t, 40)).filter(Boolean).map((t) => (findTopic(t) || { name: t }).name))].slice(0, 8),
     searchTitle: text(d.searchTitle, 120), slug: d.slug ? slugify(String(d.slug)) : '', noindex: d.noindex === true,
     cover: IMAGE.test(d.cover) ? d.cover : '',
     film: IMAGE.test(d.cover) && VIDEO.test(d.film) ? d.film : '', // Plays over the cover, which is its still.
@@ -315,13 +320,37 @@ async function deckPage(env) {
 }
 
 async function allPage(env, url) {
+  const wanted = url.searchParams.get('topic');
+  const known = findTopic(wanted);
+  if (known) return Response.redirect(`${url.origin}/blog/topic/${known.slug}`, 301);
   const all = pinnedFirst(await publicPosts(env));
-  const tags = [...new Set(all.flatMap((p) => p.live.tags))];
-  const tag = tags.find((t) => t === url.searchParams.get('topic'));
-  const link = (t) => `<a href="/blog/all${t ? '?topic=' + encodeURIComponent(t) : ''}"${t === tag ? ' aria-current="true"' : ''}>${esc(t || 'Everything')}</a>`;
-  const rows = all.filter((p) => !tag || p.live.tags.includes(tag)).map((p) => `<li><a href="/blog/${p.slug}">${art(p, 1, true)}<div><h2>${esc(p.live.title)}</h2>${meta(p)}</div></a></li>`);
-  const body = `<main class="all"><h1>All stories</h1>${tags.length > 1 ? `<nav class="tags" aria-label="Topics">${[undefined, ...tags].map(link).join('')}</nav>` : ''}${rows.length ? `<ol>${rows.join('')}</ol>` : '<p class="meta">The first story is on its way.</p>'}</main>`;
+  const tag = otherTags(all).find((t) => t === wanted);
+  const shown = tag ? all.filter((p) => p.live.tags.includes(tag)) : all;
+  const body = `<main class="all"><h1>All stories</h1>${topicNav(all, null, tag)}${rows(shown)}</main>`;
   return html(layout({ title: 'All stories', description: 'Every story from Nightpeak Studio.', path: '/blog/all', body }));
+}
+
+async function topicPage(env, slug) {
+  const t = topicAt(slug);
+  if (!t) throw fail(404, 'That topic isn’t here.');
+  const all = pinnedFirst(await publicPosts(env));
+  const shown = all.filter((p) => isIn(p.live.tags, t));
+  const body = `<main class="all"><h1>${esc(t.name)}</h1>${topicNav(all, t)}${rows(shown)}</main>`;
+  // An empty topic stays out of search engines until it has a story.
+  return html(layout({ title: t.name, description: `Stories about ${t.name.toLowerCase()} from Nightpeak Studio.`, path: `/blog/topic/${t.slug}`, noindex: !shown.some((p) => !p.live.noindex), body }));
+}
+
+const rows = (posts) => (posts.length ? `<ol>${posts.map((p) => `<li><a href="/blog/${p.slug}">${art(p, 1, true)}<div><h2>${esc(p.live.title)}</h2>${meta(p)}</div></a></li>`).join('')}</ol>` : '<p class="meta">The first story is on its way.</p>');
+const otherTags = (posts) => [...new Set(posts.flatMap((p) => p.live.tags))].filter((t) => !findTopic(t));
+
+// The sections are always listed. Topics inside the open section are listed once they have a story.
+function topicNav(all, open, tag) {
+  const link = (href, name, on) => `<a href="${href}"${on ? ' aria-current="true"' : ''}>${esc(name)}</a>`;
+  const at = (t, name = t.name) => link(`/blog/topic/${t.slug}`, name, t === open);
+  const section = open && sections.find((s) => s.name === open.section);
+  const inside = section ? section.topics.filter((t) => t === open || all.some((p) => isIn(p.live.tags, t))) : [];
+  const main = [link('/blog/all', 'Everything', !open && !tag), ...sections.map((s) => link(`/blog/topic/${s.slug}`, s.name, s === section)), ...otherTags(all).map((t) => link('/blog/all?topic=' + encodeURIComponent(t), t, t === tag))];
+  return `<nav class="tags" aria-label="Topics">${main.join('')}</nav>${inside.length ? `<nav class="tags inside" aria-label="${esc(section.name)} topics">${at(section, 'All')}${inside.map((t) => at(t)).join('')}</nav>` : ''}`;
 }
 
 async function storyPage(env, slug) {
@@ -354,6 +383,7 @@ function storyHtml(p, story, next, isPreview) {
   const film = story.film ? `<video class="film" muted loop playsinline preload="none" data-src="${MEDIA}/${story.film}" aria-hidden="true"></video>` : '';
   const body = `<div class="progress" aria-hidden="true"></div><main><article><header class="scene">${art(p, 0).replace('</div>', film + '</div>')}<h1 style="view-transition-name:t-${p.id}">${esc(story.title || 'Untitled')}</h1>${meta(p)}</header>
 <div class="prose">${story.blocks.map(block).join('\n')}</div>
+${story.tags.length ? `<nav class="filed" aria-label="Topics">${story.tags.map((t) => `<a href="${findTopic(t) ? '/blog/topic/' + findTopic(t).slug : '/blog/all?topic=' + encodeURIComponent(t)}">${esc(t)}</a>`).join('')}</nav>` : ''}
 <p class="share"><button type="button" id="share">Share this story</button></p></article>
 ${next ? `<a class="slide next" href="/blog/${next.slug}">${art(next, 1)}<p>Read next</p><h2 style="view-transition-name:t-${next.id}">${esc(next.live.title)}</h2></a>` : ''}</main>
 <script>document.getElementById('share').onclick=async function(){var b=this,u=location.href;try{if(navigator.share)await navigator.share({title:document.title,url:u});else{await navigator.clipboard.writeText(u);b.textContent='Link copied'}}catch(e){}};
@@ -377,7 +407,7 @@ function mountain(title, i, name = '') {
 }
 
 const day = (iso) => new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
-const meta = (p) => `<p class="meta"><time datetime="${p.publishedAt}">${day(p.publishedAt)}</time><span>${p.live.minutes} min</span>${p.live.tags.length ? `<span>${esc(p.live.tags.join(', '))}</span>` : ''}</p>`;
+const meta = (p) => `<p class="meta"><time datetime="${p.publishedAt}">${day(p.publishedAt)}</time><span>${p.live.minutes} min</span>${p.live.tags.length ? `<span>${esc(p.live.tags.slice(0, 3).join(', '))}</span>` : ''}</p>`;
 
 function inline(runs) {
   return runs.map((r) => {
@@ -438,8 +468,10 @@ async function feed(env) {
 }
 
 async function sitemap(env) {
-  const pages = (await publicPosts(env)).filter((p) => !p.live.noindex).map((p) => `<url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updatedAt}</lastmod></url>`);
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/blog</loc></url>${pages.join('')}</urlset>`, {
+  const posts = (await publicPosts(env)).filter((p) => !p.live.noindex);
+  const topics = sections.flatMap((s) => [s, ...s.topics]).filter((t) => posts.some((p) => isIn(p.live.tags, t))).map((t) => `<url><loc>${SITE}/blog/topic/${t.slug}</loc></url>`);
+  const pages = posts.map((p) => `<url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updatedAt}</lastmod></url>`);
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/blog</loc></url>${topics.join('')}${pages.join('')}</urlset>`, {
     headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
   });
 }
@@ -547,6 +579,9 @@ button:hover{border-color:var(--hot);color:var(--hot)}
 .all h1{font-size:clamp(3rem,10vw,8rem);margin-bottom:clamp(1.8rem,4vw,3.5rem)}
 .tags{display:flex;gap:1.5rem;overflow-x:auto;color:var(--dim);margin-bottom:1rem}.tags a{flex:none}
 .tags [aria-current]{color:var(--hot)}
+.tags.inside{font-size:.95rem;margin-top:-1rem}
+.filed{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;max-width:40rem;margin:3rem auto 0;padding:0 1.35rem}
+.filed a{border:1px solid var(--line);border-radius:99px;padding:.55rem 1.1rem;font-size:.95rem;color:var(--dim);transition:color .2s,border-color .2s}.filed a:hover{color:var(--hot);border-color:var(--hot)}
 .all ol{list-style:none;margin:0;padding:0}
 .all li a{display:grid;grid-template-columns:clamp(5.5rem,16vw,13rem) 1fr;gap:clamp(1rem,4vw,3.5rem);align-items:center;border-top:1px solid var(--line);padding:1.1rem 0}
 .all .art{position:relative;display:block;height:auto;aspect-ratio:4/3;overflow:hidden;border-radius:12px}.all .photo:after{display:none}

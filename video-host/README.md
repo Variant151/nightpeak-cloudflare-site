@@ -29,6 +29,7 @@ The same Worker runs the blog: `/write` is the private writing page and `/blog` 
 
 - Stories, photos and versions are in the private `nightpeak-blog` bucket. View counts are in the `nightpeak-blog-stats` database (`stats.sql`).
 - `/blog` on media.nightpeakstudio.com redirects to nightpeakstudio.com/blog, which has to be sent to this Worker.
+- Topics (Personal, Mental health, Romance and what is inside each) are listed in `src/topics.js`. Each has a page at `/blog/topic/<name>`.
 - Drafts save by themselves. A version is kept on every publish and every ten minutes while writing (the latest 60).
 
 ## Good to know
