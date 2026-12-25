@@ -20,7 +20,7 @@ window.NIGHTPEAK_CONFIG = {
     url: "https://media.nightpeakstudio.com/web_bg_v1%20(2160p).mp4",
     poster: "",
     scope: "site", // "site" for the full page, or "hero" for the home hero card
-    overlayOpacity: 0.72, // Higher values darken the video.
+    overlayOpacity: 0.46, // Higher values darken the video.
   },
 
   // Video page. Paste a direct MP4 URL into src, or leave it empty for a placeholder.
@@ -35,10 +35,10 @@ window.NIGHTPEAK_CONFIG = {
       duration: "2:45",
     },
     {
-      title: "Behind the Lens",
+      title: "LeSean McCoy Flashback",
       src: "https://media.nightpeakstudio.com/MCCOY%20CONVERTED%209x16%20rev2.mp4",
       type: "vertical",
-      duration: "0:42",
+      duration: "0:33",
     },
     {
       title: "Studio Short",
