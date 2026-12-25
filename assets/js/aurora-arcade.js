@@ -134,13 +134,9 @@
 
     var player = document.getElementById('np-home-reel-player');
     var status = document.getElementById('np-home-reel-error');
-    var link = document.getElementById('np-home-video-link');
     document.getElementById('np-home-reel-title').textContent = reelTitle;
     document.getElementById('np-home-reel-text').textContent = [reel.subtitle, reel.duration].filter(Boolean).join(' · ');
     document.getElementById('np-home-reel-source').href = reel.src;
-    link.href = '#np-home-reel';
-    link.textContent = 'Watch ' + reelTitle;
-    link.addEventListener('click', function () { player.play().catch(function () {}); });
     fillNow('np-now-video', reelTitle, reel.poster);
     player.addEventListener('error', function () { status.hidden = false; });
     if (reel.poster) player.poster = reel.poster;
