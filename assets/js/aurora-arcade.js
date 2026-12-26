@@ -71,15 +71,23 @@
     var mount = document.getElementById('np-bg-mount');
     if (!mount) return;
     mount.innerHTML = '';
+    var oldToggle = document.getElementById('np-bg-toggle');
+    if (oldToggle) oldToggle.remove();
     if (!bg.url || bg.off || (bg.scope === 'hero' && page !== 'home')) return;
 
     var op = Math.max(0.35, Math.min(0.92, Number(bg.overlayOpacity || 0.72)));
     mount.innerHTML = '<div class="np-site-bg-video-wrap" aria-hidden="true">'
       + (bg.poster ? '<img class="np-bg-still" src="' + esc(bg.poster) + '" alt="" fetchpriority="high" />' : '')
-      + '<div class="np-bg-video-scrim" style="background:rgb(from var(--np-bg) r g b / ' + op + ')"></div></div>'
-      + '<button type="button" class="np-bg-toggle" id="np-bg-toggle"></button>';
+      + '<div class="np-bg-video-scrim" style="background:rgb(from var(--np-bg) r g b / ' + op + ')"></div></div>';
     var wrap = mount.firstChild;
-    var toggle = document.getElementById('np-bg-toggle');
+    // The button lives in the header: beside the menu on phones, in the corner of the screen on computers.
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'np-bg-toggle';
+    toggle.id = 'np-bg-toggle';
+    var header = document.querySelector('.np-header');
+    if (header) header.insertBefore(toggle, header.querySelector('.np-menu-btn'));
+    else mount.appendChild(toggle);
 
     var video = null;
 

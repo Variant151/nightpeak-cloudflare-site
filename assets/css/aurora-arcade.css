@@ -40,7 +40,8 @@ p { margin: 0; text-wrap: pretty; }
 .np-meta a { color: var(--np-accent); text-decoration: underline; text-underline-offset: .2em; }
 
 /* Background video */
-.np-site-bg-video-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+/* 100lvh, not bottom: 0, so the picture keeps its size when a phone browser's address bar shrinks. */
+.np-site-bg-video-wrap { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }
 .np-bg-still, .np-bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .np-bg-video { opacity: 0; transition: opacity .6s; }
 .np-bg-video.is-playing { opacity: 1; }
@@ -238,6 +239,9 @@ main > .np-band:last-child { padding-bottom: var(--np-gap); }
 
 /* Phone menu. The browser's own popover handles opening, Escape and tapping outside. */
 @media (max-width: 760px) {
+  /* In the header, where no text scrolls under it. */
+  .np-bg-toggle { position: static; flex: none; margin-left: auto; margin-right: -.5rem; border-color: transparent; background: none; }
+  .np-footer-base { padding-left: var(--np-pad); }
   .np-menu-btn { display: grid; place-content: center; gap: 7px; width: 48px; height: 48px; margin-right: -.7rem; padding: 0; border: 0; background: none; cursor: pointer; }
   .np-menu-btn span { width: 26px; height: 2px; border-radius: 2px; background: var(--np-text); }
   .np-nav[popover] { display: none; }

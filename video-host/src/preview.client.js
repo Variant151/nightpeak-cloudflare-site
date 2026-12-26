@@ -31,7 +31,8 @@
   var waiting = false;
   addEventListener('scroll', function () { if (!waiting) { waiting = true; requestAnimationFrame(function () { waiting = false; send({ scroll: scrollY }); }); } }, { passive: true });
   addEventListener('message', function (e) {
-    if (e.source !== parent || !e.data) return;
+    // In its own tab the preview is its own parent. Listening then would scroll it back to where it just was.
+    if (parent === window || e.source !== parent || !e.data) return;
     if (typeof e.data.scroll === 'number') scrollTo({ top: e.data.scroll, behavior: 'instant' });
     if ('point' in e.data) { pointing = e.data.point; if (!pointing) mark(null); }
   });
