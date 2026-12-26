@@ -18,6 +18,12 @@
     { "binding": "BLOG", "bucket_name": "nightpeak-blog" }
   ],
 
+  // The website's own files. The control center fills them in with what was published.
+  "services": [{ "binding": "SITE", "service": "maintenance-mode" }],
+
+  // Whether the site is open to visitors. Shared with the gateway Worker.
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "c228d0886af046f08ec458888ebf0faf" }],
+
   // Story view counts. Create the table with: npx wrangler d1 execute nightpeak-blog-stats --remote --file stats.sql
   "d1_databases": [{ "binding": "STATS", "database_name": "nightpeak-blog-stats", "database_id": "5d0967e3-4538-4d7e-8c0d-18568d04b970" }],
 

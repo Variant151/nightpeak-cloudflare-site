@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..800&family=Inter:wght@400;600&display=swap">
 <style>
+@view-transition{navigation:auto}
 :root{--bg:#061513;--up:#0C231F;--ink:#F3FBF8;--dim:#A3C2BA;--line:#17332E;--edge:#37605A;--mint:#B8FFE9;--bad:#FFB4AB;--warn:#FFD9A0;--head:Anybody,system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:6rem}
@@ -35,9 +36,9 @@ svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-wi
 
 #login{max-width:23rem;margin:0 auto;padding:22vh 1.25rem 0}#login h1{font-size:3.6rem;margin-bottom:1.4rem}#login .pill{width:100%;margin-top:1rem;padding:.8rem}
 
-header{position:sticky;top:0;z-index:20;background:rgb(6 21 19/.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:calc(.65rem + env(safe-area-inset-top)) 1.5rem .65rem}
-.tabs{display:flex;gap:.2rem}.tabs a{font:640 1.25rem/1 var(--head);font-stretch:88%;letter-spacing:-.02em;padding:.6rem .7rem;color:var(--dim);text-decoration:none;border-radius:10px}
-.tabs a[aria-current]{color:var(--ink)}.tabs a:hover{color:var(--mint)}
+header{position:sticky;top:0;z-index:20;background:rgb(6 21 19/.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.65rem 1.5rem}
+.hq{display:flex;gap:.1rem;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:3.9rem;padding:calc(.4rem + env(safe-area-inset-top)) 1.5rem .4rem;border-bottom:1px solid var(--line)}.hq a{font:640 1.2rem/1 var(--head);font-stretch:88%;letter-spacing:-.02em;padding:.7rem;color:var(--dim);text-decoration:none;border-radius:10px;white-space:nowrap}
+.hq a[aria-current]{color:var(--ink)}.hq a:hover{color:var(--mint)}@media(max-width:48rem){.hq{padding-inline:.3rem}}
 header .find{flex:0 1 20rem}header .find input{border-radius:99px;padding:.5rem 1rem}
 #saved{font-size:.88rem;color:var(--dim);margin-left:auto;text-align:right}#saved.bad{color:var(--bad)}
 
@@ -104,7 +105,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.8rem;margin-bot
 .to{display:grid;gap:.1rem;margin-top:.8rem}.to button{display:flex;justify-content:space-between;gap:1rem;text-align:left;padding:.7rem .6rem;border-top:1px solid var(--line);border-radius:0}.to button:hover{color:var(--mint)}.to small{color:var(--dim);font-size:.88rem}
 
 @media(max-width:60rem){
-  header{flex-wrap:wrap;gap:.4rem .6rem;padding-inline:1rem}.tabs{margin-left:-.7rem}header .find{order:5;max-width:none;flex:1 1 100%}
+  header{flex-wrap:wrap;gap:.4rem .6rem;padding-inline:1rem}header .find{order:5;max-width:none;flex:1 1 100%}
   .shell{display:block}#map{position:static;display:flex;max-height:none;gap:.35rem;padding:.8rem 1rem 0;overflow-x:auto;scrollbar-width:none}#map b,#space.side{display:none}
   #map a{flex:none;border:1px solid var(--line);border-radius:99px;padding:.4rem .85rem}
   #board{padding:.4rem 1rem 9rem}.tile,.big .tile{width:min(17rem,74vw)}.tall .tile,.tall.big .tile{width:8.6rem}
@@ -125,8 +126,8 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.8rem;margin-bot
 </form>
 
 <div id="app" hidden>
+  <nav class="hq" aria-label="Control center"><a href="/control#home">Home</a><a href="/control#site">Site</a><a href="/studio" aria-current="page">Videos</a><a href="/write">Blog</a><a href="/control#pictures">Pictures</a><a href="/control#insights">Insights</a><a href="/control#history">History</a><a href="/control#settings">Settings</a></nav>
   <header>
-    <nav class="tabs" aria-label="Studio"><a href="/studio" aria-current="page">Videos</a><a href="/write">Blog</a></nav>
     <span id="saved" role="status"></span>
     <div class="find"><input id="find" type="search" placeholder="Search videos" aria-label="Search videos"></div>
     <button class="pill" id="upload">Upload</button>

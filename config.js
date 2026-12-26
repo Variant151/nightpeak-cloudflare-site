@@ -1,3 +1,5 @@
+// Once the site is published from the control center (media.nightpeakstudio.com/control), it is edited there and
+// this file is only the starting point and the fallback.
 // Edit this file to change site content. Open index.html?design=1 to preview brand and background changes.
 window.NIGHTPEAK_CONFIG = {
   // Header, footer, and contact link

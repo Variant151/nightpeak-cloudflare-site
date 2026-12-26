@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D1117" />
+  <title>Studio access — Nightpeak Studio</title>
+  <link rel="icon" href="/studio-access/logo.webp" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: #0D1117; color: #F8FAFC; font: 400 1.05rem/1.65 Inter, -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+    h1 { font: 700 clamp(2rem, 6vw, 3.6rem)/1.1 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0 0 1rem; text-wrap: balance; }
+    a { color: #5EEAD4; }
+    :focus-visible { outline: 2px solid #5EEAD4; outline-offset: 3px; }
+    .brand { display: flex; align-items: center; gap: .75rem; font: 700 1rem 'Space Grotesk', sans-serif; letter-spacing: .06em; }
+    .brand img { border-radius: 50%; }
+    body { align-items: center; justify-content: center; padding: 1.25rem; }
+    main { width: 100%; max-width: 26rem; }
+    h1 { font-size: 1.75rem; margin: 2rem 0 .5rem; }
+    p { margin: 0 0 1.5rem; color: #94A3B8; }
+    label { display: block; margin-bottom: .4rem; font-weight: 500; }
+    input { width: 100%; padding: .75rem .9rem; border: 1px solid #64748B; border-radius: 12px; background: #0A0E14; color: inherit; font: inherit; }
+    button, .button { display: block; width: 100%; margin-top: 1rem; padding: .75rem 1.25rem; border: 1px solid transparent; border-radius: 12px; background: #0F766E; color: #F8FAFC; font: 600 1rem/1.5 'Space Grotesk', sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+    button:hover, .button:hover { background: #115E59; }
+    .quiet { background: transparent; border-color: #475569; }
+    .quiet:hover { background: #1E293B; }
+    .message { margin: 1rem 0 0; color: #FCA5A5; }
+    .message:empty, [data-for] { display: none; }
+    [data-view="setup"] [data-for="setup"], [data-view="signin"] [data-for="signin"], [data-view="open"] [data-for~="open"], [data-view="closed"] [data-for~="closed"] { display: block; }
+  </style>
+</head>
+<body data-view="{{view}}">
+  <main>
+    <div class="brand"><img src="/studio-access/logo.webp" width="54" height="54" alt="" />NIGHTPEAK STUDIO</div>
+
+    <section data-for="setup">
+      <h1>Password not set yet</h1>
+      <p>Set a SITE_PASSWORD of at least 16 characters in Cloudflare, then reload this page.</p>
+    </section>
+
+    <section data-for="signin">
+      <h1>Studio access</h1>
+      <p>Sign in to see the site and turn the upgrades page on or off.</p>
+      <form method="post" action="/studio-access">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button name="action" value="signin">Sign in</button>
+      </form>
+    </section>
+
+    <section data-for="closed">
+      <h1>The upgrades page is on</h1>
+      <p>Visitors can’t see the site. You can, for 7 days on this browser.</p>
+    </section>
+    <section data-for="open">
+      <h1>The site is open</h1>
+      <p>Everyone can see the site. Changes can take about a minute to reach all visitors.</p>
+    </section>
+    <section data-for="open closed">
+      <a class="button" href="/">View the site</a>
+    </section>
+    <form data-for="closed" method="post" action="/studio-access"><button class="quiet" name="action" value="open">Open the site to everyone</button></form>
+    <form data-for="open" method="post" action="/studio-access"><button class="quiet" name="action" value="close">Turn the upgrades page on</button></form>
+    <form data-for="open closed" method="post" action="/studio-access"><button class="quiet" name="action" value="signout">Sign out</button></form>
+
+    <p class="message" role="alert">{{message}}</p>
+  </main>
+</body>
+</html>

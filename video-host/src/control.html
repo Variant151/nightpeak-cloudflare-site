@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#061513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nightpeak">
+<title>Nightpeak control center</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..800&family=Inter:wght@400;600&display=swap">
+<style>
+@view-transition{navigation:auto}
+:root{--bg:#061513;--up:#0C231F;--ink:#F3FBF8;--dim:#A3C2BA;--line:#17332E;--edge:#37605A;--mint:#B8FFE9;--on:#06302A;--bad:#FFB4AB;--warn:#FFD9A0;--mark:#4FBFA3;--head:Anybody,system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--bar:3.9rem;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}a{color:inherit}
+button{background:none;border:0;cursor:pointer;padding:.55rem;border-radius:10px;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.pill{background:var(--mint);color:var(--on);font-weight:600;border-radius:99px;padding:.55rem 1.2rem;white-space:nowrap}.pill:hover:not(:disabled){background:#fff}
+.ring{border:1px solid var(--edge);border-radius:99px;padding:.5rem 1.1rem;white-space:nowrap;text-decoration:none;display:inline-block}.ring:hover:not(:disabled),.ring[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.dim{color:var(--dim)}.bad{color:var(--bad)}.warn{color:var(--warn)}p{margin:.4rem 0;text-wrap:pretty}
+input:not([type=checkbox],[type=range],[type=color],[type=file]),textarea,select{width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:.65rem .85rem;font-size:1rem}
+textarea{display:block;resize:vertical;field-sizing:content;min-height:5rem;max-height:24rem}
+input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--mint);flex:none;margin:0}input[type=range]{accent-color:var(--mint);flex:1}
+h1,h2,h3{font-family:var(--head);font-stretch:88%;font-weight:640;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
+svg.i{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.apart{justify-content:space-between}
+.plain{list-style:none;margin:0;padding:0}
+
+header{position:sticky;top:0;z-index:20;min-height:var(--bar);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:calc(.4rem + env(safe-area-inset-top)) 1.5rem .4rem}
+.tabs{display:flex;gap:.1rem;overflow-x:auto;scrollbar-width:none}.tabs a{font:640 1.2rem/1 var(--head);font-stretch:88%;letter-spacing:-.02em;padding:.7rem .7rem;color:var(--dim);text-decoration:none;border-radius:10px;white-space:nowrap}
+.tabs a[aria-current]{color:var(--ink)}.tabs a:hover{color:var(--mint)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:.6rem;flex:none}#saved{font-size:.9rem;color:var(--dim)}#saved.bad{color:var(--bad)}
+kbd{font:.82rem var(--mono);color:var(--dim)}
+
+main{padding:2.6rem 1.5rem 6rem;max-width:84rem;margin:0 auto}
+main.wide{padding:0;max-width:none}
+main>h1{font-size:clamp(2.2rem,4.4vw,3.6rem)}
+.state{display:grid;gap:1.4rem;justify-items:start;padding-bottom:2.8rem}.state h1{font-size:clamp(2.4rem,5.4vw,4.6rem);max-width:15ch}.state p{max-width:54ch;font-size:1.08rem;color:var(--dim);margin:0}
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.6rem 4rem;border-top:1px solid var(--line);padding-top:2.2rem;margin-top:2.2rem}.halves:first-of-type{margin-top:0}
+h2{font-size:1.6rem}h2+*{margin-top:1rem}
+.lines li{display:flex;gap:1rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:.75rem 0;min-width:0}.lines li>:first-child{min-width:0;overflow-wrap:anywhere}.lines li:first-child{border-top:0}
+.lines a{text-decoration:none}.lines a:hover{color:var(--mint)}.lines small,.lines time{color:var(--dim);font-size:.9rem;flex:none}.lines b{font-weight:600;display:block}
+
+.site{display:grid;grid-template-columns:12.5rem minmax(20rem,28rem) minmax(0,1fr);height:calc(100dvh - var(--bar))}
+#panels{padding:1.2rem .8rem;border-right:1px solid var(--line);overflow:auto}#panels a{display:flex;justify-content:space-between;align-items:center;padding:.6rem .75rem;border-radius:10px;color:var(--dim);text-decoration:none}
+#panels a:hover{color:var(--ink)}#panels a[aria-current]{background:var(--up);color:var(--ink)}#panels a i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+#form{overflow:auto;padding:1.4rem 1.4rem 8rem;overscroll-behavior:contain}#form h1{font-size:2.1rem;margin-bottom:.4rem}
+fieldset{border:0;border-top:1px solid var(--line);margin:1.5rem 0 0;padding:1.3rem 0 0;min-width:0}#form h1+fieldset{border-top:0;margin-top:0;padding-top:.6rem}legend{float:left;width:100%;padding:0;font:640 1.3rem/1.1 var(--head);font-stretch:88%;letter-spacing:-.02em}legend+*{clear:both}legend+p{padding-top:.4rem}
+.f{margin-top:1rem}.f>label,.f>.lab{display:flex;justify-content:space-between;color:var(--dim);font-size:.92rem;margin-bottom:.35rem}.f.sw{display:flex;gap:.7rem;align-items:center}.f.sw label{color:var(--ink);font-size:1rem;margin:0}
+.f.col{display:flex;align-items:center;gap:.8rem}.f.col label{flex:1;margin:0;color:var(--ink);font-size:1rem}.f.col input[type=color]{width:2.8rem;height:2.4rem;padding:0;border:1px solid var(--edge);border-radius:10px;background:none;cursor:pointer}.f.col input:not([type=color]){width:7rem;font-family:var(--mono);font-size:.92rem}
+.item{border:1px solid var(--line);border-radius:14px;margin-top:.6rem;background:var(--up)}.item>.top{display:flex;align-items:center;padding:.25rem .3rem .25rem .2rem}.item>.top .name{flex:1;text-align:left;padding:.65rem .75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.item>.top button:not(.name){color:var(--dim)}.item>.top button:hover:not(:disabled){color:var(--mint)}
+.item>.in{padding:0 1rem 1.1rem}.item input[type=text]{min-width:0}.item .edit{flex:1}
+.flash{animation:flash 1.4s}@keyframes flash{0%,60%{outline:2px solid var(--mint);outline-offset:5px;border-radius:12px}100%{outline:2px solid transparent;outline-offset:5px}}
+.pic{display:flex;gap:.6rem;align-items:center}.pic img{width:4.4rem;height:3rem;object-fit:contain;background:var(--bg);border-radius:8px;flex:none}
+.themes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.themes button{display:flex;align-items:center;gap:.5rem;border:1px solid var(--edge);border-radius:99px;padding:.4rem .9rem .4rem .5rem}.themes button:hover{border-color:var(--mint)}.themes i{display:block;width:1.5rem;height:1.5rem;border-radius:50%;border:1px solid var(--edge)}
+
+.code{position:relative;border:1px solid var(--edge);border-radius:12px;background:#030D0B;overflow:auto;max-height:60vh;font:.88rem/1.6 var(--mono);tab-size:2}
+.code>div{position:relative;min-width:100%;width:max-content}.code pre,.code textarea{margin:0;padding:.9rem 1rem!important;font:inherit!important;white-space:pre;letter-spacing:0;tab-size:2}.code pre{min-height:10rem;min-width:100%;pointer-events:none}
+.code textarea{position:absolute;inset:0;width:100%;height:100%;max-height:none;resize:none;border:0!important;background:none!important;color:transparent!important;caret-color:var(--mint);overflow:hidden;field-sizing:fixed}.code:focus-within{border-color:var(--mint)}.code textarea:focus{outline:0}
+.code .c{color:#7E9F97}.code .s{color:#FFD9A0}.code .k{color:#B8FFE9}.code .n{color:#9CCBFF}
+
+.look{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line);background:#030D0B}.look .row{padding:.6rem 1rem;gap:.4rem}.look .row button,.look .row a{font-size:.92rem;padding:.4rem .9rem}
+#frames{position:relative;flex:1;overflow:hidden;margin:0 auto;width:100%;transition:width .25s}#frames.phone{width:390px;max-width:100%}#frames iframe{position:absolute;top:0;left:0;border:0;background:var(--bg);transform-origin:0 0;color-scheme:dark}
+#frames iframe.next{visibility:hidden}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:1.2rem;margin-top:1.6rem}.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--up);border-radius:12px}.shot button.open{padding:0;width:100%}.shot b{display:block;font-weight:600;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.5rem}
+.shot .row{gap:0;margin-left:-.55rem;font-size:.92rem;color:var(--dim)}.shot .row button:hover{color:var(--mint)}
+.drop{border:1.5px dashed var(--edge);border-radius:16px;width:100%;padding:1.8rem 1rem;margin-top:1.4rem;color:var(--dim)}.drop:hover,.over .drop{border-color:var(--mint);color:var(--mint)}
+
+.chart{position:relative;margin-top:1rem}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart rect.b{fill:var(--mark)}.chart rect.hit{fill:transparent}.chart rect.hit:hover+rect.b,.chart rect.hit:focus+rect.b{fill:var(--mint)}.chart line{stroke:var(--line)}.chart text{fill:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--on);border-radius:8px;padding:.35rem .7rem;font-size:.88rem;white-space:nowrap;transform:translate(-50%,-110%)}
+.total{font:640 3.2rem/1 var(--head);font-stretch:88%;letter-spacing:-.04em}
+.rank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;padding:.6rem 0}.rank i{grid-column:1/-1;display:block;height:6px;border-radius:0 4px 4px 0;background:var(--mark);min-width:3px}.rank span:nth-child(2){font-variant-numeric:tabular-nums}
+details.table{margin-top:1rem;color:var(--dim);font-size:.92rem}details.table div{max-height:16rem;overflow:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.35rem 1rem .35rem 0;border-top:1px solid var(--line);font-weight:400}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--mark)}
+
+dialog{border:1px solid var(--line);background:var(--up);color:var(--ink);border-radius:22px;padding:1.6rem;width:min(36rem,calc(100vw - 1.5rem));max-height:86dvh;overflow:auto}
+dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bottom:.6rem}dialog .go{display:flex;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap}
+#find{padding:0;margin-top:12vh}#find input{border:0;border-bottom:1px solid var(--line);border-radius:22px 22px 0 0;padding:1.1rem 1.4rem;background:none;outline:0}#find ul{padding:.5rem;max-height:52vh;overflow:auto}#find li{padding:.65rem .9rem;border-radius:12px;display:flex;justify-content:space-between;gap:1rem;cursor:pointer}#find li[aria-selected=true]{background:var(--bg);color:var(--mint)}#find small{color:var(--dim)}
+#toast{position:fixed;z-index:40;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:99px;padding:.6rem 1.3rem;max-width:calc(100vw - 2rem)}
+
+.switcher{display:none}
+@media(max-width:70rem){.site{grid-template-columns:11rem minmax(0,1fr)}.look{display:none}.site.peek{grid-template-columns:1fr}.site.peek #panels,.site.peek #form{display:none}.site.peek .look{display:flex;flex:1}.switcher{display:inline-block;position:fixed;z-index:15;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));box-shadow:0 8px 30px rgb(0 0 0/.5)}}
+@media(max-width:48rem){
+  :root{--bar:6.6rem}header{flex-wrap:wrap;gap:0 .6rem;padding-inline:1rem}.tabs{order:3;width:100%;margin-left:-.7rem}.tools{width:100%;margin:0;justify-content:flex-end}#saved{margin-right:auto}kbd{display:none}
+  main{padding:1.8rem 1rem 6rem}.halves{grid-template-columns:minmax(0,1fr)}
+  .site{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - var(--bar))}.site.peek{height:calc(100dvh - var(--bar))}#panels{display:flex;border:0;padding:.7rem 1rem 0;overflow-x:auto;gap:.35rem;scrollbar-width:none;flex:none}#panels a{flex:none;gap:.5rem;border:1px solid var(--line);border-radius:99px;padding:.45rem .9rem}#form{overflow:visible;padding-inline:1rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="tabs" aria-label="Control center">
+    <a href="#home">Home</a><a href="#site">Site</a><a href="/studio">Videos</a><a href="/write">Blog</a><a href="#pictures">Pictures</a><a href="#insights">Insights</a><a href="#history">History</a><a href="#settings">Settings</a>
+  </nav>
+  <div class="tools">
+    <span id="saved" role="status"></span>
+    <button class="ring" id="search">Find <kbd></kbd></button>
+    <button class="pill" id="publish" disabled>Publish</button>
+  </div>
+</header>
+<main id="view"><p class="dim">Loading</p></main>
+<dialog id="box"></dialog>
+<dialog id="find" aria-label="Find anything"><input id="ask" placeholder="Find a setting, story, video or action" aria-label="Find" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hits"><ul id="hits" class="plain" role="listbox"></ul></dialog>
+<div id="toast" role="status" hidden></div>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<script>
+(() => {
+  'use strict';
+  const PANELS = /*PANELS*/[], SECTIONS = /*SECTIONS*/{};
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) if (v !== undefined) (k in n && k !== 'list' ? (n[k] = v) : n.setAttribute(k, v));
+    n.append(...kids.flat().filter((k) => k != null && k !== false));
+    return n;
+  };
+  const ICON = { up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', copy: 'M8 8h11v11H8zM5 16V5h11' };
+  const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', ICON[name]); s.append(p); return s; };
+  const get = (from, key) => key.split('.').reduce((at, k) => (at == null ? undefined : at[k]), from);
+  const set = (to, key, v) => { const ks = key.split('.'), last = ks.pop(); for (const k of ks) to = to[k] ??= {}; to[last] = v; };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const when = (iso) => { const d = new Date(iso), mins = (Date.now() - d) / 6e4; return mins < 1 ? 'just now' : mins < 60 ? `${Math.round(mins)} min ago` : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  const count = (n, one, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+  const size = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
+
+  let state = null, draft = null, live = null, version = null;
+  let timer = 0, busy = null, dirty = false, undo = [], redo = [], lastSaved = '';
+  const openItems = new Set();
+
+  // ---------- Talking to the server ----------
+  async function call(method, path, data) {
+    const file = data instanceof Blob;
+    let res;
+    try { res = await fetch('/control/api/' + path, { method, headers: data && !file ? { 'Content-Type': 'application/json' } : {}, body: data ? (file ? data : JSON.stringify(data)) : undefined }); } catch { throw new Error('No connection. Your changes are still here.'); }
+    if (res.status === 401) { await signInAgain(); return call(method, path, data); }
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(out.error || 'Something went wrong. Please try again.'), { status: res.status, problems: out.problems });
+    return out;
+  }
+  let asking = null;
+  function signInAgain() {
+    return asking ||= new Promise((done) => {
+      const password = el('input', { type: 'password', autocomplete: 'current-password', required: true, id: 'again' }), error = el('p', { className: 'bad', role: 'alert' });
+      const form = el('form', { onsubmit: async (e) => {
+        e.preventDefault(); error.textContent = '';
+        const res = await fetch('/write/api/signin', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent(password.value) } }).catch(() => null);
+        if (res?.ok) { asking = null; $('box').oncancel = null; $('box').close(); done(); } else error.textContent = (await res?.json().catch(() => ({})))?.error || 'No connection. Please try again.';
+      } }, el('div', { className: 'f' }, el('label', { htmlFor: 'again', textContent: 'Password' }), password), error, el('div', { className: 'go' }, el('button', { className: 'pill', textContent: 'Sign in' })));
+      dialog('Please sign in again', el('p', { className: 'dim', textContent: 'Your changes on this page are kept.' }), form);
+      $('box').oncancel = (e) => e.preventDefault();
+    });
+  }
+  function take(site) {
+    version = site.version;
+    Object.assign(state.site, site);
+    if (!site.changed) live = site.draft;
+    lastSaved = JSON.stringify(site.draft);
+    bar();
+  }
+  function status(words, bad) { $('saved').textContent = words; $('saved').className = bad ? 'bad' : ''; }
+  function changed(quiet) {
+    dirty = true; status('Saving');
+    if (!quiet) redo = [];
+    clearTimeout(timer); timer = setTimeout(save, 600);
+    bar();
+  }
+  async function save() {
+    clearTimeout(timer);
+    if (busy) await busy;
+    if (!dirty) return;
+    dirty = false;
+    const sent = structuredClone(draft), before = lastSaved;
+    busy = call('PUT', 'site', { draft: sent, version }).then((site) => {
+      if (before && before !== JSON.stringify(site.draft)) { undo.push(before); if (undo.length > 100) undo.shift(); }
+      take(site); status('Draft saved'); showDraft();
+    }, (err) => {
+      dirty = true;
+      if (err.status === 409) return clash();
+      status(err.message, true);
+      timer = setTimeout(save, 8000);
+    }).finally(() => { busy = null; });
+    await busy;
+  }
+  function clash() {
+    status('Changed somewhere else', true);
+    dialog('The site was changed somewhere else', el('p', { textContent: 'Another tab or device saved a newer draft. Choose which one to keep.' }), el('div', { className: 'go' },
+      el('button', { className: 'pill', textContent: 'Keep what I have here', onclick: async () => { $('box').close(); version = (await call('GET', 'state')).site.version; save(); } }),
+      el('button', { className: 'ring', textContent: 'Use the newer draft', onclick: () => { dirty = false; location.reload(); } })));
+  }
+  function step(from, to) {
+    if (!from.length) return toast('Nothing more to undo or redo.');
+    to.push(JSON.stringify(draft)); draft = JSON.parse(from.pop());
+    dirty = true; lastSaved = ''; changed(true); route();
+  }
+
+  // ---------- Small pieces ----------
+  let toasting = 0;
+  function toast(words) { $('toast').textContent = words; $('toast').hidden = false; clearTimeout(toasting); toasting = setTimeout(() => { $('toast').hidden = true; }, 3500); }
+  function dialog(title, ...kids) { $('box').oncancel = null; $('box').replaceChildren(el('h2', { textContent: title }), ...kids.filter(Boolean)); if (!$('box').open) $('box').showModal(); }
+  const shut = (words = 'Cancel') => el('button', { type: 'button', className: 'ring', textContent: words, onclick: () => $('box').close() });
+  const run = (work) => async (e) => { const b = e?.currentTarget; if (b) b.disabled = true; try { await work(e); } catch (err) { toast(err.message); } finally { if (b) b.disabled = false; } };
+
+  // Which panels, and which fields in them, differ from the live site.
+  function differences(a, b) {
+    if (!b) return [];
+    return PANELS.flatMap((p) => p.groups.flatMap((g) => g.fields.filter((f) => !same(get(a, f.key), get(b, f.key))).map((f) => ({ panel: p, field: f, group: g }))));
+  }
+  function bar() {
+    const waiting = !state.site.everPublished || differences(draft, live).length > 0;
+    $('publish').disabled = !waiting;
+    document.querySelectorAll('#panels a').forEach((a) => { const on = differences(draft, live).some((d) => d.panel.id === a.dataset.panel); a.querySelector('i').hidden = !on; a.title = on ? 'Has changes that are not published' : ''; });
+  }
+
+  // ---------- Home ----------
+  function home() {
+    const open = state.open, list = differences(draft, live);
+    const waiting = !state.site.everPublished ? 'The site still runs on its original files. Publish once to hand it over to this control center.' : list.length ? `Not published yet: ${[...new Set(list.map((d) => d.panel.name))].join(', ')}.` : `Everything is published. Last time was ${when(state.site.publishedAt)}.`;
+    const drafts = state.stories.slice(0, 5);
+    const chart = el('div', {}, el('p', { className: 'dim', textContent: 'Loading' }));
+    $('view').replaceChildren(
+      el('section', { className: 'state' }, el('h1', { textContent: open === null ? 'The site’s switch can’t be reached.' : open ? 'The site is open.' : 'The site is closed to visitors.' }), el('p', { textContent: waiting }),
+        el('div', { className: 'row' }, el('button', { className: open ? 'ring' : 'pill', textContent: open ? 'Close the site' : 'Open the site', disabled: open === null, onclick: askOpen }), el('a', { className: 'ring', href: '#site', textContent: 'Edit the site' }), el('a', { className: 'ring', href: open ? 'https://nightpeakstudio.com/' : state.site.everPublished ? `/preview/live/${state.pass}/` : `/preview/draft/${state.pass}/`, target: '_blank', rel: 'noopener', textContent: open ? 'Visit the site' : 'See it as visitors will' }))),
+      el('div', { className: 'halves' },
+        el('section', {}, el('h2', { textContent: 'Last 30 days' }), chart),
+        el('section', {}, el('h2', { textContent: 'Stories' }), drafts.length ? el('ul', { className: 'plain lines' }, drafts.map((s) => el('li', {}, el('a', { href: '/write#' + s.id }, el('b', { textContent: s.title || 'Untitled' })), el('small', { textContent: !s.live ? 'Draft' : s.edited ? 'Unpublished edits' : new Date(s.publishedAt) > new Date() ? 'Scheduled' : 'On the blog' })))) : el('p', { className: 'dim', textContent: 'No stories yet.' }), el('p', {}, el('a', { className: 'ring', href: '/write', textContent: 'Open the blog editor' })))),
+      el('div', { className: 'halves' }, el('section', {}, el('h2', { textContent: 'Videos' }), state.videos.length ? el('ul', { className: 'plain lines' }, state.videos.slice(0, 5).map((v) => el('li', {}, el('b', { textContent: v.title }), el('small', { textContent: v.duration })))) : el('p', { className: 'dim', textContent: 'No videos yet.' }), el('p', {}, el('a', { className: 'ring', href: '/studio', textContent: 'Open the video studio' }))),
+        el('section', {}, el('h2', { textContent: 'Lately' }), log(6))));
+    call('GET', 'insights?days=30').then((d) => chart.replaceChildren(d.failed ? el('p', { className: 'bad', textContent: 'The counts could not be read.' }) : el('div', {}, el('p', {}, el('span', { className: 'total', textContent: total(d.views).toLocaleString() }), ' story views'), bars(d.views, 'view'), el('p', { className: 'dim', textContent: `${count(total(d.plays), 'video play')} in the same time.` }), el('p', {}, el('a', { className: 'ring', href: '#insights', textContent: 'All insights' }))))).catch((e) => chart.replaceChildren(el('p', { className: 'bad', textContent: e.message })));
+  }
+  const WORDS = { published: 'Published the site', opened: 'Opened the site to visitors', closed: 'Closed the site', 'signed-in': 'Signed in', 'wrong-password': 'Wrong password tried', 'signed-out-everywhere': 'Signed out every device', 'session-length': 'Changed how long sign-ins last', 'deleted-picture': 'Deleted a picture' };
+  const log = (n) => state.activity.length ? el('ul', { className: 'plain lines' }, state.activity.slice(0, n).map((a) => el('li', {}, el('span', { className: a.what === 'wrong-password' ? 'warn' : '', textContent: [WORDS[a.what] || a.what, a.detail].filter(Boolean).join(': ') + (a.n > 1 ? ` (${a.n} times)` : '') }), el('time', { dateTime: a.at, textContent: when(a.at) })))) : el('p', { className: 'dim', textContent: 'Nothing yet.' });
+
+  function askOpen() {
+    const to = !state.open;
+    dialog(to ? 'Open the site to everyone?' : 'Close the site?', el('p', { textContent: to ? 'Anyone who visits nightpeakstudio.com will see the live site and the blog.' : 'Visitors will see the upgrades page instead of the site and the blog.' }), el('p', { className: 'dim', textContent: 'It can take up to a minute to reach every visitor.' }),
+      el('div', { className: 'go' }, el('button', { className: 'pill', textContent: to ? 'Open the site' : 'Close the site', onclick: run(async () => { state.open = (await call('PUT', 'open', { open: to })).open; $('box').close(); toast(to ? 'The site is open' : 'The site is closed'); await refresh(); route(); }) }), shut()));
+  }
+
+  // ---------- Site editor ----------
+  let panel = PANELS[0], phone = innerWidth < 700, pointing = false, scroll = 0, frame = null, shownPage = null;
+  function site(id) {
+    panel = PANELS.find((p) => p.id === id) || PANELS[0];
+    if (!$('panels')) {
+      $('view').className = 'wide';
+      const look = (key, words, on) => el('button', { className: 'ring', textContent: words, 'aria-pressed': String(on), id: key });
+      $('view').replaceChildren(el('div', { className: 'site', id: 'editor' },
+        el('nav', { id: 'panels', 'aria-label': 'Parts of the site' }, PANELS.map((p) => { const a = el('a', { href: '#site/' + p.id }, p.name, el('i', { hidden: true })); a.dataset.panel = p.id; return a; })),
+        el('div', { id: 'form' }),
+        el('section', { className: 'look', 'aria-label': 'Preview' }, el('div', { className: 'row' }, look('wide', 'Computer', !phone), look('phone', 'Phone', phone), look('point', 'Point to edit', pointing), el('button', { className: 'ring', textContent: 'Undo', onclick: () => step(undo, redo), title: 'Undo the last saved change' }), el('button', { className: 'ring', textContent: 'Redo', onclick: () => step(redo, undo) }), el('a', { className: 'ring', id: 'tab', target: '_blank', rel: 'noopener', textContent: 'Open in a tab' })), el('div', { id: 'frames' })),
+        el('button', { className: 'pill switcher', id: 'peek', textContent: 'Preview', onclick: () => { const on = $('editor').classList.toggle('peek'); $('peek').textContent = on ? 'Back to editing' : 'Preview'; if (on) { fit(); showDraft(true); } } })));
+      $('wide').onclick = () => { phone = false; device(); }; $('phone').onclick = () => { phone = true; device(); };
+      $('point').onclick = () => { pointing = !pointing; $('point').setAttribute('aria-pressed', pointing); frame?.contentWindow.postMessage({ point: pointing }, '*'); };
+      frame = null; shownPage = null;
+      new ResizeObserver(fit).observe($('frames'));
+    }
+    document.querySelectorAll('#panels a').forEach((a) => (a.dataset.panel === panel.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    form(); bar();
+    const page = pageOf();
+    if (shownPage !== page) { scroll = 0; showDraft(true); }
+  }
+  function device() { $('wide').setAttribute('aria-pressed', !phone); $('phone').setAttribute('aria-pressed', phone); $('frames').classList.toggle('phone', phone); fit(); }
+  // Your own pages preview the one that is open in the form.
+  function pageOf() {
+    if (panel.id !== 'pages') return panel.page;
+    const i = draft.pages.findIndex((_, i) => openItems.has('pages.' + i));
+    // The server settles the address, for example when it is left empty.
+    return state.site.draft.pages[Math.max(0, i)]?.slug || '';
+  }
+  // Computers get a full-width page scaled to fit. Phones get a real 390 pixels.
+  function fit() {
+    const f = $('frames'); if (!f || !f.clientWidth) return;
+    f.classList.toggle('phone', phone);
+    const width = phone ? 390 : Math.max(1200, f.clientWidth), scale = f.clientWidth / width;
+    f.querySelectorAll('iframe').forEach((x) => { x.style.width = width + 'px'; x.style.height = f.clientHeight / scale + 'px'; x.style.transform = `scale(${scale})`; });
+  }
+  // The new preview loads behind the old one and takes its place once it is ready, so nothing flickers.
+  async function showDraft(force) {
+    if (!$('frames') || (!force && !$('frames').clientWidth)) return;
+    if (Number(state.pass.split('-')[0]) * 1000 < Date.now() + 6e5) state.pass = (await call('GET', 'pass')).pass;
+    shownPage = pageOf();
+    const address = `/preview/draft/${state.pass}/${shownPage}`;
+    $('tab').href = address;
+    $('frames').querySelectorAll('.next').forEach((x) => x.remove());
+    const next = el('iframe', { className: 'next', title: 'Preview of the draft', src: address, sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox' });
+    $('frames').append(next); fit();
+  }
+  addEventListener('message', (e) => {
+    const from = $('frames') && [...$('frames').children].find((f) => f.contentWindow === e.source);
+    if (!from || e.data?.from !== 'np-preview') return;
+    if ('ready' in e.data) {
+      if (from.className === 'next') { from.contentWindow.postMessage({ scroll }, '*'); frame?.remove(); frame = from; from.className = ''; }
+      from.contentWindow.postMessage({ point: pointing }, '*');
+    }
+    if (typeof e.data.scroll === 'number' && from === frame) scroll = e.data.scroll;
+    if (e.data.pick) go(String(e.data.panel), String(e.data.pick));
+  });
+  // Opens a panel at one field, and opens the list item it belongs to.
+  function go(id, key) {
+    const target = PANELS.find((p) => p.id === id); if (!target) return;
+    const item = key.match(/^(.*\.\d+)(\.|$)/); if (item) openItems.add(item[1]);
+    $('editor')?.classList.remove('peek'); if ($('peek')) $('peek').textContent = 'Preview';
+    if (location.hash !== '#site/' + id) history.pushState(null, '', '#site/' + id);
+    route();
+    const at = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    if (!at) return;
+    at.scrollIntoView({ block: 'center' }); at.classList.add('flash'); setTimeout(() => at.classList.remove('flash'), 1500);
+    at.querySelector('input,textarea,select')?.focus({ preventScroll: true });
+  }
+
+  function form() {
+    const box = $('form'), wrong = state.site.problems || [];
+    const mine = wrong.filter((w) => w.panel === panel.id);
+    box.replaceChildren(el('h1', { textContent: panel.name }), ...mine.map((w) => el('p', { className: 'bad', textContent: w.message })), ...panel.groups.map((g) => el('fieldset', {}, el('legend', { textContent: g.name }), g.note ? el('p', { className: 'dim', textContent: g.note }) : null, g.name === 'Colors' ? themes() : null, g.fields.map((f) => field(f, f.key)), g.name === 'Colors' ? contrast() : null)),
+      ...(panel.id === 'video' ? [el('p', {}, el('a', { className: 'ring', href: '/studio', textContent: 'Choose the videos' }))] : []), ...(panel.id === 'code' ? [whole()] : []));
+  }
+  const DARK = { bg: '#061513', surface: '#0C231F', text: '#F3FBF8', muted: '#A3C2BA', border: '#1D3F39', accent: '#B8FFE9', onAccent: '#06302A' };
+  const THEMES = { Summit: DARK, Midnight: { bg: '#080D1A', surface: '#111A30', text: '#F4F7FF', muted: '#A9B6D3', border: '#24324F', accent: '#AFCBFF', onAccent: '#0B1D42' }, Ember: { bg: '#150B08', surface: '#25140F', text: '#FFF7F2', muted: '#D0B3A6', border: '#43271E', accent: '#FFB088', onAccent: '#3A1406' }, Orchid: { bg: '#130A17', surface: '#211328', text: '#FCF5FF', muted: '#C6AED0', border: '#3B2447', accent: '#EDB8FF', onAccent: '#35104A' } };
+  const themes = () => el('div', { className: 'themes' }, Object.entries(THEMES).map(([name, t]) => { const dot = el('i'); dot.style.background = `linear-gradient(135deg,${t.bg} 50%,${t.accent} 50%)`; return el('button', { type: 'button', onclick: () => { Object.assign(draft.theme, t); changed(); form(); } }, dot, name); }));
+  function contrast() {
+    const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+    const t = draft.theme, hard = [['Text', t.text, t.bg], ['Quiet text', t.muted, t.bg], ['Accent', t.accent, t.bg], ['Text on accent', t.onAccent, t.accent]].filter(([, a, b]) => ratio(a, b) < 4.5).map(([n]) => n);
+    return el('p', { id: 'contrast', className: hard.length ? 'warn' : 'dim', textContent: hard.length ? `Hard to read: ${hard.join(', ')}. Make the colors further apart.` : 'Every text color is easy to read.' });
+  }
+
+  let ids = 0;
+  // Saves what was typed. `f` describes the field, `key` says where it lives in the draft.
+  function field(f, key) {
+    const id = 'f' + ++ids, now = get(draft, key);
+    const put = (v) => { set(draft, key, v); changed(); if (f.type === 'color') $('contrast')?.replaceWith(contrast()); };
+    const wrap = (cls, ...kids) => { const n = el('div', { className: 'f ' + cls }, ...kids); n.dataset.key = key; return n; };
+    const label = (more) => el('label', { htmlFor: id }, f.name, more);
+    switch (f.type) {
+      case 'switch': return wrap('sw', el('input', { type: 'checkbox', id, checked: now, onchange: (e) => put(e.target.checked) }), label());
+      case 'color': {
+        const text = el('input', { type: 'text', value: now, 'aria-label': f.name + ' code', maxLength: 7, oninput: (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { pick.value = e.target.value; put(e.target.value.toUpperCase()); } }, onblur: () => { text.value = get(draft, key); } });
+        const pick = el('input', { type: 'color', id, value: now, oninput: (e) => { text.value = e.target.value.toUpperCase(); put(text.value); } });
+        return wrap('col', pick, label(), text);
+      }
+      case 'range': { const out = el('span', { textContent: now }); return wrap('', label(out), el('div', { className: 'row' }, el('input', { type: 'range', id, min: f.min, max: f.max, value: now, oninput: (e) => { out.textContent = e.target.value; put(Number(e.target.value)); } }))); }
+      case 'choice': return wrap('', label(), el('select', { id, onchange: (e) => put(e.target.value) }, f.choices.map(([v, words]) => el('option', { value: v, textContent: words, selected: v === now }))));
+      case 'lines': return wrap('', label(), el('textarea', { id, value: (now || []).join('\n'), oninput: (e) => put(e.target.value.split('\n').map((l) => l.trim()).filter(Boolean)) }));
+      case 'code': return wrap('', label(), ...(key.startsWith('pages.') && !now ? [starters(key)] : []), code(now || '', f.lang, put, id));
+      case 'image': {
+        const img = el('img', { alt: '' }), show = () => { const v = get(draft, key); img.hidden = !v; if (v) img.src = /^https?:/.test(v) ? v : `/preview/draft/${state.pass}/${v.replace(/^\//, '')}`; };
+        const input = el('input', { type: 'text', id, value: now || '', oninput: (e) => { put(e.target.value.trim()); show(); } });
+        show();
+        return wrap('', label(), el('div', { className: 'pic' }, img, input, el('button', { type: 'button', className: 'ring', textContent: 'Choose', onclick: () => choose((v) => { input.value = v; put(v); show(); }) })));
+      }
+      case 'sections': return wrap('', now.map((s, i) => { const at = `${key}.${i}`; const n = el('div', { className: 'item' }, el('div', { className: 'top' }, el('div', { className: 'row edit', style: 'padding:.5rem .7rem;flex-wrap:nowrap' }, el('input', { type: 'checkbox', checked: s.on, 'aria-label': `Show ${SECTIONS[s.id]}`, onchange: (e) => { s.on = e.target.checked; changed(); } }), el('input', { type: 'text', value: s.title, 'aria-label': `Heading for ${SECTIONS[s.id]}`, oninput: (e) => { s.title = e.target.value; changed(); } })), ...movers(now, i))); n.dataset.key = at; return n; }));
+      case 'list': return list(f, key, now);
+      default: {
+        const left = f.count && el('span', { textContent: `${(now || '').length} of about ${f.count}` });
+        const input = el(f.type === 'long' ? 'textarea' : 'input', { id, value: now || '', maxLength: f.max || 1000, placeholder: f.hint || '', oninput: (e) => { put(e.target.value); if (left) left.textContent = `${e.target.value.length} of about ${f.count}`; } });
+        if (f.type === 'email') { input.type = 'email'; } if (f.type === 'url') { input.inputMode = 'url'; input.setAttribute('autocapitalize', 'off'); input.setAttribute('list', 'places'); }
+        return wrap('', label(left), input);
+      }
+    }
+  }
+  function movers(items, i, key) {
+    const move = (to) => { const [x] = items.splice(i, 1); items.splice(to, 0, x); if (key) { const a = openItems.has(`${key}.${i}`), b = openItems.has(`${key}.${to}`); openItems[b ? 'add' : 'delete'](`${key}.${i}`); openItems[a ? 'add' : 'delete'](`${key}.${to}`); } changed(); form(); };
+    const b = (name, words, to, off) => { const n = el('button', { type: 'button', title: words, 'aria-label': words, disabled: off, onclick: () => move(to) }); n.append(icon(name)); return n; };
+    return [b('up', 'Move up', i - 1, i === 0), b('down', 'Move down', i + 1, i === items.length - 1)];
+  }
+  function list(f, key, items) {
+    const add = (item) => { items.push(item); PANELS.length && openItems.add(`${key}.${items.length - 1}`); changed(); form(); };
+    const out = el('div', { className: 'f' }, items.map((item, i) => {
+      const at = `${key}.${i}`, open = openItems.has(at), name = el('button', { type: 'button', className: 'name', 'aria-expanded': String(open), textContent: item[f.label] || `Untitled ${f.one}`, onclick: () => { openItems[open ? 'delete' : 'add'](at); form(); if (panel.id === 'pages') showDraft(true); } });
+      const copy = el('button', { type: 'button', title: 'Duplicate', 'aria-label': 'Duplicate', disabled: items.length >= f.max, onclick: () => { const twin = structuredClone(item); if ('slug' in twin) twin.slug = ''; twin[f.label] += ' copy'; items.splice(i + 1, 0, twin); shiftOpen(key, i + 1, 1); changed(); form(); } }); copy.append(icon('copy'));
+      const bin = el('button', { type: 'button', title: 'Remove', 'aria-label': 'Remove', onclick: () => { items.splice(i, 1); openItems.delete(at); shiftOpen(key, i + 1, -1); changed(); form(); toast('Removed. Undo brings it back'); } }); bin.append(icon('bin'));
+      const n = el('div', { className: 'item' }, el('div', { className: 'top' }, name, ...movers(items, i, key), copy, bin), open ? el('div', { className: 'in' }, f.fields.map((x) => field(x, `${at}.${x.key}`))) : null);
+      n.dataset.key = at;
+      n.addEventListener('input', () => { name.textContent = item[f.label] || `Untitled ${f.one}`; });
+      return n;
+    }), el('p', {}, el('button', { type: 'button', className: 'ring', textContent: `Add a ${f.one}`, disabled: items.length >= f.max, onclick: () => add(Object.fromEntries(f.fields.map((x) => [x.key, x.type === 'switch' ? x.key === 'on' : x.type === 'lines' ? [] : '']))) })));
+    out.dataset.key = key;
+    return out;
+  }
+  function shiftOpen(key, from, by) { const mine = [...openItems].filter((k) => k.startsWith(key + '.') && Number(k.slice(key.length + 1)) >= from); mine.forEach((k) => openItems.delete(k)); mine.forEach((k) => openItems.add(`${key}.${Number(k.slice(key.length + 1)) + by}`)); }
+
+  const STARTERS = {
+    'Text page': '<section class="np-page-head">\n  <h1>Page title</h1>\n  <p class="np-lede">One line on what this page is for.</p>\n</section>\n<section class="np-band np-band-first">\n  <h2>First heading</h2>\n  <p>Write here.</p>\n</section>\n',
+    'Landing page': '<section class="np-hero">\n  <h1>Say the main thing.</h1>\n  <p>Then one sentence that backs it up.</p>\n  <div class="np-actions">\n    <a class="np-btn np-btn-primary" href="/video">Watch the work</a>\n    <a class="np-btn" href="mailto:owl@nightpeakstudio.com">Say hello</a>\n  </div>\n</section>\n',
+    'List of links': '<section class="np-page-head">\n  <h1>Links</h1>\n</section>\n<section class="np-band np-band-first np-rows">\n  <a class="np-row" href="/video"><h3>Video</h3><p class="np-meta">Edits and reels</p></a>\n  <a class="np-row" href="/blog"><h3>Blog</h3><p class="np-meta">Stories</p></a>\n</section>\n',
+  };
+  const starters = (key) => el('div', { className: 'themes', style: 'margin:0 0 .6rem' }, Object.entries(STARTERS).map(([name, html]) => el('button', { type: 'button', style: 'padding:.4rem .9rem', textContent: name, onclick: () => { set(draft, key, html.replace('owl@nightpeakstudio.com', draft.brand.email)); changed(); form(); } })));
+
+  // ---------- Code ----------
+  const TOKENS = { html: /(<!--[\s\S]*?-->)|("[^"\n]*"|'[^'\n]*')|(<\/?[\w-]+|\/?>)|(&\w+;)/g, css: /(\/\*[\s\S]*?\*\/)|("[^"\n]*"|'[^'\n]*')|(@[\w-]+|--[\w-]+|[\w-]+(?=\s*:))|(#[\da-f]{3,8}\b|\b\d[\d.]*(?:px|rem|em|%|vh|vw|s|ms|fr|deg)?)/gi, js: /(\/\*[\s\S]*?\*\/|(?<!:)\/\/.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|return|if|else|for|while|new|async|await|try|catch|throw|class|true|false|null|undefined|typeof|of|in)\b|\b(\d[\d.]*)\b/g };
+  function code(value, lang, put, id) {
+    const pre = el('pre', { 'aria-hidden': 'true' }), area = el('textarea', { id, value, spellcheck: false, wrap: 'off' });
+    area.setAttribute('autocapitalize', 'off'); area.setAttribute('autocorrect', 'off');
+    const paint = () => {
+      const text = area.value, parts = []; let at = 0;
+      if (text.length < 60000) for (const m of text.matchAll(TOKENS[lang])) { parts.push(text.slice(at, m.index), el('span', { className: m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n', textContent: m[0] })); at = m.index + m[0].length; }
+      pre.replaceChildren(...parts, text.slice(at) + '\n ');
+    };
+    area.oninput = () => { paint(); put(area.value); };
+    area.onkeydown = (e) => {
+      const { selectionStart: s, value: v } = area;
+      if (e.key === 'Escape') { area.blur(); return; } // Leaves the box, since Tab types a tab here.
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+      if (e.key === 'Enter' && !e.isComposing) { const pad = v.slice(v.lastIndexOf('\n', s - 1) + 1, s).match(/^\s*/)[0]; e.preventDefault(); document.execCommand('insertText', false, '\n' + pad + (/[{([]$/.test(v.slice(0, s).trimEnd()) ? '  ' : '')); }
+    };
+    paint();
+    return el('div', { className: 'code' }, el('div', {}, pre, area));
+  }
+  function whole() {
+    let text = JSON.stringify(draft, null, 2);
+    const say = el('p', { className: 'bad', role: 'alert' });
+    return el('fieldset', {}, el('legend', { textContent: 'Everything as JSON' }), el('p', { className: 'dim', textContent: 'The whole draft in one place. Change anything, then apply it.' }), code(text, 'js', (v) => { text = v; }, 'whole'), say,
+      el('p', {}, el('button', { type: 'button', className: 'ring', textContent: 'Apply to the draft', onclick: async () => { let next; say.textContent = ''; try { next = JSON.parse(text); } catch (e) { say.textContent = 'That is not valid JSON: ' + e.message; return; } await replaceDraft(next, 'Applied to the draft'); } })));
+  }
+  // Swaps the whole draft. The server checks it, and the page shows what the server kept.
+  async function replaceDraft(next, words) {
+    draft = next; dirty = true; await save();
+    if (dirty) { if (undo.length || lastSaved) draft = JSON.parse(lastSaved || undo.at(-1)); dirty = false; toast($('saved').textContent); route(); return; }
+    draft = structuredClone(state.site.draft); toast(words); route(); showDraft(true);
+  }
+
+  // ---------- Publishing ----------
+  $('publish').onclick = run(async () => {
+    await save();
+    if (dirty) return toast('Your last change has not saved yet.');
+    const wrong = state.site.problems || [], list = differences(draft, live), first = !state.site.everPublished;
+    if (wrong.length) return dialog('Fix this first', el('ul', { className: 'plain lines' }, wrong.map((w) => el('li', {}, el('span', { textContent: w.message }), el('button', { className: 'ring', textContent: 'Show me', onclick: () => { $('box').close(); go(w.panel, w.field); } })))), el('div', { className: 'go' }, shut('Close')));
+    const words = el('input', { id: 'words', type: 'text', maxLength: 120, placeholder: 'New reel section, shorter intro' });
+    const names = [...new Set(list.map((d) => `${d.panel.name}: ${d.group.fields.length === 1 ? d.group.name : d.field.name}`))];
+    dialog('Publish the site?', first ? el('p', { textContent: 'From now on, the site’s words, colors and pages come from here instead of config.js. It will look the same apart from what you changed.' }) : null, list.length ? el('ul', { className: 'plain lines' }, names.slice(0, 12).map((n) => el('li', { textContent: n })), names.length > 12 ? el('li', { className: 'dim', textContent: `and ${names.length - 12} more` }) : null) : null,
+      state.open ? null : el('p', { className: 'dim', textContent: 'The site is closed, so visitors will see this once you open it.' }),
+      el('div', { className: 'f' }, el('label', { htmlFor: 'words', textContent: 'A note for the history, if you like' }), words),
+      el('div', { className: 'go' }, el('button', { className: 'pill', textContent: 'Publish', onclick: run(async () => { take(await call('POST', 'publish', { version, note: words.value })); live = structuredClone(state.site.draft); draft = structuredClone(live); $('box').close(); status(''); toast(state.open ? 'Published. It is live now' : 'Published'); await refresh(); route(); }) }), shut(),
+        first || !list.length ? null : el('button', { className: 'ring', textContent: 'Throw these changes away', onclick: run(async () => { undo.push(JSON.stringify(draft)); take(await call('POST', 'discard')); draft = structuredClone(state.site.draft); live = structuredClone(draft); $('box').close(); toast('Back to the live version'); route(); showDraft(true); }) })));
+  });
+
+  // ---------- History ----------
+  async function historyView() {
+    const box = el('div', {}, el('p', { className: 'dim', textContent: 'Loading' }));
+    $('view').replaceChildren(el('h1', { textContent: 'History' }), el('p', { className: 'dim', textContent: 'Every time the site is published, a full copy is kept here. The latest 100 stay.' }), box);
+    const { versions } = await call('GET', 'versions');
+    box.replaceChildren(versions.length ? el('ul', { className: 'plain lines' }, versions.map((v, i) => el('li', {}, el('span', {}, el('b', { textContent: v.note || 'Published' }), el('small', { textContent: when(v.at) + (i ? '' : ', live now') })), el('button', { className: 'ring', textContent: 'Look at it', onclick: run(async () => {
+      const { content } = await call('GET', 'version?at=' + encodeURIComponent(v.at)), list = differences(content, draft);
+      dialog(v.note || 'Published ' + when(v.at), list.length ? el('p', { textContent: 'Bringing it back changes these parts of your draft:' }) : el('p', { textContent: 'Your draft already matches this version.' }), el('ul', { className: 'plain lines' }, list.map((d) => el('li', { textContent: `${d.panel.name}: ${d.field.name}` }))), el('p', { className: 'dim', textContent: 'Nothing changes for visitors until you publish.' }),
+        el('div', { className: 'go' }, el('button', { className: 'pill', disabled: !list.length, textContent: 'Bring it back to the draft', onclick: run(async () => { $('box').close(); await replaceDraft(content, 'Brought back. Publish when you are ready'); location.hash = '#site'; }) }), shut('Close')));
+    }) })))) : el('p', { textContent: 'Nothing has been published from here yet.' }));
+  }
+
+  // ---------- Pictures ----------
+  let pictures = null;
+  const address = (key) => 'https://media.nightpeakstudio.com/' + key;
+  async function shrink(file) {
+    if (/^image\/(png|webp|jpeg)$/.test(file.type) && file.size < 4e5) return file;
+    const bitmap = await createImageBitmap(file).catch(() => { throw new Error(`${file.name} could not be opened as a picture.`); });
+    const k = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height)), canvas = el('canvas', { width: Math.round(bitmap.width * k), height: Math.round(bitmap.height * k) });
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const make = (type) => new Promise((done) => canvas.toBlob(done, type, .86));
+    let out = await make('image/webp');
+    if (out.type !== 'image/webp') out = await make(file.type === 'image/png' ? 'image/png' : 'image/jpeg'); // Safari can't write WebP.
+    return out.size < file.size || !/^image\/(png|webp|jpeg)$/.test(file.type) ? out : file;
+  }
+  let after = null;
+  async function upload(files) {
+    let key;
+    for (const [i, file] of [...files].entries()) { toast(files.length > 1 ? `Uploading ${i + 1} of ${files.length}` : 'Uploading'); ({ key } = await call('PUT', 'image?name=' + encodeURIComponent(file.name), await shrink(file))); }
+    pictures = null; toast(files.length > 1 ? 'Pictures added' : 'Picture added');
+    return key;
+  }
+  $('file').onchange = async () => { const files = [...$('file').files], then = after; $('file').value = ''; after = null; if (!files.length) return; try { const key = await upload(files); if (then) then(key); else if (location.hash === '#pictures') picturesView(); } catch (e) { toast(e.message); } };
+  async function picturesView() {
+    const grid = el('div', { className: 'grid' }), drop = el('button', { className: 'drop', textContent: 'Drop pictures here, or press to choose', onclick: () => { after = null; $('file').click(); } });
+    $('view').replaceChildren(el('h1', { textContent: 'Pictures' }), el('p', { className: 'dim', textContent: 'For the site and your own pages. Big ones are made smaller on the way in. Blog photos stay with their stories.' }), drop, grid);
+    pictures ||= (await call('GET', 'images')).images;
+    grid.replaceChildren(...pictures.map((p) => el('div', { className: 'shot' }, el('img', { src: '/' + p.key, alt: '', loading: 'lazy' }), el('b', { textContent: p.key.slice(7), title: p.key.slice(7) }), el('div', { className: 'row' }, el('button', { textContent: 'Copy address', onclick: run(async () => { await navigator.clipboard.writeText(address(p.key)); toast('Address copied'); }) }), el('button', { textContent: 'Delete', onclick: () => dialog('Delete this picture?', el('p', { textContent: 'It can’t be brought back. Anything outside this site that uses its address will lose it.' }), el('div', { className: 'go' }, el('button', { className: 'pill', textContent: 'Delete', onclick: run(async () => { await call('DELETE', 'image?key=' + encodeURIComponent(p.key)); $('box').close(); pictures = null; picturesView(); }) }), shut())) }), el('span', { textContent: size(p.bytes) })))));
+  }
+  for (const type of ['dragover', 'dragleave', 'drop']) addEventListener(type, (e) => { if (location.hash !== '#pictures') return; e.preventDefault(); document.body.classList.toggle('over', type === 'dragover'); if (type === 'drop' && e.dataTransfer.files.length) upload(e.dataTransfer.files).then(picturesView, (err) => toast(err.message)); });
+  async function choose(done) {
+    const pick = (v) => { $('box').close(); done(v); }, grid = el('div', { className: 'grid', style: 'grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))' });
+    dialog('Choose a picture', el('button', { type: 'button', className: 'drop', textContent: 'Upload a new one', onclick: () => { after = (key) => pick(address(key)); $('file').click(); } }), grid, el('div', { className: 'go' }, shut()));
+    try { pictures ||= (await call('GET', 'images')).images; } catch (e) { return toast(e.message); }
+    const own = ['site-nightpeak.webp', 'site-liberty-ascent.webp', 'site-curbcode.svg', 'logo-mark-144.webp'].map((n) => ({ name: n, value: 'assets/images/' + n, src: `/preview/draft/${state.pass}/assets/images/${n}` }));
+    grid.append(...[...pictures.map((p) => ({ name: p.key.slice(7), value: address(p.key), src: '/' + p.key })), ...own].map((p) => el('div', { className: 'shot' }, el('button', { type: 'button', className: 'open', 'aria-label': p.name, onclick: () => pick(p.value) }, el('img', { src: p.src, alt: '' })))));
+  }
+
+  // ---------- Insights ----------
+  let days = 30;
+  const total = (rows) => rows.reduce((n, r) => n + r.n, 0);
+  const pretty = (day) => new Date(day + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  function bars(rows, one) {
+    // Long ranges are grouped by week, so each bar stays wide enough to read.
+    const group = rows.length > 100 ? 7 : 1, data = [];
+    for (let i = rows.length; i > 0; i -= group) { const part = rows.slice(Math.max(0, i - group), i); data.unshift({ name: group > 1 && part.length > 1 ? `${pretty(part[0].day)} to ${pretty(part.at(-1).day)}` : pretty(part[0].day), n: total(part) }); }
+    const W = Math.min(600, innerWidth - 32), H = 170, top = Math.max(4, ...data.map((d) => d.n)), w = (W - 34) / data.length, ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'), tip = el('div', { className: 'tip', hidden: true });
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${count(total(rows), one)} from ${pretty(rows[0].day)} to ${pretty(rows.at(-1).day)}`);
+    const add = (tag, a, text) => { const n = document.createElementNS(ns, tag); for (const k in a) n.setAttribute(k, a[k]); if (text != null) n.textContent = text; svg.append(n); return n; };
+    const y = (n) => 146 - (n / top) * 134;
+    for (const n of [0, Math.round(top / 2), top]) { add('line', { x1: 34, x2: W, y1: y(n), y2: y(n) }); add('text', { x: 26, y: y(n) + 4, 'text-anchor': 'end' }, n); }
+    data.forEach((d, i) => {
+      const x = 34 + i * w, hit = add('rect', { class: 'hit', x, y: 0, width: w, height: 146 }), thick = Math.max(1, Math.min(24, w - 2)), h = 146 - y(d.n);
+      if (d.n) add('rect', { class: 'b', x: x + (w - thick) / 2, y: y(d.n), width: thick, height: h, rx: Math.min(3, thick / 2, h) }); else add('rect', { class: 'b', x, y: 0, width: 0, height: 0 });
+      hit.addEventListener('pointerenter', () => { tip.textContent = `${d.name}: ${count(d.n, one)}`; tip.hidden = false; const box = svg.getBoundingClientRect(), r = hit.getBoundingClientRect(); tip.style.left = Math.min(box.width - 70, Math.max(70, r.left - box.left + r.width / 2)) + 'px'; tip.style.top = (y(d.n) / H) * box.height + 'px'; });
+      hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+    });
+    add('text', { x: 34, y: 166 }, data[0].name.split(' to ')[0]); add('text', { x: W, y: 166, 'text-anchor': 'end' }, pretty(rows.at(-1).day));
+    return el('div', { className: 'chart' }, svg, tip);
+  }
+  const asTable = (rows, one) => el('details', { className: 'table' }, el('summary', { textContent: 'Show as a table' }), el('div', {}, el('table', {}, el('tr', {}, el('th', { textContent: 'Day' }), el('th', { textContent: one })), [...rows].reverse().map((r) => el('tr', {}, el('td', { textContent: pretty(r.day) }), el('td', { textContent: r.n }))))));
+  function rank(title, rows, name, none) { const top = Math.max(1, ...rows.map((r) => r.n)); return el('section', {}, el('h2', { textContent: title }), rows.length ? el('ul', { className: 'plain rank' }, rows.map((r) => { const i = el('i'); i.style.width = (r.n / top) * 100 + '%'; return el('li', {}, el('span', { textContent: name(r) }), el('span', { textContent: r.n.toLocaleString() }), i); })) : el('p', { className: 'dim', textContent: none })); }
+  async function insights() {
+    const box = el('div', {}, el('p', { className: 'dim', textContent: 'Loading' }));
+    $('view').replaceChildren(el('div', { className: 'row apart' }, el('h1', { textContent: 'Insights', style: 'font-size:clamp(2.2rem,4.4vw,3.6rem)' }), el('div', { className: 'row' }, [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, 'A year']].map(([n, words]) => el('button', { className: 'ring', 'aria-pressed': String(n === days), textContent: words, onclick: () => { days = n; insights(); } })))), box);
+    const asked = days, d = await call('GET', 'insights?days=' + days);
+    if (asked !== days) return;
+    if (d.failed) { box.replaceChildren(el('p', { className: 'bad', textContent: 'Some counts could not be read. Try again in a moment.' })); return; }
+    const versus = (now, was) => (!was ? `${was} in the ${days} days before` : now === was ? `The same as the ${days} days before` : `${now > was ? 'Up' : 'Down'} from ${was.toLocaleString()} in the ${days} days before`);
+    const half = (words, one, rows, was) => el('section', {}, el('h2', { textContent: words }), el('p', { className: 'total', textContent: total(rows).toLocaleString() }), el('p', { className: 'dim', textContent: versus(total(rows), was) }), bars(rows, one), asTable(rows, words));
+    const story = new Map(state.stories.map((s) => [s.id, s.title])), video = new Map(state.videos.map((v) => [v.key, v.title]));
+    box.replaceChildren(el('div', { className: 'halves', style: 'border:0' }, half('Story views', 'view', d.views, d.before.views), half('Video plays', 'play', d.plays, d.before.plays)),
+      el('div', { className: 'halves' }, rank('Most read', d.stories, (r) => story.get(r.id) || 'Deleted story', 'No story views in this time.'), rank('Most played', d.videos, (r) => video.get(r.key) || 'Deleted video', 'No plays in this time.')),
+      el('div', { className: 'halves' }, rank('Where readers come from', d.sources, (r) => r.source, 'No story views in this time.'), storageBox(d)),
+      el('p', { className: 'dim', textContent: 'Only daily totals are kept, nothing about the people behind them. Plays count when a video plays with sound.' }));
+  }
+  function storageBox(d) { const i = el('i'); i.style.width = Math.max(.5, (d.usedBytes / d.maxBytes) * 100) + '%'; return el('section', {}, el('h2', { textContent: 'Storage' }), el('div', { className: 'meter' }, i), el('p', { textContent: `${size(d.usedBytes)} of ${size(d.maxBytes)} used` })); }
+
+  // ---------- Settings ----------
+  function settings() {
+    const names = { 1: '1 hour', 12: '12 hours', 168: '7 days', 720: '30 days' };
+    $('view').replaceChildren(el('h1', { textContent: 'Settings' }),
+      el('div', { className: 'halves', style: 'border:0' },
+        el('section', {}, el('h2', { textContent: 'Password and sign-ins' }), el('div', { className: 'f' }, el('label', { htmlFor: 'hours', textContent: 'Ask for the password again after' }), el('select', { id: 'hours', onchange: run(async (e) => { state.hours = (await call('PUT', 'security', { hours: Number(e.target.value) })).hours; toast('Saved. It applies from the next sign-in'); }) }, state.choices.map((h) => el('option', { value: h, textContent: names[h], selected: h === state.hours })))),
+          el('p', { className: 'dim', textContent: 'The control center, videos and blog editor all sit behind the same password. Without it, visitors only see the sign-in box.' }),
+          el('div', { className: 'row' }, el('button', { className: 'ring', textContent: 'Sign out', onclick: run(async () => { await save(); await fetch('/write/api/signout', { method: 'POST' }); location.reload(); }) }), el('button', { className: 'ring', textContent: 'Sign out every device', onclick: run(async () => { await save(); await call('POST', 'signout-everywhere'); location.reload(); }) }))),
+        el('section', {}, el('h2', { textContent: 'Backup' }), el('p', { className: 'dim', textContent: 'One file with the site’s content, every story and the video list. The video and photo files themselves are not in it.' }), el('div', { className: 'row' }, el('button', { className: 'ring', textContent: 'Download a backup', onclick: run(backup) }), el('button', { className: 'ring', textContent: 'Load site content from a backup', onclick: restore })), el('h2', { style: 'margin-top:2.4rem', textContent: 'Visitors' }), el('p', { textContent: state.open ? 'The site is open.' : 'The site is closed.' }), el('button', { className: 'ring', textContent: state.open ? 'Close the site' : 'Open the site', disabled: state.open === null, onclick: askOpen }))),
+      el('div', { className: 'halves', style: 'grid-template-columns:minmax(0,1fr)' }, el('section', {}, el('h2', { textContent: 'Activity' }), log(100))));
+  }
+  async function backup() {
+    await save();
+    const read = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error('Part of the backup could not be read, so nothing was saved. Please try again.'); return r.json(); };
+    const [blog, videos] = await Promise.all([read('/write/api/export'), read('/api/library')]);
+    const file = new Blob([JSON.stringify({ kind: 'nightpeak-backup', at: new Date().toISOString(), site: { draft, live: state.site.everPublished ? live : null }, blog, videos: videos.library }, null, 2)], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(file), download: `nightpeak-backup-${new Date().toLocaleDateString('en-CA')}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+  function restore() {
+    const input = el('input', { type: 'file', accept: '.json,application/json', onchange: async () => { try { const data = JSON.parse(await input.files[0].text()); if (data.kind !== 'nightpeak-backup' || !data.site?.draft) throw 0; await replaceDraft(data.site.draft, 'Loaded into the draft. Look it over, then publish'); location.hash = '#site'; } catch { toast('That file is not a Nightpeak backup.'); } } });
+    input.click();
+  }
+
+  // ---------- Find ----------
+  let hits = [], at = 0;
+  const KEY = mac ? '⌘' : 'Ctrl ';
+  document.querySelector('#search kbd').textContent = KEY + 'K';
+  function everything() {
+    const to = (hash) => () => { location.hash = hash; };
+    const fields = PANELS.flatMap((p) => [[p.name, 'Site', to('#site/' + p.id)], ...p.groups.flatMap((g) => g.fields.flatMap((f) => f.type === 'list' ? (get(draft, f.key) || []).map((x, i) => [x[f.label] || 'Untitled', p.name, () => go(p.id, `${f.key}.${i}`)]) : [[f.name, p.name, () => go(p.id, f.key)]]))]);
+    return [['Publish', 'Action', () => $('publish').disabled ? toast('Everything is published already.') : $('publish').click()], [state.open ? 'Close the site' : 'Open the site', 'Action', askOpen], ['Undo', 'Action', () => step(undo, redo)], ['Download a backup', 'Action', run(backup)], ['Upload a picture', 'Action', () => { location.hash = '#pictures'; after = null; $('file').click(); }],
+      ['Videos', 'Go to', () => { location.href = '/studio'; }], ['Blog', 'Go to', () => { location.href = '/write'; }], ...['home', 'pictures', 'insights', 'history', 'settings'].map((h) => [h[0].toUpperCase() + h.slice(1), 'Go to', to('#' + h)]),
+      ...fields, ...state.stories.map((s) => [s.title || 'Untitled', 'Story', () => { location.href = '/write#' + s.id; }]), ...state.videos.map((v) => [v.title, 'Video', () => { location.href = '/studio'; }])];
+  }
+  function drawHits() {
+    const words = $('ask').value.toLowerCase().split(/\s+/).filter(Boolean);
+    hits = everything().filter(([a, b]) => words.every((w) => (a + ' ' + b).toLowerCase().includes(w))).slice(0, 40);
+    at = Math.min(Math.max(at, 0), Math.max(0, hits.length - 1));
+    $('hits').replaceChildren(...(hits.length ? hits.map(([a, b, work], i) => el('li', { role: 'option', id: 'hit' + i, 'aria-selected': String(i === at), onclick: () => { $('find').close(); work(); } }, el('span', { textContent: a }), el('small', { textContent: b }))) : [el('li', { className: 'dim', textContent: 'Nothing matches that.' })]));
+    $('ask').setAttribute('aria-activedescendant', 'hit' + at); $('hit' + at)?.scrollIntoView({ block: 'nearest' });
+  }
+  function find() { $('ask').value = ''; at = 0; $('find').showModal(); drawHits(); }
+  $('search').onclick = find;
+  $('ask').oninput = () => { at = 0; drawHits(); };
+  $('ask').onkeydown = (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at += e.key === 'ArrowDown' ? 1 : -1; drawHits(); } if (e.key === 'Enter') { e.preventDefault(); const hit = hits[at]; if (hit) { $('find').close(); hit[2](); } } };
+  $('find').onclick = (e) => { if (e.target === $('find')) $('find').close(); };
+  addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey) || !state || document.querySelector('dialog[open]')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'k') { e.preventDefault(); find(); }
+    if (k === 's') { e.preventDefault(); save(); }
+    if (k === 'enter' && !$('publish').disabled) { e.preventDefault(); $('publish').click(); }
+    // Inside a box, undo belongs to the text being typed.
+    if (k === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); if (e.shiftKey) step(redo, undo); else step(undo, redo); }
+  });
+
+  // ---------- Start ----------
+  function route() {
+    const [name, id] = (location.hash.slice(1) || 'home').split('/');
+    document.querySelectorAll('.tabs a').forEach((a) => (a.getAttribute('href') === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelector('.tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (name === 'site') return site(id);
+    $('view').className = ''; scrollTo(0, 0);
+    const view = { home, pictures: picturesView, insights, history: historyView, settings }[name] || home;
+    Promise.resolve(view()).catch((e) => $('view').append(el('p', { className: 'bad', textContent: e.message })));
+  }
+  async function refresh() { const next = await call('GET', 'state'); state = { ...next, site: { ...next.site, version } }; }
+  addEventListener('hashchange', () => state && route());
+  addEventListener('beforeunload', (e) => { if (dirty || busy) { save(); e.preventDefault(); } });
+  call('GET', 'state').then((s) => {
+    state = s; draft = structuredClone(s.site.draft); live = structuredClone(s.site.live || null); version = s.site.version; lastSaved = JSON.stringify(draft);
+    document.body.append(el('datalist', { id: 'places' }, ['/', '/video', '/websites', '/blog', '/resume', '#about', ...draft.pages.map((p) => '/' + p.slug)].map((v) => el('option', { value: v }))));
+    bar(); route();
+  }).catch((e) => $('view').replaceChildren(el('p', { className: 'bad', textContent: e.message })));
+})();
+</script>
+</body>
+</html>

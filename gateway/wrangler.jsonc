@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nightpeak-upgrade-page",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Sits in front of the website only. media.nightpeakstudio.com is not covered.
+  "routes": [{ "pattern": "nightpeakstudio.com/*", "zone_name": "nightpeakstudio.com" }],
+
+  // The website's files, and the backend that serves the blog and fills in what the control center published.
+  "services": [
+    { "binding": "SITE", "service": "maintenance-mode" },
+    { "binding": "BLOG", "service": "nightpeak-video-host" }
+  ],
+
+  // Remembers whether the upgrades page is on. The control center changes the same setting.
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "c228d0886af046f08ec458888ebf0faf" }],
+
+  // Slows down password guessing.
+  "ratelimits": [{ "name": "SIGN_INS", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }],
+
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.webp"], "fallthrough": false }
+  ]
+
+  // The password is a secret named SITE_PASSWORD. Never write it in this file.
+}

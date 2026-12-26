@@ -1,4 +1,21 @@
-# Nightpeak video host
+# Nightpeak backend
+
+One Worker (`nightpeak-video-host`) runs the control center, the video studio, the blog and the public site's content.
+
+| File | What it does |
+|---|---|
+| `src/index.js` | Sends each address to the right part. Nothing of the backend is sent before the password. |
+| `src/fields.js` | Every editable field. The forms, checks and starting values come from this list. |
+| `src/content.js` | Draft, live copy, versions and checks. Stored in the private `nightpeak-blog` bucket under `_site/`. |
+| `src/site.js` | Fills the site's pages with what was published, and draws previews. |
+| `src/control.js`, `src/control.html` | The control center and its requests. |
+| `src/auth.js`, `src/gate.html`, `src/activity.js` | The password, sign-ins and the activity record. |
+
+`../gateway` is the Worker in front of nightpeakstudio.com. It shows the upgrades page while the site is closed, and sends pages here when it is open. If this Worker fails, it serves the site from its files.
+
+A push to `main` publishes neither Worker. Deploy the backend first, then the gateway: `npx wrangler deploy` in each folder.
+
+# Video host
 
 Stores the site's videos in Cloudflare R2 and serves them from `media.nightpeakstudio.com`.
 Upload at `/studio`, section by section. The site reads `/library.json`, so videos appear without editing `config.js`.

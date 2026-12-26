@@ -7,6 +7,12 @@ Ready-to-deploy $0/month multi-page site for **nightpeakstudio.com**.
 2. **Design & Configure**: Open `index.html?design=1` in your browser (or press `Shift + D`) on your own computer to preview the announcement strip, logo and background video. Click **Copy config.js** to copy the updated settings. Add your Cloudflare video URLs and website links in `config.js`.
 3. **Deploy Free on Cloudflare Pages**: Go to Cloudflare Dashboard → **Workers & Pages → Create → Pages → Direct Upload** (or connect a GitHub repo), upload this folder, and attach `nightpeakstudio.com`.
 
+## Control center
+
+`https://media.nightpeakstudio.com/control` runs everything: the site's words, menu, colors, pages and code, plus videos, the blog, pictures, view counts, history and opening or closing the site. One password covers all of it.
+
+**Once the site has been published from the control center, it comes from there and not from `config.js`.** `config.js` and the words in the HTML pages are the starting point, and what visitors get if the backend is ever down. Layout, CSS and scripts still come from this repository. To make something new editable, add it to `video-host/src/fields.js`.
+
 ## Edit and preview locally
 
 Upload videos at `https://media.nightpeakstudio.com/studio`. Add each one to the section where it should show, and it appears there by itself (setup is in `video-host/README.md`).

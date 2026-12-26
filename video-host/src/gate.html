@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#061513">
+<title>Sign in | Nightpeak Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..800&family=Inter:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;align-items:center;background:#061513 url("/blog/peak.svg?s=wide&t=Nightpeak") center bottom/cover;color:#F3FBF8;font:400 1rem/1.5 Inter,system-ui,sans-serif;color-scheme:dark}
+form{width:min(25rem,100% - 2rem);margin:2rem max(1rem,8vw);padding:2rem;background:#061513;border-radius:22px}
+h1{font:640 3.2rem/.95 Anybody,system-ui,sans-serif;font-stretch:88%;letter-spacing:-.045em;margin:0 0 1.6rem}
+label{display:block;color:#A3C2BA;margin-bottom:.4rem}
+input{width:100%;font:inherit;color:inherit;background:none;border:1px solid #37605A;border-radius:12px;padding:.8rem 1rem}
+button{width:100%;font:600 1rem Inter,system-ui,sans-serif;margin-top:1rem;padding:.9rem;border:0;border-radius:99px;background:#B8FFE9;color:#06302A;cursor:pointer}
+button:hover{background:#fff}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #B8FFE9;outline-offset:3px}
+p{color:#FFB4AB;margin:1rem 0 0}p:empty{display:none}
+@media(max-width:34rem){form{margin-inline:1rem}}
+</style>
+</head>
+<body>
+<form>
+  <h1>Nightpeak</h1>
+  <input type="text" name="username" value="Nightpeak Studio" autocomplete="username" hidden>
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" required autofocus>
+  <button>Sign in</button>
+  <p role="alert"></p>
+</form>
+<script>
+document.querySelector('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const button = document.querySelector('button'), say = document.querySelector('p'), box = document.getElementById('password');
+  button.disabled = true; say.textContent = '';
+  try {
+    const res = await fetch('/write/api/signin', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent(box.value) } });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+    location.reload();
+  } catch (err) {
+    say.textContent = err instanceof TypeError ? 'No connection. Please try again.' : err.message;
+    button.disabled = false; box.select();
+  }
+};
+</script>
+</body>
+</html>

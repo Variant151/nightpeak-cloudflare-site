@@ -71,12 +71,12 @@
     var mount = document.getElementById('np-bg-mount');
     if (!mount) return;
     mount.innerHTML = '';
-    if (!bg.url || (bg.scope === 'hero' && page !== 'home')) return;
+    if (!bg.url || bg.off || (bg.scope === 'hero' && page !== 'home')) return;
 
     var op = Math.max(0.35, Math.min(0.92, Number(bg.overlayOpacity || 0.72)));
     mount.innerHTML = '<div class="np-site-bg-video-wrap" aria-hidden="true">'
       + (bg.poster ? '<img class="np-bg-still" src="' + esc(bg.poster) + '" alt="" fetchpriority="high" />' : '')
-      + '<div class="np-bg-video-scrim" style="background:rgb(6 21 19 / ' + op + ')"></div></div>'
+      + '<div class="np-bg-video-scrim" style="background:rgb(from var(--np-bg) r g b / ' + op + ')"></div></div>'
       + '<button type="button" class="np-bg-toggle" id="np-bg-toggle"></button>';
     var wrap = mount.firstChild;
     var toggle = document.getElementById('np-bg-toggle');
@@ -174,6 +174,15 @@
     }).join('');
   }
 
+  // The control center can put the home page's sections in another order.
+  function orderHome() {
+    if (page !== 'home') return;
+    (cfg.homeOrder || []).forEach(function (id) {
+      var section = document.querySelector('[aria-labelledby="np-' + id + '-title"]');
+      if (section) section.parentNode.append(section);
+    });
+  }
+
   function renderWork() {
     var mount = document.getElementById('np-home-work');
     if (!mount) return;
@@ -214,7 +223,7 @@
   function renderStories() {
     var mount = document.getElementById('np-home-stories');
     if (!mount || !window.fetch || window.location.protocol === 'file:') return;
-    fetch('/blog/feed.xml')
+    fetch(cfg.feedUrl || '/blog/feed.xml')
       .then(function (r) { if (!r.ok) throw new Error('Feed ' + r.status); return r.text(); })
       .then(function (xml) {
         var items = Array.from(new DOMParser().parseFromString(xml, 'text/xml').querySelectorAll('item')).slice(0, 3);
@@ -520,6 +529,7 @@
   });
 
   var firstBg = JSON.stringify(cfg.bgVideo);
+  orderHome();
   renderBrand();
   renderBgVideo();
   renderHomeSites();
@@ -537,7 +547,7 @@
     if (newBg.url !== oldBg.url || newBg.poster !== oldBg.poster) renderBgVideo();
     else if (newBg.overlayOpacity !== oldBg.overlayOpacity) {
       var scrim = document.querySelector('.np-bg-video-scrim');
-      if (scrim) scrim.style.background = 'rgb(6 21 19 / ' + newBg.overlayOpacity + ')';
+      if (scrim) scrim.style.background = 'rgb(from var(--np-bg) r g b / ' + newBg.overlayOpacity + ')';
     }
     renderHomeVideos();
     renderVideosPage();

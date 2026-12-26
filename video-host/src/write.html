@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..800&family=Inter:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
+@view-transition{navigation:auto}
 :root{--bg:#061513;--up:#0C231F;--ink:#F3FBF8;--dim:#A3C2BA;--line:#17332E;--mint:#B8FFE9;--bad:#FFB4AB;--head:Anybody,system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -26,7 +27,8 @@ button:disabled{opacity:.4}
 .dim{color:var(--dim)}.bad{color:var(--bad)}
 input,textarea.box{width:100%;background:var(--bg);border:1px solid #37605A;border-radius:12px;padding:.75rem .9rem;font-size:1rem}
 label{display:block;color:var(--dim);font-size:.9rem;margin:1rem 0 .35rem}
-.tabs{display:flex;margin-left:-.7rem}.tabs a{font:640 1.25rem/1 var(--head);font-stretch:88%;letter-spacing:-.02em;padding:.6rem .7rem;color:var(--dim);text-decoration:none}.tabs a[aria-current]{color:var(--ink)}
+.hq{display:flex;gap:.1rem;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:3.9rem;padding:calc(.4rem + env(safe-area-inset-top)) 1.5rem .4rem;border-bottom:1px solid var(--line)}.hq a{font:640 1.2rem/1 var(--head);font-stretch:88%;letter-spacing:-.02em;padding:.7rem;color:var(--dim);text-decoration:none;border-radius:10px;white-space:nowrap}
+.hq a[aria-current]{color:var(--ink)}.hq a:hover{color:var(--mint)}@media(max-width:48rem){.hq{padding-inline:.3rem}}
 .wrap{max-width:46rem;margin:0 auto;padding:calc(1rem + env(safe-area-inset-top)) 1.25rem 6rem}
 .bar{display:flex;align-items:center;gap:.4rem;justify-content:space-between;min-height:3rem}
 h1,h2,#title,.story b,#body blockquote{font-stretch:88%}
@@ -107,6 +109,7 @@ kbd{color:var(--dim);font-size:.85rem}
 </style>
 </head>
 <body>
+<nav class="hq" aria-label="Control center"><a href="/control#home">Home</a><a href="/control#site">Site</a><a href="/studio">Videos</a><a href="/write" aria-current="page">Blog</a><a href="/control#pictures">Pictures</a><a href="/control#insights">Insights</a><a href="/control#history">History</a><a href="/control#settings">Settings</a></nav>
 <form id="login" hidden>
   <h1 style="margin-top:0">Write</h1>
   <label for="password">Your upload page password</label>
@@ -116,7 +119,7 @@ kbd{color:var(--dim);font-size:.85rem}
 </form>
 
 <main id="home" class="wrap" hidden>
-  <div class="bar"><nav class="tabs" aria-label="Studio"><a href="/studio">Videos</a><a href="/write" aria-current="page">Blog</a></nav><div><a href="/blog" class="dim" style="text-decoration:none;padding:.6rem">View blog</a><button id="signout" class="dim">Sign out</button></div></div>
+  <div class="bar"><span></span><div><a href="/blog" class="dim" style="text-decoration:none;padding:.6rem">View blog</a><button id="signout" class="dim">Sign out</button></div></div>
   <h1>Your stories</h1>
   <div id="numbers" hidden></div>
   <div class="two"><button class="pill" id="new">New story</button><input id="find" type="search" placeholder="Search your stories" aria-label="Search your stories"><button class="line" data-menu>Commands</button></div>
@@ -234,7 +237,7 @@ kbd{color:var(--dim);font-size:.85rem}
     (kids || []).forEach(function (k) { n.append(k); });
     return n;
   }
-  function show(id) { ['login', 'home', 'editor'].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+  function show(id) { document.querySelector('.hq').hidden = id !== 'home'; ['login', 'home', 'editor'].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
 
   // ---------- Your stories ----------
   function state(p) {

@@ -68,7 +68,7 @@ async function answer(request, env) {
 
 // ---------- Storage ----------
 
-async function read(env, key) {
+export async function read(env, key) {
   const object = await env.BLOG.get(key);
   return object ? { data: await object.json(), version: object.etag } : { data: null, version: null };
 }
@@ -460,7 +460,7 @@ function excerpt(blocks) {
 const slugify = (t) => t.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/, '') || 'story';
 const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-async function feed(env) {
+export async function feed(env) {
   const items = (await publicPosts(env)).slice(0, 30).map((p) => `<item><title>${esc(p.live.title)}</title><link>${SITE}/blog/${p.slug}</link><guid>${SITE}/blog/${p.slug}</guid><pubDate>${new Date(p.publishedAt).toUTCString()}</pubDate><description>${esc(p.live.summary)}</description></item>`);
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Nightpeak Studio</title><link>${SITE}/blog</link><description>Stories after dark.</description>${items.join('')}</channel></rss>`, {
     headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
