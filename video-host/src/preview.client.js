@@ -1,11 +1,13 @@
 // Runs only inside the control center's preview. It talks to the control center with messages and nothing else.
 (function () {
   var MAP = [
-    ['#np-home-work article', 'home', 'work', true], ['#np-home-work-title,#np-home-videos-title,#np-home-sites-title,#np-home-blog-title,#np-about-title', 'home', 'home.sections'],
+    ['#np-home-work article', 'home', 'work', true], ['#np-home-work-title,#np-home-videos-title,#np-home-sites-title,#np-home-business-title,#np-home-blog-title,#np-about-title', 'home', 'home.sections'],
     ['.np-hero-home h1', 'home', 'home.line1'], ['.np-hero-home .np-actions', 'home', 'home.button1'], ['.np-hero-home > div', 'home', 'home.intro'], ['.np-now', 'home', 'home.cards'],
     ['#np-about-text', 'home', 'about'], ['#np-credits', 'resume', 'resume.experience'], ['#np-home-sites .np-row', 'websites', 'websites', true],
     ['.np-project', 'websites', 'websites', true], ['[data-page="websites"] .np-page-head', 'websites', 'websitesPage.title'],
     ['[data-page="video"] .np-page-head', 'video', 'video.title'], ['#np-kit-list', 'resume', 'resume.skills'], ['#np-kit', 'video', 'video.kitTitle'],
+    ['#np-business-text', 'business', 'business.home'], ['#np-business-list', 'business', 'business.services'],
+    ['[data-page="business"] .np-page-head', 'business', 'business.title'], ['#nb-services article', 'business', 'business.services', true], ['#tools', 'business', 'business.tools'], ['.nb-package', 'business', 'business.packages', true], ['#nb-steps li', 'business', 'business.steps', true], ['#nb-questions details', 'business', 'business.questions', true], ['#request', 'business', 'business.form'],
     ['.np-resume-job', 'resume', 'resume.experience', true], ['.np-resume-side .np-tags', 'resume', 'resume.skills'], ['.np-resume-side', 'resume', 'resume.awards'], ['.np-resume .np-page-head', 'resume', 'resume.name'],
     ['.np-banner', 'brand', 'banner.text'], ['#np-menu', 'brand', 'menu'], ['.np-brand', 'brand', 'brand.name'], ['.np-footer', 'brand', 'footer.title'],
     ['[data-page="404"] main', 'pages', 'pages'],

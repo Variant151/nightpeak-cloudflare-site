@@ -84,7 +84,11 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
 #find{padding:0;margin-top:12vh}#find input{border:0;border-bottom:1px solid var(--line);border-radius:22px 22px 0 0;padding:1.1rem 1.4rem;background:none;outline:0}#find ul{padding:.5rem;max-height:52vh;overflow:auto}#find li{padding:.65rem .9rem;border-radius:12px;display:flex;justify-content:space-between;gap:1rem;cursor:pointer}#find li[aria-selected=true]{background:var(--bg);color:var(--mint)}#find small{color:var(--dim)}
 #toast{position:fixed;z-index:40;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:99px;padding:.6rem 1.3rem;max-width:calc(100vw - 2rem)}
 
+.leads li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 19rem;gap:.3rem 2rem;align-items:center;border-top:1px solid var(--line);padding:1rem 0}.leads a{text-decoration:none}.leads a:hover{color:var(--mint)}.leads b{display:block;font:640 1.25rem/1.2 var(--head);font-stretch:88%;letter-spacing:-.02em;overflow-wrap:anywhere}.leads small{color:var(--dim);font-size:.92rem}.leads p{margin:0;color:var(--dim);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.marks{display:flex;align-items:center;justify-content:flex-end;gap:.4rem 1rem;flex-wrap:wrap}.marks select{width:auto;padding:.45rem .7rem}.seek{margin:1rem 0 1.4rem}.seek input[type=search]{flex:1 1 14rem;width:auto}.seek select{width:auto}
+.twos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}.steps{margin-top:2rem}.steps li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem 1.2rem;border-top:1px solid var(--line);padding:1.1rem 0;align-items:start}.steps b{font-weight:600;font-size:1.1rem}.steps li>input{margin-top:.25rem}.steps div>input{margin-top:.5rem;max-width:34rem}.ring[aria-current]{border-color:var(--mint);color:var(--mint)}
 .switcher{display:none}
+@media(max-width:60rem){.leads li{grid-template-columns:minmax(0,1fr)}.marks{justify-content:space-between}.steps li{grid-template-columns:auto minmax(0,1fr)}.steps .marks{grid-column:2}}
 @media(max-width:70rem){.site{grid-template-columns:11rem minmax(0,1fr)}.look{display:none}.site.peek{grid-template-columns:1fr}.site.peek #panels,.site.peek #form{display:none}.site.peek .look{display:flex;flex:1}.switcher{display:inline-block;position:fixed;z-index:15;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));box-shadow:0 8px 30px rgb(0 0 0/.5)}}
 @media(max-width:48rem){
   :root{--bar:6.6rem}header{flex-wrap:wrap;gap:0 .6rem;padding-inline:1rem}.tabs{order:3;width:100%;margin-left:-.7rem}.tools{width:100%;margin:0;justify-content:flex-end}#saved{margin-right:auto}kbd{display:none}
@@ -97,7 +101,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
 <body>
 <header>
   <nav class="tabs" aria-label="Control center">
-    <a href="#home">Home</a><a href="#site">Site</a><a href="/studio">Videos</a><a href="/write">Blog</a><a href="#pictures">Pictures</a><a href="#insights">Insights</a><a href="#history">History</a><a href="#settings">Settings</a>
+    <a href="#home">Home</a><a href="#site">Site</a><a href="/studio">Videos</a><a href="/write">Blog</a><a href="#business">Business</a><a href="#pictures">Pictures</a><a href="#insights">Insights</a><a href="#history">History</a><a href="#settings">Settings</a>
   </nav>
   <div class="tools">
     <span id="saved" role="status"></span>
@@ -216,6 +220,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
   function bar() {
     const waiting = !state.site.everPublished || differences(draft, live).length > 0;
     $('publish').disabled = !waiting;
+    requestsMark();
     document.querySelectorAll('#panels a').forEach((a) => { const on = differences(draft, live).some((d) => d.panel.id === a.dataset.panel); a.querySelector('i').hidden = !on; a.title = on ? 'Has changes that are not published' : ''; });
   }
 
@@ -226,7 +231,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
     const drafts = state.stories.slice(0, 5);
     const chart = el('div', {}, el('p', { className: 'dim', textContent: 'Loading' }));
     $('view').replaceChildren(
-      el('section', { className: 'state' }, el('h1', { textContent: open === null ? 'The site’s switch can’t be reached.' : open ? 'The site is open.' : 'The site is closed to visitors.' }), el('p', { textContent: waiting }),
+      el('section', { className: 'state' }, el('h1', { textContent: open === null ? 'The site’s switch can’t be reached.' : open ? 'The site is open.' : 'The site is closed to visitors.' }), el('p', { textContent: waiting }), state.requests ? el('p', {}, el('a', { className: 'pill', style: 'text-decoration:none;display:inline-block', href: '#business', textContent: `${count(state.requests, 'new request')} from the website` })) : null,
         el('div', { className: 'row' }, el('button', { className: open ? 'ring' : 'pill', textContent: open ? 'Close the site' : 'Open the site', disabled: open === null, onclick: askOpen }), el('a', { className: 'ring', href: '#site', textContent: 'Edit the site' }), el('a', { className: 'ring', href: open ? 'https://nightpeakstudio.com/' : state.site.everPublished ? `/preview/live/${state.pass}/` : `/preview/draft/${state.pass}/`, target: '_blank', rel: 'noopener', textContent: open ? 'Visit the site' : 'See it as visitors will' }))),
       el('div', { className: 'halves' },
         el('section', {}, el('h2', { textContent: 'Last 30 days' }), chart),
@@ -235,7 +240,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
         el('section', {}, el('h2', { textContent: 'Lately' }), log(6))));
     call('GET', 'insights?days=30').then((d) => chart.replaceChildren(d.failed ? el('p', { className: 'bad', textContent: 'The counts could not be read.' }) : el('div', {}, el('p', {}, el('span', { className: 'total', textContent: total(d.views).toLocaleString() }), ' story views'), bars(d.views, 'view'), el('p', { className: 'dim', textContent: `${count(total(d.plays), 'video play')} in the same time.` }), el('p', {}, el('a', { className: 'ring', href: '#insights', textContent: 'All insights' }))))).catch((e) => chart.replaceChildren(el('p', { className: 'bad', textContent: e.message })));
   }
-  const WORDS = { published: 'Published the site', opened: 'Opened the site to visitors', closed: 'Closed the site', 'signed-in': 'Signed in', 'wrong-password': 'Wrong password tried', 'signed-out-everywhere': 'Signed out every device', 'session-length': 'Changed how long sign-ins last', 'deleted-picture': 'Deleted a picture' };
+  const WORDS = { published: 'Published the site', opened: 'Opened the site to visitors', closed: 'Closed the site', 'signed-in': 'Signed in', 'wrong-password': 'Wrong password tried', 'signed-out-everywhere': 'Signed out every device', 'session-length': 'Changed how long sign-ins last', 'deleted-picture': 'Deleted a picture', request: 'New request from the website', imported: 'Imported businesses' };
   const log = (n) => state.activity.length ? el('ul', { className: 'plain lines' }, state.activity.slice(0, n).map((a) => el('li', {}, el('span', { className: a.what === 'wrong-password' ? 'warn' : '', textContent: [WORDS[a.what] || a.what, a.detail].filter(Boolean).join(': ') + (a.n > 1 ? ` (${a.n} times)` : '') }), el('time', { dateTime: a.at, textContent: when(a.at) })))) : el('p', { className: 'dim', textContent: 'Nothing yet.' });
 
   function askOpen() {
@@ -538,14 +543,14 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
         el('section', {}, el('h2', { textContent: 'Password and sign-ins' }), el('div', { className: 'f' }, el('label', { htmlFor: 'hours', textContent: 'Ask for the password again after' }), el('select', { id: 'hours', onchange: run(async (e) => { state.hours = (await call('PUT', 'security', { hours: Number(e.target.value) })).hours; toast('Saved. It applies from the next sign-in'); }) }, state.choices.map((h) => el('option', { value: h, textContent: names[h], selected: h === state.hours })))),
           el('p', { className: 'dim', textContent: 'The control center, videos and blog editor all sit behind the same password. Without it, visitors only see the sign-in box.' }),
           el('div', { className: 'row' }, el('button', { className: 'ring', textContent: 'Sign out', onclick: run(async () => { await save(); await fetch('/write/api/signout', { method: 'POST' }); location.reload(); }) }), el('button', { className: 'ring', textContent: 'Sign out every device', onclick: run(async () => { await save(); await call('POST', 'signout-everywhere'); location.reload(); }) }))),
-        el('section', {}, el('h2', { textContent: 'Backup' }), el('p', { className: 'dim', textContent: 'One file with the site’s content, every story and the video list. The video and photo files themselves are not in it.' }), el('div', { className: 'row' }, el('button', { className: 'ring', textContent: 'Download a backup', onclick: run(backup) }), el('button', { className: 'ring', textContent: 'Load site content from a backup', onclick: restore })), el('h2', { style: 'margin-top:2.4rem', textContent: 'Visitors' }), el('p', { textContent: state.open ? 'The site is open.' : 'The site is closed.' }), el('button', { className: 'ring', textContent: state.open ? 'Close the site' : 'Open the site', disabled: state.open === null, onclick: askOpen }))),
+        el('section', {}, el('h2', { textContent: 'Backup' }), el('p', { className: 'dim', textContent: 'One file with the site’s content, every story, the video list and your business records, including contact details, so keep it private. The video and photo files themselves are not in it.' }), el('div', { className: 'row' }, el('button', { className: 'ring', textContent: 'Download a backup', onclick: run(backup) }), el('button', { className: 'ring', textContent: 'Load site content from a backup', onclick: restore })), el('h2', { style: 'margin-top:2.4rem', textContent: 'Visitors' }), el('p', { textContent: state.open ? 'The site is open.' : 'The site is closed.' }), el('button', { className: 'ring', textContent: state.open ? 'Close the site' : 'Open the site', disabled: state.open === null, onclick: askOpen }))),
       el('div', { className: 'halves', style: 'grid-template-columns:minmax(0,1fr)' }, el('section', {}, el('h2', { textContent: 'Activity' }), log(100))));
   }
   async function backup() {
     await save();
     const read = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error('Part of the backup could not be read, so nothing was saved. Please try again.'); return r.json(); };
-    const [blog, videos] = await Promise.all([read('/write/api/export'), read('/api/library')]);
-    const file = new Blob([JSON.stringify({ kind: 'nightpeak-backup', at: new Date().toISOString(), site: { draft, live: state.site.everPublished ? live : null }, blog, videos: videos.library }, null, 2)], { type: 'application/json' });
+    const [blog, videos, business] = await Promise.all([read('/write/api/export'), read('/api/library'), read('/control/api/business/export')]);
+    const file = new Blob([JSON.stringify({ kind: 'nightpeak-backup', at: new Date().toISOString(), site: { draft, live: state.site.everPublished ? live : null }, blog, videos: videos.library, business }, null, 2)], { type: 'application/json' });
     const a = el('a', { href: URL.createObjectURL(file), download: `nightpeak-backup-${new Date().toLocaleDateString('en-CA')}.json` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
   }
   function restore() {
@@ -553,6 +558,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
     input.click();
   }
 
+/*BUSINESS*/
   // ---------- Find ----------
   let hits = [], at = 0;
   const KEY = mac ? '⌘' : 'Ctrl ';
@@ -561,8 +567,8 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
     const to = (hash) => () => { location.hash = hash; };
     const fields = PANELS.flatMap((p) => [[p.name, 'Site', to('#site/' + p.id)], ...p.groups.flatMap((g) => g.fields.flatMap((f) => f.type === 'list' ? (get(draft, f.key) || []).map((x, i) => [x[f.label] || 'Untitled', p.name, () => go(p.id, `${f.key}.${i}`)]) : [[f.name, p.name, () => go(p.id, f.key)]]))]);
     return [['Publish', 'Action', () => $('publish').disabled ? toast('Everything is published already.') : $('publish').click()], [state.open ? 'Close the site' : 'Open the site', 'Action', askOpen], ['Undo', 'Action', () => step(undo, redo)], ['Download a backup', 'Action', run(backup)], ['Upload a picture', 'Action', () => { location.hash = '#pictures'; after = null; $('file').click(); }],
-      ['Videos', 'Go to', () => { location.href = '/studio'; }], ['Blog', 'Go to', () => { location.href = '/write'; }], ...['home', 'pictures', 'insights', 'history', 'settings'].map((h) => [h[0].toUpperCase() + h.slice(1), 'Go to', to('#' + h)]),
-      ...fields, ...state.stories.map((s) => [s.title || 'Untitled', 'Story', () => { location.href = '/write#' + s.id; }]), ...state.videos.map((v) => [v.title, 'Video', () => { location.href = '/studio'; }])];
+      ['Videos', 'Go to', () => { location.href = '/studio'; }], ['Blog', 'Go to', () => { location.href = '/write'; }], ...['home', 'business', 'pictures', 'insights', 'history', 'settings'].map((h) => [h[0].toUpperCase() + h.slice(1), 'Go to', to('#' + h)]),
+      ...fields, ...(leads || []).map((l) => [l.business, 'Business', to('#business/' + l.id)]), ...state.stories.map((s) => [s.title || 'Untitled', 'Story', () => { location.href = '/write#' + s.id; }]), ...state.videos.map((v) => [v.title, 'Video', () => { location.href = '/studio'; }])];
   }
   function drawHits() {
     const words = $('ask').value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -593,7 +599,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
     document.querySelector('.tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (name === 'site') return site(id);
     $('view').className = ''; scrollTo(0, 0);
-    const view = { home, pictures: picturesView, insights, history: historyView, settings }[name] || home;
+    const view = { home, business: () => businessView(id), pictures: picturesView, insights, history: historyView, settings }[name] || home;
     Promise.resolve(view()).catch((e) => $('view').append(el('p', { className: 'bad', textContent: e.message })));
   }
   async function refresh() { const next = await call('GET', 'state'); state = { ...next, site: { ...next.site, version } }; }
@@ -601,7 +607,7 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.9rem;margin-bot
   addEventListener('beforeunload', (e) => { if (dirty || busy) { save(); e.preventDefault(); } });
   call('GET', 'state').then((s) => {
     state = s; draft = structuredClone(s.site.draft); live = structuredClone(s.site.live || null); version = s.site.version; lastSaved = JSON.stringify(draft);
-    document.body.append(el('datalist', { id: 'places' }, ['/', '/video', '/websites', '/blog', '/resume', '#about', ...draft.pages.map((p) => '/' + p.slug)].map((v) => el('option', { value: v }))));
+    document.body.append(el('datalist', { id: 'places' }, ['/', '/video', '/websites', '/business', '/blog', '/resume', '#about', ...draft.pages.map((p) => '/' + p.slug)].map((v) => el('option', { value: v }))));
     bar(); route();
   }).catch((e) => $('view').replaceChildren(el('p', { className: 'bad', textContent: e.message })));
 })();

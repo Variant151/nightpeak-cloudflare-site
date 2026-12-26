@@ -101,6 +101,53 @@ window.NIGHTPEAK_CONFIG = {
     },
   ],
 
+  // Business page, and the "For businesses" part of the home page.
+  business: {
+    title: "Websites and tools for working businesses",
+    intro: "I repair and rebuild websites, and build the forms, quote requests and customer portals behind them, for contractors, shops and service companies in Connecticut and New Hampshire.",
+    home: "Website repair, rebuilds and custom tools for contractors, shops and service companies in Connecticut and New Hampshire.",
+    services: [
+      { title: "Website repair", text: "For sites that broke, slowed down or stopped being looked after.", items: ["Broken pages, forms and links", "Pages that don’t work on phones", "Security warnings and slow loading"] },
+      { title: "Website rebuild", text: "A new site around what customers ask you for most.", items: ["Services, towns served and contact up front", "Readable on a phone in a truck", "Set up for search results"] },
+      { title: "Estimate and quote forms", text: "Guided questions, so a request arrives with what you need to price it.", items: ["Different questions for each kind of job", "Photos and measurements included", "Urgent jobs marked"] },
+      { title: "Customer portals", text: "One place for requests, appointments, updates and reminders.", items: ["Customers check progress themselves", "Your office works from one list", "Service reminders by date"] },
+      { title: "Automation", text: "Fewer things copied by hand between email, paper and spreadsheets.", items: ["Requests sorted as they arrive", "Spreadsheets filled in for you", "Lookup tools and calculators"] },
+      { title: "Video and photos", text: "Pictures of your real work, from a background in sports and broadcast production.", items: ["Short videos of your work", "Clips sized for web and social", "Graphics that match your site"] },
+    ],
+    tools: true,
+    toolsTitle: "Try the tools",
+    toolsIntro: "Three working samples. Fill one in as your customer would and watch what reaches you.",
+    packagesTitle: "Packages",
+    packagesIntro: "Starting points. Your price depends on the work, and you get it in writing before anything begins.",
+    prices: true,
+    packages: [
+      { name: "Website check", price: "$99", text: "I go through your site and write down what is broken, what is costing you customers and what to fix first." },
+      { name: "Website rebuild", price: "From $750", text: "A modern site with your services, area and contact details, built for phones first." },
+      { name: "Custom tool", price: "From $1,250", text: "One estimate form, quote request, size picker or calculator, fitted to how you price work." },
+      { name: "Website and tool", price: "From $2,000", text: "A rebuilt site with one custom tool as part of it." },
+      { name: "Customer portal", price: "From $3,500", text: "Requests, appointments, updates and reminders, with a private side for your office." },
+      { name: "Care", price: "$99 to $299 a month", text: "Updates, small changes, backups and someone to call when something looks wrong." },
+    ],
+    steps: [
+      { title: "You tell me what’s wrong", text: "Send the form below or an email. Rough notes are fine." },
+      { title: "I look and write it up", text: "You get what I found, what I suggest and a price in writing." },
+      { title: "I build, you try it", text: "You use a private copy on your own phone before anyone else sees it." },
+      { title: "It goes live", text: "I move it over, check it, and stay on for upkeep if you want that." },
+    ],
+    questions: [
+      { q: "Do I need a new website to get a tool like these?", a: "No. A form or portal can be added to the site you have, or live at its own address that you link to." },
+      { q: "Can you work with what I already use?", a: "Usually. Tell me what you use for scheduling, invoices or email, and I’ll say what can be connected before you spend anything." },
+      { q: "Where are you?", a: "Connecticut. Most of the work is done remotely, for businesses in Connecticut, New Hampshire and the rest of New England." },
+      { q: "Who owns the site when it’s done?", a: "You do. Your domain, your content and your accounts stay in your name." },
+    ],
+    form: true,
+    formTitle: "Tell me what you need",
+    formIntro: "A few lines are enough. If something is broken, say what you see and when it started.",
+  },
+
+  // Where the Business page's form sends requests. They show up in the control center, under Business.
+  enquiryUrl: "https://media.nightpeakstudio.com/enquiry",
+
   // Websites page and home page list. Add one entry per project. image, status, points and links are optional.
   websites: [
     {

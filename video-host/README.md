@@ -10,6 +10,10 @@ One Worker (`nightpeak-video-host`) runs the control center, the video studio, t
 | `src/site.js` | Fills the site's pages with what was published, and draws previews. |
 | `src/control.js`, `src/control.html` | The control center and its requests. |
 | `src/auth.js`, `src/gate.html`, `src/activity.js` | The password, sign-ins and the activity record. |
+| `src/business.js`, `src/business.client.js` | Requests from the Business page, prospects, follow-ups and the company checklist. |
+| `src/sitecheck.js` | The website check in the Business tab. |
+
+Prospects, requests and the checklist live only in the private `nightpeak-business` database (`business.sql`). Never add them to this repository, which is public.
 
 `../gateway` is the Worker in front of nightpeakstudio.com. It shows the upgrades page while the site is closed, and sends pages here when it is open. If this Worker fails, it serves the site from its files.
 

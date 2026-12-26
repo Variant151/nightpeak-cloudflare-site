@@ -36,6 +36,16 @@ export const PANELS = [
     ] }] },
     seo('websites'),
   ] },
+  { id: 'business', name: 'Business page', page: 'business', groups: [
+    { name: 'Top', fields: [text('business.title', 'Title'), long('business.intro', 'Intro', { max: 600 }), long('business.home', 'Words on the home page', { max: 400 })] },
+    { name: 'What I can do', note: 'The first five also show on the home page.', fields: [{ key: 'business.services', name: 'Services', one: 'service', type: 'list', max: 12, label: 'title', fields: [text('title', 'Title'), long('text', 'Text', { max: 600 }), { key: 'items', name: 'Points, one per line', type: 'lines' }] }] },
+    { name: 'Sample tools', fields: [{ key: 'business.tools', name: 'Show the three sample tools', type: 'switch' }, text('business.toolsTitle', 'Heading'), long('business.toolsIntro', 'Intro', { max: 400 })] },
+    { name: 'Packages', fields: [{ key: 'business.prices', name: 'Show prices to visitors', type: 'switch' }, text('business.packagesTitle', 'Heading'), long('business.packagesIntro', 'Intro', { max: 400 }), { key: 'business.packages', name: 'Packages', one: 'package', type: 'list', max: 12, label: 'name', fields: [text('name', 'Name'), text('price', 'Price', { max: 60 }), long('text', 'Text', { max: 600 })] }] },
+    { name: 'How it goes', fields: [{ key: 'business.steps', name: 'Steps', one: 'step', type: 'list', max: 8, label: 'title', fields: [text('title', 'Title'), long('text', 'Text', { max: 600 })] }] },
+    { name: 'Questions', fields: [{ key: 'business.questions', name: 'Questions', one: 'question', type: 'list', max: 20, label: 'q', fields: [text('q', 'Question'), long('a', 'Answer')] }] },
+    { name: 'Request form', note: 'Requests arrive under Business. With the form off, visitors get an email button.', fields: [{ key: 'business.form', name: 'Show the form', type: 'switch' }, text('business.formTitle', 'Heading'), long('business.formIntro', 'Intro', { max: 400 })] },
+    seo('business'),
+  ] },
   { id: 'resume', name: 'Resume', page: 'resume', groups: [
     { name: 'Top', note: 'This page is public. Leave out phone numbers, home addresses and references.', fields: [text('resume.name', 'Name'), text('resume.headline', 'Headline'), long('resume.summary', 'Summary'), { key: 'resume.email', name: 'Email', type: 'email' }] },
     { name: 'Experience', fields: [{ key: 'resume.experience', name: 'Experience', one: 'job', type: 'list', max: 40, label: 'company', fields: [text('role', 'Role'), text('company', 'Company'), text('dates', 'Dates'), long('text', 'What you did')] }] },
@@ -73,4 +83,4 @@ export const PANELS = [
 ];
 
 // Home page sections. The id matches the heading's id in index.html: np-<id>-title.
-export const SECTIONS = { 'home-videos': 'Featured video', 'home-work': 'What I do', 'home-sites': 'Websites', 'home-blog': 'From the blog', about: 'Who’s behind it' };
+export const SECTIONS = { 'home-videos': 'Featured video', 'home-work': 'What I do', 'home-sites': 'Websites', 'home-business': 'For businesses', 'home-blog': 'From the blog', about: 'Who’s behind it' };

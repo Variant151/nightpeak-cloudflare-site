@@ -54,7 +54,7 @@
     if (!isLocalPreview) return;
     document.querySelectorAll('a[href]').forEach(function (a) {
       var href = a.getAttribute('href');
-      a.setAttribute('href', href.replace(/^(\/?(?:video|websites|resume))(#.*)?$/, '$1.html$2'));
+      a.setAttribute('href', href.replace(/^(\/?(?:video|websites|business|resume))(#.*)?$/, '$1.html$2'));
       if (href === './') a.setAttribute('href', 'index.html');
     });
   }
@@ -200,6 +200,16 @@
         + (w.linkUrl ? '<a class="np-more" href="' + esc(w.linkUrl) + '">' + esc(w.linkLabel) + '</a>' : '') + '</article>';
     }).join('');
     if (!mount.innerHTML) mount.parentNode.hidden = true;
+  }
+
+  function renderHomeBusiness() {
+    var mount = document.getElementById('np-business-list');
+    var business = cfg.business;
+    if (!mount || !business) return;
+    document.getElementById('np-business-text').textContent = business.home;
+    mount.innerHTML = (business.services || []).slice(0, 5).map(function (s) {
+      return '<li><span><b>' + esc(s.title) + '</b>' + esc(s.text) + '</span></li>';
+    }).join('');
   }
 
   function renderFooterSites() {
@@ -542,6 +552,7 @@
   renderBgVideo();
   renderHomeSites();
   renderWork();
+  renderHomeBusiness();
   renderFooterSites();
   renderAbout();
   renderStories();

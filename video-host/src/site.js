@@ -7,7 +7,7 @@ import previewScript from './preview.client.js';
 
 const SITE = 'https://nightpeakstudio.com';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const PAGES = { '': 'home', video: 'video', websites: 'websites', resume: 'resume' };
+const PAGES = { '': 'home', video: 'video', websites: 'websites', business: 'business', resume: 'resume' };
 const pageName = (path) => path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, '');
 
 // Requests for nightpeakstudio.com that are not the blog.
@@ -139,7 +139,7 @@ function fill(rewriter, c, key, own, base, name) {
     }
   }
   if (key === 'video') { inner('#np-kit-title', c.video.kitTitle); inner('#np-kit .np-lede', c.video.kitIntro); }
-  const words = { video: c.video, websites: c.websitesPage }[key];
+  const words = { video: c.video, websites: c.websitesPage, business: c.business }[key];
   if (words) { inner('.np-page-head h1', words.title); inner('.np-page-head .np-lede', words.intro); }
 }
 

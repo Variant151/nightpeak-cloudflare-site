@@ -8,7 +8,7 @@ const MAX_VERSIONS = 100;
 const MAX_BYTES = 1.5e6;
 const FIELDS = PANELS.flatMap((p) => p.groups.flatMap((g) => g.fields));
 // Addresses the site already uses, so a page of your own or a redirect can't take them over.
-const TAKEN = new Set(['index', 'video', 'websites', 'resume', 'blog', 'post', '404', 'assets', 'config', 'studio-access', 'preview', 'control', 'studio', 'write']);
+const TAKEN = new Set(['index', 'video', 'websites', 'business', 'resume', 'blog', 'enquiry', 'post', '404', 'assets', 'config', 'studio-access', 'preview', 'control', 'studio', 'write']);
 
 export const fail = (status, message) => Object.assign(new Error(message), { status });
 export const get = (from, key) => key.split('.').reduce((at, part) => (at == null ? undefined : at[part]), from);
@@ -33,8 +33,8 @@ const words = {
 export const seed = () => clean({
   ...structuredClone(words),
   brand: { ...config.brand, email: config.brand.contactUrl.replace('mailto:', '') },
-  menu: [{ label: 'Video', url: 'video' }, { label: 'Websites', url: 'websites' }, { label: 'Blog', url: '/blog' }, { label: 'Resume', url: 'resume' }, { label: 'Say hello', url: config.brand.contactUrl, button: true }],
-  banner: config.banner, work: config.work, about: config.about, websites: config.websites, resume: config.resume,
+  menu: [{ label: 'Video', url: 'video' }, { label: 'Websites', url: 'websites' }, { label: 'Business', url: 'business' }, { label: 'Blog', url: '/blog' }, { label: 'Resume', url: 'resume' }, { label: 'Say hello', url: config.brand.contactUrl, button: true }],
+  banner: config.banner, work: config.work, about: config.about, websites: config.websites, resume: config.resume, business: config.business,
   background: { on: true, scope: config.bgVideo.scope },
   seo: SEO, pages: [], redirects: [], code: {},
 });
@@ -42,6 +42,7 @@ const SEO = {
   home: { title: 'Nightpeak Studio | Video, websites and stories', description: 'Video edits, vertical reels, websites and stories by Chandler MacKenzie, an Emmy-nominated digital producer.' },
   video: { title: 'Video | Nightpeak Studio', description: 'Widescreen edits and vertical reels cut by Nightpeak Studio, playable right on the page.' },
   websites: { title: 'Websites | Nightpeak Studio', description: 'Websites and web apps designed and built by Nightpeak Studio, including Liberty Ascent and CurbCode.' },
+  business: { title: 'Websites and tools for businesses | Nightpeak Studio', description: 'Website repair, rebuilds, estimate forms, quote requests and customer portals for contractors, shops and service companies in Connecticut and New Hampshire.' },
   resume: { title: 'Chandler MacKenzie, digital producer | Resume', description: 'Resume of Chandler MacKenzie, an Emmy-nominated digital producer with over eight years in sports and broadcast.' },
 };
 
@@ -79,6 +80,12 @@ function value(field, input) {
 
 export function clean(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw fail(400, 'That content could not be read.');
+  // Content saved before the Business page existed gets its starting words and a place in the menu.
+  if (!input.business) {
+    const menu = Array.isArray(input.menu) ? [...input.menu] : [];
+    if (menu.length && !menu.some((m) => m?.url === 'business')) menu.splice(menu.findIndex((m) => m?.url === 'websites') + 1 || menu.length, 0, { label: 'Business', url: 'business' });
+    input = { ...input, menu, business: config.business, seo: { ...input.seo, business: SEO.business } };
+  }
   const out = {};
   for (const field of FIELDS) {
     let v = value(field, get(input, field.key));
@@ -180,7 +187,7 @@ export function toConfig(c) {
   return {
     ...config,
     brand: { name: c.brand.name, tagline: c.brand.tagline, logoUrl: c.brand.logoUrl || config.brand.logoUrl, contactUrl: 'mailto:' + c.brand.email },
-    banner: c.banner, about: c.about, work: c.work, websites: c.websites, resume: c.resume,
+    banner: c.banner, about: c.about, work: c.work, websites: c.websites, resume: c.resume, business: c.business,
     bgVideo: { ...config.bgVideo, scope: c.background.scope, off: !c.background.on },
     homeOrder: c.home.sections.filter((s) => s.on).map((s) => s.id),
   };

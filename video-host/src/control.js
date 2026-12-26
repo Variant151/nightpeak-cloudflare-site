@@ -6,10 +6,12 @@ import { requireSignIn, readSecurity, saveSecurity, signOutCookie, previewPass, 
 import { activity, note } from './activity.js';
 import { read } from './blog.js';
 import { readLibrary } from './library.js';
+import { businessApi, newRequests } from './business.js';
+import businessScript from './business.client.js';
 
 const IMAGE = /^images\/[a-z0-9-]+\.(jpg|png|webp)$/;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const page = controlHtml.replace('/*PANELS*/[]', () => JSON.stringify(PANELS).replace(/</g, '\\u003c')).replace('/*SECTIONS*/{}', () => JSON.stringify(SECTIONS));
+const page = controlHtml.replace('/*PANELS*/[]', () => JSON.stringify(PANELS).replace(/</g, '\\u003c')).replace('/*SECTIONS*/{}', () => JSON.stringify(SECTIONS)).replace('/*BUSINESS*/', () => businessScript);
 
 export function controlPage() {
   return new Response(page, { headers: {
@@ -34,10 +36,11 @@ const about = ({ doc, version }) => ({ draft: doc.draft, live: doc.live, version
 
 async function act(request, env, url) {
   const q = url.searchParams;
+  if (url.pathname.startsWith('/control/api/business/')) return json(await businessApi(request, env, url.pathname.slice('/control/api/business/'.length), q));
   switch (request.method + ' ' + url.pathname.slice('/control/api/'.length)) {
     case 'GET state': {
-      const [site, open, stories, videos, security, log, pass] = await Promise.all([readDoc(env), isOpen(env), read(env, '_index.json'), readLibrary(env), readSecurity(env), activity(env), previewPass(env)]);
-      return json({ site: about(site), open, pass, hours: security.hours, choices: SESSION_HOURS, activity: log.slice(0, 100),
+      const [site, open, stories, videos, security, log, pass, requests] = await Promise.all([readDoc(env), isOpen(env), read(env, '_index.json'), readLibrary(env), readSecurity(env), activity(env), previewPass(env), newRequests(env)]);
+      return json({ site: about(site), open, pass, requests, hours: security.hours, choices: SESSION_HOURS, activity: log.slice(0, 100),
         stories: (stories.data?.posts || []).map(({ id, title, slug, live, edited, publishedAt, updatedAt }) => ({ id, title, slug, live: !!live, edited, publishedAt, updatedAt })),
         videos: videos.library.videos.filter((v) => !v.trashed).map(({ key, title, still, duration }) => ({ key, title, still, duration })) });
     }

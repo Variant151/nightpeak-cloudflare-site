@@ -4,6 +4,7 @@ import { blog } from './blog.js';
 import { site, preview, blogColors } from './site.js';
 import { controlPage, controlApi } from './control.js';
 import { signedIn } from './auth.js';
+import { enquiry } from './business.js';
 
 const SITE_HOST = 'nightpeakstudio.com';
 // Every page of the backend. Their data is checked again, request by request, where it is read and saved.
@@ -20,6 +21,7 @@ export default {
       return story ? blogColors(story, env) : site(request, env);
     }
 
+    if (url.pathname === '/enquiry') return enquiry(request, env, ctx);
     if (url.pathname.startsWith('/preview/')) return preview(request, env, url);
     if (url.pathname.startsWith('/control/api/')) return controlApi(request, env, url);
     if (PRIVATE.test(url.pathname) && !url.pathname.startsWith('/write/api/')) {

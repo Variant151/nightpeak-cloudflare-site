@@ -22,6 +22,8 @@ Edit `config.js` to update the site. Put a direct MP4 URL in a video card’s `s
 Run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder, then open `/index.html?design=1` on port 3000. If you use the Live Designer, copy your changed values back into `config.js` to keep its editing notes.
 
 ## Pages and search
+The Business page (`business.html`) has its own `assets/css/business.css` and `assets/js/business.js`. Its words, packages and prices are in the `business` section of `config.js`. Requests from its form go to the control center, under Business.
+
 Each page is a plain HTML file with the menu, footer, title and share details written in it, so a menu change has to be made in every page. `config.js` fills in projects, videos, the about text and the resume. The home page picks up the three newest blog stories by itself. When you add a page, add it to `sitemap.xml` too.
 
 After changing the CSS, JavaScript or `config.js`, you can raise the `?v=` number in the pages so returning visitors get the new file straight away.

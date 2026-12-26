@@ -25,10 +25,17 @@
   "kv_namespaces": [{ "binding": "SETTINGS", "id": "c228d0886af046f08ec458888ebf0faf" }],
 
   // Story view counts. Create the table with: npx wrangler d1 execute nightpeak-blog-stats --remote --file stats.sql
-  "d1_databases": [{ "binding": "STATS", "database_name": "nightpeak-blog-stats", "database_id": "5d0967e3-4538-4d7e-8c0d-18568d04b970" }],
+  "d1_databases": [
+    { "binding": "STATS", "database_name": "nightpeak-blog-stats", "database_id": "5d0967e3-4538-4d7e-8c0d-18568d04b970" },
+    // Requests, prospects and the company checklist (business.sql). Holds contact details, so it is kept apart.
+    { "binding": "BUSINESS", "database_name": "nightpeak-business", "database_id": "a8f1f613-a357-4e4a-86e6-0fbfa39b1171" }
+  ],
 
-  // Slows down password guessing.
-  "ratelimits": [{ "name": "SIGN_INS", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }],
+  // Slows down password guessing, and floods of the Business page's form.
+  "ratelimits": [
+    { "name": "SIGN_INS", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } },
+    { "name": "ENQUIRIES", "namespace_id": "4103", "simple": { "limit": 4, "period": 60 } }
+  ],
 
   // Uploads stop at this many GB. Cloudflare's free storage allowance is 10 GB.
   "vars": { "MAX_TOTAL_GB": "9.5", "MAX_BLOG_MB": "300" }
