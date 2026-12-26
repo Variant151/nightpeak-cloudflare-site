@@ -122,28 +122,40 @@
     else window.addEventListener('load', function () { if (!video) startVideo(); }, { once: true });
   }
 
-  function renderHomeReel() {
-    var section = document.getElementById('np-home-reel');
+  // One widescreen and one vertical video, side by side. Until the studio has a widescreen pick for
+  // the home page, the main video from the Video page fills that spot.
+  function renderHomeVideos() {
+    var section = document.getElementById('np-home-videos');
     if (!section) return;
 
-    var reel = cfg.homeVideo !== undefined ? cfg.homeVideo : (cfg.videos || []).find(function (v) {
-      return v.type === 'vertical' && v.homepageTitle && v.src;
+    var videos = (cfg.videos || []).filter(function (v) { return v.src; });
+    var reel = cfg.homeVideo !== undefined ? cfg.homeVideo : videos.find(function (v) {
+      return v.type === 'vertical' && v.homepageTitle;
     });
-    if (!reel) return;
-    var reelTitle = reel.homepageTitle || reel.title;
+    var landscape = videos.filter(function (v) { return v.type !== 'vertical'; });
+    var wide = cfg.homeWideVideo || (reel && reel.type !== 'vertical' ? reel : null)
+      || landscape.find(function (v) { return v.featured; }) || landscape[0];
+    var tall = reel && reel.type === 'vertical' ? reel : null;
+    if (!wide && !tall) return;
 
-    var player = document.getElementById('np-home-reel-player');
-    var status = document.getElementById('np-home-reel-error');
-    document.getElementById('np-home-reel-title').textContent = reelTitle;
-    document.getElementById('np-home-reel-text').textContent = [reel.subtitle, reel.duration].filter(Boolean).join(' · ');
-    document.getElementById('np-home-reel-source').href = reel.src;
-    fillNow('np-now-video', reelTitle, reel.poster);
-    player.addEventListener('error', function () { status.hidden = false; });
-    if (reel.poster) player.poster = reel.poster;
-    else player.preload = 'metadata';
-    player.src = reel.src;
-    section.classList.toggle('is-wide', reel.type !== 'vertical');
+    document.getElementById('np-home-pair').innerHTML = (wide ? renderHomeVideo(wide, 'np-pair-wide') : '')
+      + (tall ? renderHomeVideo(tall, 'np-pair-tall') : '');
+    section.querySelectorAll('video').forEach(function (player) {
+      player.addEventListener('error', function () {
+        player.closest('article').querySelector('[role="status"]').hidden = false;
+      });
+    });
+    var first = tall || wide;
+    fillNow('np-now-video', first.homepageTitle || first.title, first.poster);
     section.hidden = false;
+  }
+
+  function renderHomeVideo(v, shape) {
+    var title = v.homepageTitle || v.title;
+    var facts = [v.subtitle, v.duration].filter(Boolean).map(esc).join(' · ');
+    return '<article class="' + shape + '"><div class="np-pair-frame">' + renderPlayer(v, title) + '</div>'
+      + '<div><h3>' + esc(title) + '</h3>' + (facts ? '<p class="np-meta">' + facts + '</p>' : '')
+      + '<p class="np-meta" role="status" hidden>The video couldn’t load here. <a href="' + esc(v.src) + '" target="_blank" rel="noopener">Open the file instead</a></p></div></article>';
   }
 
   // The three cards on the first screen start with fixed text and switch to the newest reel and story.
@@ -226,16 +238,19 @@
     return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
-  function renderLandscapeCard(v, i) {
+  function renderPlayer(v, title) {
     var yt = youtubeEmbed(v.src);
-    var media = yt
-      ? '<iframe src="' + esc(yt) + '" title="' + esc(v.title) + '" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe>'
-      : '<video controls playsinline preload="' + (v.poster ? 'none' : 'metadata') + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '" aria-label="' + esc(v.title) + '"></video>';
+    return yt
+      ? '<iframe src="' + esc(yt) + '" title="' + esc(title) + '" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe>'
+      : '<video controls playsinline preload="' + (v.poster ? 'none' : 'metadata') + '"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '" aria-label="' + esc(title) + '"></video>';
+  }
+
+  function renderLandscapeCard(v, i) {
     var facts = [v.tag, v.subtitle, v.duration].filter(Boolean).map(esc).join(' · ');
 
     return '<article class="np-wide' + (i === 0 && v.featured ? ' is-lead' : '') + '" data-video-cat="landscape">'
-      + '<div class="np-frame-16-9">' + media + '</div><h3>' + esc(v.title) + '</h3>'
-      + (facts ? '<p class="np-meta">' + facts + '</p>' : '') + '</article>';
+      + '<div class="np-frame-16-9">' + renderPlayer(v, v.title) + '</div><div><h3>' + esc(v.title) + '</h3>'
+      + (facts ? '<p class="np-meta">' + facts + '</p>' : '') + '</div></article>';
   }
 
   function renderVerticalCard(v) {
@@ -461,6 +476,7 @@
         var origin = new URL(cfg.videoLibraryUrl).origin;
         var titles = {};
         (cfg.videos || []).forEach(function (v) { if (v.homepageTitle) titles[v.title.toLowerCase()] = v.homepageTitle; });
+        cfg.homeWideVideo = library.homeWide;
         if (library.home !== undefined) {
           cfg.homeVideo = library.home;
           if (library.home) library.home.homepageTitle = titles[library.home.title.toLowerCase()];
@@ -523,7 +539,7 @@
       var scrim = document.querySelector('.np-bg-video-scrim');
       if (scrim) scrim.style.background = 'rgb(6 21 19 / ' + newBg.overlayOpacity + ')';
     }
-    renderHomeReel();
+    renderHomeVideos();
     renderVideosPage();
     if ((cfg.websiteVideos || []).length) renderWebsitesPage();
     if (cfg.resumeVideo) renderResumePage();

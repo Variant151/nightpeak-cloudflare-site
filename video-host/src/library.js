@@ -11,7 +11,7 @@ export const YOUTUBE_KEY = /^youtube\/[\w-]{11}$/;
 export const STILL_KEY = /^stills\/[a-z0-9-]+\.jpg$/;
 
 // Sections that hold one video. A new one takes the place of the last.
-const SINGLE = ['background', 'home', 'spotlight', 'resume'];
+const SINGLE = ['background', 'homewide', 'home', 'spotlight', 'resume'];
 const MANY = ['reels', 'landscape', 'websites', 'blog'];
 const CUSTOM = /^s-[a-z0-9]{6}$/;
 const MAX_VIDEOS = 500;
@@ -125,6 +125,7 @@ export function publicView(library, origin, now = new Date().toISOString()) {
   return {
     background: background && { url: link(background.key), poster: link(background.still), overlayOpacity: library.darkness },
     videos,
+    homeWide: one('homewide') && { ...card(one('homewide')), type: 'landscape' },
     home: one('home') && card(one('home')),
     websites: list('websites').map(card),
     resume: one('resume') && card(one('resume')),

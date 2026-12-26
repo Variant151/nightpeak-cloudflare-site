@@ -31,6 +31,7 @@ window.NIGHTPEAK_CONFIG = {
   // Video page. Paste a direct MP4 URL into src, or leave it empty to keep the card off the site.
   // Landscape cards also accept YouTube links.
   // Add homepageTitle to one vertical reel to give it a player on the home page.
+  // The featured landscape card plays beside it.
   videos: [
     {
       title: "Featured Landscape Showreel",

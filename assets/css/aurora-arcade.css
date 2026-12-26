@@ -94,12 +94,16 @@ main > .np-band:last-child { padding-bottom: var(--np-gap); }
 .np-hero + .np-band, .np-hero + [hidden] + .np-band { border-top: 1px solid var(--np-border); }
 .np-band-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem 2rem; margin-bottom: clamp(1.6rem, 3.5vw, 3rem); }
 
-.np-reel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 7vw, 7rem); }
-.np-reel h2 { font-size: clamp(2.3rem, 5vw, 4.4rem); }
-.np-reel-copy > :not(h2) { margin-top: 1.2rem; }
-.np-reel video { display: block; width: min(100%, 24rem); max-height: 82svh; aspect-ratio: 9 / 16; object-fit: cover; justify-self: end; border-radius: var(--np-radius); background: #000; }
-.np-reel.is-wide { grid-template-columns: minmax(0, 1fr); }
-.np-reel.is-wide video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+/* The home page pair. The columns follow the two shapes (16/9 and 9/16), so both players are the same height. */
+.np-pair { display: grid; grid-template-columns: minmax(0, 256fr) minmax(0, 81fr); gap: clamp(1rem, 2vw, 1.8rem); max-width: 80rem; }
+.np-pair-frame { border-radius: var(--np-radius); overflow: hidden; background: #000; }
+.np-pair-frame > * { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+.np-pair-wide .np-pair-frame { aspect-ratio: 16 / 9; }
+.np-pair-tall .np-pair-frame { aspect-ratio: 9 / 16; }
+.np-pair h3 { margin-top: .9rem; font-size: clamp(1.35rem, 1.8vw, 1.7rem); }
+.np-pair .np-meta { margin-top: .4rem; }
+.np-pair-wide:only-child { grid-column: 1 / -1; }
+.np-pair-tall:only-child { grid-column: 1 / -1; width: min(100%, 20rem); }
 
 .np-work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); }
 .np-work article { display: flex; flex-direction: column; align-items: start; }
@@ -141,6 +145,8 @@ main > .np-band:last-child { padding-bottom: var(--np-gap); }
 /* Video */
 .np-wide-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.6rem, 3vw, 2.6rem); }
 .np-wide-row > .is-lead, .np-wide-row > :only-child { grid-column: 1 / -1; }
+/* The main video keeps to about two thirds of the page, with its title beside it. */
+.np-wide.is-lead { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.4rem, 3vw, 2.6rem); align-items: end; }
 .np-tall-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 46%), 1fr)); gap: clamp(.8rem, 2vw, 1.6rem); }
 .np-wide-row + .np-tall-row, .np-tall-row + .np-wide-row { margin-top: clamp(1.6rem, 3vw, 2.6rem); }
 .np-frame-16-9 { aspect-ratio: 16 / 9; border-radius: var(--np-radius); overflow: hidden; background: #000; }
@@ -211,9 +217,8 @@ main > .np-band:last-child { padding-bottom: var(--np-gap); }
 .np-footer-base [data-brand] { color: var(--np-text); }
 
 @media (max-width: 860px) {
-  .np-now, .np-work, .np-footer-main, .np-reel, .np-about, .np-project, .np-project:nth-child(even), .np-resume-grid { grid-template-columns: minmax(0, 1fr); }
+  .np-now, .np-work, .np-footer-main, .np-about, .np-project, .np-project:nth-child(even), .np-resume-grid { grid-template-columns: minmax(0, 1fr); }
   .np-project:nth-child(even) .np-project-media { order: 0; }
-  .np-reel video { justify-self: start; width: min(100%, 26rem); }
   .np-row { grid-template-columns: minmax(0, 1fr) auto; }
   .np-row p { grid-area: 2 / 1; }
   .np-row::after { grid-area: 1 / 2 / 3; }
@@ -221,7 +226,11 @@ main > .np-band:last-child { padding-bottom: var(--np-gap); }
 }
 @media (max-width: 600px) {
   .np-wide-row { grid-template-columns: minmax(0, 1fr); }
+  .np-wide.is-lead { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .np-hero-home { gap: 3rem; }
+  /* Too narrow for two players in a row: the vertical one goes below, small, with its title beside it. */
+  .np-pair { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .np-pair-tall, .np-pair-tall:only-child { display: grid; grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); gap: 1.1rem; align-items: end; width: 100%; }
   .np-now img { width: 64px; height: 64px; }
   .np-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .np-footer-base { flex-direction: column; align-items: start; background-position: 78% calc(100% - 4.9rem), 50% 100%; background-size: 900px auto, 100% 5rem; }
@@ -243,7 +252,7 @@ main > .np-band:last-child { padding-bottom: var(--np-gap); }
 /* Pictures settle into place as they scroll in, where the browser can do it without scripts. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .np-reel video, .np-project-media, .np-story img { animation: np-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    .np-pair-frame, .np-project-media, .np-story img { animation: np-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
     @keyframes np-settle { from { transform: translateY(46px) scale(.96); } }
   }
 }

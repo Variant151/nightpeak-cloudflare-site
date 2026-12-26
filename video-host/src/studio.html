@@ -159,10 +159,12 @@ dialog::backdrop{background:rgb(3 5 8/.72)}dialog h2{font-size:1.8rem;margin-bot
   // The board follows the site page by page. `one` sections hold a single video. `tube` ones also take YouTube links.
   const PAGES = [
     { name: 'Every page', url: '/', sections: [{ id: 'background', name: 'Background video', shape: 'wide', one: true, hint: 'Loops silently behind the whole site. Aim for under 15 MB.' }] },
-    { name: 'Home', url: '/', sections: [{ id: 'home', name: 'Featured reel', shape: 'tall', one: true, hint: 'The player under the introduction.' }] },
+    { name: 'Home', url: '/', sections: [
+      { id: 'homewide', name: 'Featured widescreen', shape: 'wide', one: true, tube: true, hint: 'Sits beside the featured reel. If this is empty, the main video from the Video page is used.' },
+      { id: 'home', name: 'Featured reel', shape: 'tall', one: true, hint: 'The vertical player beside the widescreen video.' }] },
     { name: 'Video', url: '/video.html', custom: true, sections: [
-      { id: 'spotlight', name: 'Main video', shape: 'wide', one: true, tube: true, hint: 'The big player at the top. If this is empty, the first landscape video is used.' },
-      { id: 'reels', name: 'Vertical reels', shape: 'tall', hint: 'The first two sit beside the main video.' },
+      { id: 'spotlight', name: 'Main video', shape: 'wide', one: true, tube: true, hint: 'The player at the top. If this is empty, the first landscape video is used.' },
+      { id: 'reels', name: 'Vertical reels', shape: 'tall', hint: 'Shown in this order below the widescreen videos.' },
       { id: 'landscape', name: 'Landscape videos', shape: 'wide', tube: true, hint: 'Shown in this order below the main video.' }] },
     { name: 'Websites', url: '/websites.html', sections: [{ id: 'websites', name: 'Project videos', shape: 'wide', hint: 'A title that matches a project plays in that project’s card. Any other title gets its own card.' }] },
     { name: 'Blog', url: '/blog', sections: [{ id: 'blog', name: 'Story videos', shape: 'wide', hint: 'First in line when you add a video to a story.' }] },

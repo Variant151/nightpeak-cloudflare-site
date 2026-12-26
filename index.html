@@ -25,9 +25,9 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/anybody-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin />
   <link rel="preconnect" href="https://media.nightpeakstudio.com" />
-  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit5" />
-  <script src="config.js?v=summit6" defer></script>
-  <script src="assets/js/aurora-arcade.js?v=summit5" defer></script>
+  <link rel="stylesheet" href="assets/css/aurora-arcade.css?v=summit7" />
+  <script src="config.js?v=summit7" defer></script>
+  <script src="assets/js/aurora-arcade.js?v=summit7" defer></script>
   <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/studio-access*"}}]},"eagerness":"moderate"}]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://nightpeakstudio.com/#studio", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "logo": "https://nightpeakstudio.com/assets/images/icon-512.png", "email": "owl@nightpeakstudio.com", "slogan": "Stories after dark. Ideas beyond the horizon.", "founder": {"@type": "Person", "name": "Chandler MacKenzie", "url": "https://nightpeakstudio.com/resume"}}, {"@type": "WebSite", "name": "Nightpeak Studio", "url": "https://nightpeakstudio.com/", "publisher": {"@id": "https://nightpeakstudio.com/#studio"}}]}</script>
 </head>
@@ -65,14 +65,9 @@
       </nav>
     </section>
 
-    <section class="np-band np-reel" id="np-home-reel" aria-labelledby="np-home-reel-title" hidden>
-      <div class="np-reel-copy">
-        <h2 id="np-home-reel-title"></h2>
-        <p id="np-home-reel-text"></p>
-        <a class="np-more" href="video">All video</a>
-        <p class="np-meta" id="np-home-reel-error" role="status" hidden>The video couldn’t load here. <a id="np-home-reel-source" target="_blank" rel="noopener">Open the file instead</a></p>
-      </div>
-      <video id="np-home-reel-player" controls playsinline preload="none" aria-labelledby="np-home-reel-title"></video>
+    <section class="np-band" id="np-home-videos" aria-labelledby="np-home-videos-title" hidden>
+      <div class="np-band-head"><h2 id="np-home-videos-title">Featured video</h2><a class="np-more" href="video">All video</a></div>
+      <div id="np-home-pair" class="np-pair"></div>
     </section>
 
     <section class="np-band" aria-labelledby="np-home-work-title">
